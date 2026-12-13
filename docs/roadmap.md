@@ -9,6 +9,28 @@ Stand: 25.06.2026 (Abend)
 
 ## 🔜 Offen
 
+### 🦷 Zahnarztpraxen-Bewerbungsübersicht — geplant (13.12.2026)
+
+Übersicht aller per Google Maps rausgesuchten Praxen (Bewerbung MKG-Assistenzzeit), Status-Tracking,
+Leistungsangebot, Fahrtweg, Termine + Bewerbungsversand — alles an einem Ort statt Zettel/Excel.
+
+**Entschieden (Nutzer-Rückfrage 13.12.2026):**
+- Datenmodell: neue Supabase-Tabelle, Felder Name/Adresse/Website/E-Mail/Fahrtweg/Leistungen/Status/Notizen/Interview-Datum
+- Status-Werte: `Offen` → `Beworben` → `Pending` → `Absage` / `Angebot`
+- Praxen werden manuell im Dashboard angelegt (Formular)
+- Fahrtweg: **manuell** eingetragen (kein API-Call, Claude würde nur raten)
+- Leistungen: **Claude recherchiert automatisch** per Button (liest Praxis-Website, nur auf Klick — keine Page-Load-Calls, Kosten-Bremse beachten wie bei `saveKnowledgeEntry`)
+- Termine: Interview-Datum eintragen → Event wird automatisch im Google Calendar angelegt. **Kein neues Setup nötig** — nutzt bestehende `createCalendarEvent()` aus `lib/googleCalendar.ts` (Service Account, bereits von Telegram-Webhook genutzt)
+- Bewerbungsversand: **volle Gmail-API mit OAuth** (nicht nur SMTP-App-Passwort) — Synergie mit bereits geplantem [Email-Posteingang-Feature](#-email-posteingang-im-dashboard--geplant-nach-mobile-app) (gleicher OAuth-Client wiederverwendbar). Fester Anhang (Lebenslauf/Anschreiben aus Obsidian) wird automatisch mitgeschickt.
+
+**Phasenplan:**
+- [ ] **Phase 1 — Grundgerüst:** Supabase-Migration (neue Tabelle) + Types in `lib/types.ts` + Übersichtsseite (Liste/Filter nach Status) + Formular Anlegen/Bearbeiten + Status abhaken. Fahrtweg + Leistungen vorerst als Freitext-Felder.
+- [ ] **Phase 2 — Claude-Recherche:** Button „Leistungen recherchieren" pro Praxis → Website-Fetch + Claude-Zusammenfassung ins Leistungen-Feld.
+- [ ] **Phase 3 — Calendar:** Interview-Datum-Feld → automatisches Event via bestehende `createCalendarEvent()`.
+- [ ] **Phase 4 — Gmail-Versand:** Google-Cloud-OAuth-Setup (Consent-Screen, Client-ID/Secret, Refresh-Token — manueller Schritt durch Nutzer) + Route zum Senden mit Anhang + Button „Bewerbung senden" im Dashboard.
+
+**Offen bis Baustart:** Obsidian-Pfad zum Lebenslauf/Anschreiben-Anhang.
+
 ### ⏭️ Direkt für die nächste Session
 
 - ✅ **Chat-Assistent für alle Athleten** — UteChat theme-aware, dark-Prop, läuft für p1/p2/p3. Route generisch.
