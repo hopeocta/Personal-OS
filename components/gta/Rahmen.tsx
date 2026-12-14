@@ -13,7 +13,7 @@ const BEREICHE: [string, string][] = [
 
 const UNTERSEITEN = {
   sport: [['Übersicht', '/sport'], ['Training', '/sport/plan'], ['Analyse', '/sport/analyse']],
-  hobbys: [['Projekte', '/hobbys'], ['Kochen', '/hobbys/kochen'], ['Sounds', '/hobbys/sounds']],
+  hobbys: [['Projekte', '/hobbys'], ['Kochen', '/hobbys/kochen']],
 } as const
 
 export function Kopf() {

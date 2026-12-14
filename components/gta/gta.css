@@ -33,8 +33,6 @@
 .g-alt .panel{background:rgba(38,36,62,.82);border:0;border-top:3px solid #ffffff55}
 .g-alt .panel-label{font:400 20px/1 var(--kopf);letter-spacing:0;text-transform:none;color:#fff}
 
-.g-sounds{display:flex}
-
 .g-tab{width:100%;border-collapse:collapse;font-size:14.5px}
 .g-tab th{text-align:left;font-weight:400;color:var(--matt);font-size:13px;padding:0 10px 7px 0}
 .g-tab td{padding:8px 10px 8px 0;border-top:1px solid #ffffff1f;overflow-wrap:anywhere}
@@ -86,7 +84,6 @@
 @media(max-width:640px){
   .g-seite main{padding:20px 14px 60px}
   .g-raster{gap:12px}.g-raster>*,.g-raster>.b3,.g-raster>.b6{grid-column:1/-1}
-  .g-sounds{flex-direction:column}.g-sounds>*{width:100%!important;min-width:0!important;overflow-x:auto}
   .g-alt{zoom:1}.g-kartenfeld{height:56vh}
   .gta .g-kal>button{min-height:56px;padding:6px 4px;align-items:center}.gta .g-kal>button>small{display:none}
   .g-kal>b{padding:7px 2px;text-align:center}

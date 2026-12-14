@@ -11,7 +11,6 @@ const sb = createClient(
 const tables = [
   "knowledge_entries",
   "music_projects",
-  "sound_library",
   "strength_sessions",
   "nutrition_logs",
   "daily_habits",

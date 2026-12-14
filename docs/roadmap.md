@@ -21,7 +21,9 @@ Plan in [konzept-karte.md](konzept-karte.md).
   - [ ] Nach vier Wochen Nutzung prüfen, welche Hobby-Funktionen wegkönnen (Mitte Januar 2027)
 - [ ] Stufe 5: Fotoalben auf der Weltkarte (Export aus Lightroom)
 - [ ] Stufe 6: Handy neu aufbauen (Heute, Karte, Plus, Einkauf, Mehr). Farben und Schrift sind schon umgestellt (14.12.2026)
-- [ ] Zugriffsschutz: `/api/garmin/*`, `/api/calendar*`, `/p`, `/api/p` sind ohne Login erreichbar. Entscheidung des Nutzers nötig, die Athleten-Seiten brauchen einen eigenen Zugang
+- [x] Garmin- und Kalender-API hinter dem Login (14.12.2026)
+- [ ] Athleten-Seiten (`/p`, `/api/p`) brauchen einen eigenen Zugang, bisher offen
+- [ ] Runna-Cron reparieren (GET statt POST, scheitert am Login)
 - [ ] Stufe 7: Arbeit und Geld
 
 ### 🦷 Jobsuche (`/jobsuche`) im GTA-6-Stil — in Arbeit (Stand 14.12.2026)

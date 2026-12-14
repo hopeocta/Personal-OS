@@ -18,6 +18,11 @@
 //   --retries Versuche pro Batch bei Fehler (Standard 3)
 //   --person  user_id (Standard 'me')
 
+import { config } from 'dotenv'
+config({ path: new URL('../.env.local', import.meta.url), quiet: true })
+// Die Route liegt hinter dem Login, Skripte weisen sich mit API_SECRET aus.
+const HEADERS = { 'x-api-secret': process.env.API_SECRET ?? '' }
+
 function arg(name, fallback) {
   const i = process.argv.indexOf(`--${name}`);
   return i !== -1 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
@@ -36,7 +41,7 @@ async function callBatch(offset) {
   let lastErr;
   for (let attempt = 1; attempt <= RETRIES; attempt++) {
     try {
-      const res = await fetch(url);
+      const res = await fetch(url, { headers: HEADERS, redirect: 'error' });
       const body = await res.json();
       if (!res.ok) throw new Error(body?.error || `HTTP ${res.status}`);
       return body;

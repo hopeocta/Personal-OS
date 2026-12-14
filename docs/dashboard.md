@@ -11,7 +11,7 @@ Durchgehend im Stil der GTA-6-Karte. Farben und Schriften stehen in `app/globals
 ## Zugang / Auth
 
 - **Passwort-Gate** mit HMAC-signierten Cookies (`AUTH_SECRET`), Passwort in `DASHBOARD_PASSWORD`.
-- `middleware.ts` schützt alle Routen außer `/login` und `/api/auth/*`.
+- `middleware.ts` schützt alle Routen. Ausnahmen: `/login`, `/api/auth/*`, Telegram, Cron-Routen und `/api/garmin/sync` (prüfen ihr Geheimnis selbst) sowie die Athleten-Seiten `/p` und `/api/p` (offen).
 - API-Routen akzeptieren zusätzlich den Header `x-api-secret` (`API_SECRET`) für Scripts.
 - Logik: `lib/auth.ts`, Seiten: `app/login/page.tsx`, Routen: `app/api/auth/login|logout`.
 
@@ -28,7 +28,7 @@ Die Tabs oben sind überall gleich (`components/gta/Rahmen.tsx`).
 | | `/sport/plan` | Krafteinheiten eintragen, Trainingswoche, letzte 7 und 30 Tage, Plan, Athleten |
 | | `/sport/analyse` | Korrelationen, Monatsberichte, Analyse auf Klick |
 | **Finanzen** | `/finanzen` | Ausgaben pro Monat, Kategorien, Fixkosten, Marktsignale. Der Zeitraum endet beim neuesten Umsatz |
-| **Hobbys** | `/hobbys` | Projekte, Kochen, Sounds, siehe [hobbys.md](hobbys.md) |
+| **Hobbys** | `/hobbys` | Projekte und Kochen, siehe [hobbys.md](hobbys.md) |
 | **Kalender** | `/kalender` | Monat oder Woche, Termine anlegen und ändern (braucht `GOOGLE_SERVICE_ACCOUNT_KEY`) |
 | **Wissen** | `/wissen` | Textsuche, Notiz erfassen (mit festem Fach, ohne Claude), Literatur der letzten Woche. Automatische Berichte sind ausgeblendet, bis man sie anhakt |
 
@@ -69,21 +69,6 @@ Vollwertiger Chat, von **jedem Gerät** nutzbar (kein PC nötig):
 
 ---
 
-## Musik (`/musik`)
-
-**Projekt-Tracker:**
-- `GET/POST /api/musik/projects`, `PATCH/DELETE /api/musik/projects/[id]`.
-- Status-Pills (idea/wip/mixing/done/released) mit Farbcodierung, Genre-Filter, Inline-Quick-Add.
-
-**Sound-Library** (nur Metadaten, keine Audiodateien):
-- `GET/POST /api/musik/sounds`, `DELETE /api/musik/sounds/[id]`.
-- `POST /api/musik/sounds/bulk` — Dateinamen-Liste → Claude Haiku schlägt Kategorie + Tags vor.
-- `POST /api/musik/sounds/scan` — durchsucht einen lokalen Ordner rekursiv nach Audiodateien
-  (`.wav/.mp3/.aif/...`), erkennt BPM/Tonart aus dem Namen, kategorisiert per Claude Haiku (Batch 50).
-- `/api/musik/sounds/play` — Vorhören, `/api/musik/sounds/cleanup` — verwaiste Einträge entfernen.
-
----
-
 ## Zahnmedizin (`/zahnmedizin`)
 
 Nutzt `knowledge_entries` (Kategorie `Zahnmedizin`) + `daily_habits` — **keine eigenen Tabellen.**
@@ -106,7 +91,7 @@ Nutzt `knowledge_entries` (Kategorie `Zahnmedizin`) + `daily_habits` — **keine
 | `training/summary` | Wochen-Aggregate Training |
 | `calendar` | Google iCal (ical.js), 5-Min-Cache |
 | `knowledge`, `knowledge/sources` | Wissen erfassen/browsen (Claude Haiku Kategorisierung) |
-| `musik/projects[/id]`, `musik/sounds[/id,/bulk,/scan,/play,/cleanup]` | Musik |
+| `hobbys[/id]`, `rezepte[/id]`, `einkauf` | Hobbys, Rezepte, Einkaufsliste |
 | `analyse`, `analyse/einkauf` | Korrelations-Analyse + Einkaufsliste (Sonnet/Haiku) |
 | `chat`, `transcribe` | Terminal-Chat + Whisper |
 | `telegram/webhook`, `telegram/digest` | Telegram-Bot + Tages-/Wochen-Digest |

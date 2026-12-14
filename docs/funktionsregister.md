@@ -20,7 +20,7 @@
 | `/`, `/jobsuche` | `app/page.tsx`, `app/jobsuche/page.tsx` | Karte als Startseite, Handys gehen von `/` auf `/m` | ✅ jobsuche.md |
 | `/login` | `app/login/page.tsx` | Passwort-Gate | ✅ dashboard.md |
 | `/sport`, `/sport/plan`, `/sport/analyse` | `app/sport/**` | Streckenkarte, Level, Quests / Kraft-Logger, Plan / Korrelationen, Reviews | ✅ dashboard.md |
-| `/hobbys`, `/hobbys/kochen`, `/hobbys/sounds` | `app/hobbys/**` | Projekte / Rezepte, Einkauf, Ernährung / Sound-Bibliothek | ✅ hobbys.md |
+| `/hobbys`, `/hobbys/kochen` | `app/hobbys/**` | Projekte / Rezepte, Einkauf, Ernährung | ✅ hobbys.md |
 | ~~`/zahnmedizin`~~ | — | **ENTFERNT (15.06.2026)** — Seite gelöscht; `daily_habits`/`/api/habits` bleiben (von healthReview+analyse gelesen, aber kein UI-Writer mehr) | — |
 | `/m`, `/m/erfassen`, `/m/hermes` | `app/m/**` | **Mobile-App** (Heute/Erfassen/Hermes), PWA, Auto-Redirect vom Handy | ✅ mobile.md |
 | `/kalender` | `app/kalender/page.tsx` | Monats- und Wochenraster, Termine bearbeiten | ✅ dashboard.md |
@@ -62,14 +62,11 @@
 | `transcribe` | POST | Whisper-Transkription (Audio → Text) | ✅ |
 | `terminal/save-search` | POST | Suchergebnis ins Logbuch + `knowledge_entries` speichern | 🟡 |
 
-### Musik
+### Hobbys
 | Route | Methoden | Zweck | Doku |
 |---|---|---|---|
 | `hobbys`, `hobbys/[id]`, `rezepte`, `rezepte/[id]` | GET/POST/PATCH/DELETE | Hobby-Projekte und Rezepte | ✅ hobbys.md |
 | `einkauf` | GET/POST/DELETE | Einkaufsliste, gemeinsam mit dem Telegram-Bot | ✅ hobbys.md |
-| `musik/sounds`, `sounds/[id]` | GET/POST/DELETE | Sound-Library (Metadaten) | ✅ |
-| `musik/sounds/bulk`, `/scan` | POST | Dateinamen/Ordner → Claude-Kategorisierung | ✅ |
-| `musik/sounds/play`, `/cleanup` | GET/POST | Vorhören / verwaiste Einträge | ✅ |
 
 ### Analyse & Gesundheit
 | Route | Methoden | Zweck | Doku |
@@ -247,7 +244,7 @@
 | `nutrition_logs` | Kalorien/Makros | Dashboard | 0001 |
 | `knowledge_entries` | Wissen + Embedding (1536d) + content_hash | überall | 0001/05/06/07 |
 | `health_labs` | Laborwerte | Telegram-Doc-Upload | 0001 |
-| `sound_library` | Sounds (`music_projects` ist leer und unbenutzt) | Hobbys | 0001 |
+| `sound_library`, `music_projects` | Seit 14.12.2026 unbenutzt | — | 0001 |
 | `garmin_strecken` | GPS-Strecken je Aktivität | Knopf „Garmin abrufen“ | 0025 |
 | `hobby_projekte` / `rezepte` | Hobby-Projekte, Rezepte | Hobbys, Telegram | 0026 |
 | `telegram_pending_docs` | Mehrstufiger Upload-State | Telegram | 0006 |

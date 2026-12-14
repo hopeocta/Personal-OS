@@ -40,7 +40,7 @@ Deployed auf Vercel. Alle Daten landen in Supabase (PostgreSQL + pgvector). Obsi
 - Audio-Recorder → Whisper-Transkription
 
 ### 🎵 Musik
-- Projekte + Sound Library
+- Hobby-Projekte, Rezepte, Einkaufsliste
 
 ### 📅 Google Calendar
 - Kalender-Integration über API-Route

@@ -26,7 +26,7 @@ Kernziele:
 2. Habits, Nutrition, Krafteinheiten in Sekunden loggen
 3. Korrelationen zwischen Schlaf, Ern├ñhrung und Leistung finden
 4. Wissen dumpen ÔÇö Claude kategorisiert automatisch, bleibt f├╝r immer durchsuchbar
-5. FL Studio Projekte und Sound-Library verwalten
+5. Hobby-Projekte (Musik, Foto, Kochen) im Blick behalten
 6. Zahnmedizin-Studium: Lernfortschritt, klinische Skills, Pr├╝fungstermine
 
 ---
@@ -146,7 +146,6 @@ strength_sessions    -- Manuell: Krafteinheiten
 daily_habits         -- Manuell: Habits (inkl. ZM_* f├╝r Zahnmedizin)
 nutrition_logs       -- Manuell: Kalorien + Makros
 knowledge_entries    -- Alle Wissenseintr├ñge + Embedding (1536d) + content_hash
-sound_library        -- Sample-Metadata (kein Audio in Supabase)
 telegram_pending_docs -- Durables State f├╝r mehrstufige Telegram-Uploads
 jobsuche_orte        -- Jobsuche: Praxen, FitX, Zuhause (Karte + Status)
 jobsuche_vorlage     -- Bewerbungsentwurf (Unterlagen: Bucket documents/bewerbung)

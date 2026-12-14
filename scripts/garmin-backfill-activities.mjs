@@ -13,6 +13,11 @@
 //   --delay    ms Pause zwischen Batches (Standard 400)
 //   --retries  Versuche pro Batch bei Fehler (Standard 3)
 
+import { config } from 'dotenv'
+config({ path: new URL('../.env.local', import.meta.url), quiet: true })
+// Die Route liegt hinter dem Login, Skripte weisen sich mit API_SECRET aus.
+const HEADERS = { 'x-api-secret': process.env.API_SECRET ?? '' }
+
 function arg(name, fallback) {
   const i = process.argv.indexOf(`--${name}`)
   return i !== -1 && process.argv[i + 1] ? process.argv[i + 1] : fallback
@@ -31,7 +36,7 @@ async function sleep(ms) {
 async function fetchBatch(start, attempt = 1) {
   const url = `${BASE}/api/garmin/backfill?start=${start}&months=${MONTHS}&person=${PERSON}`
   try {
-    const res = await fetch(url)
+    const res = await fetch(url, { headers: HEADERS, redirect: 'error' })
     if (!res.ok) {
       const text = await res.text()
       throw new Error(`HTTP ${res.status}: ${text.slice(0, 200)}`)

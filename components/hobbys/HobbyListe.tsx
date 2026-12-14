@@ -17,7 +17,7 @@ export function HobbyListe({ daten, orte, onOrt }: { daten: ReturnType<typeof us
   const [jetzt, rest] = [laufend.filter((p) => p.woche === woche), laufend.filter((p) => p.woche !== woche)]
   return (
     <>
-      <div className="g-reihe"><Link className="g-knopf pink" href="/hobbys">Projekte</Link><Link className="g-knopf" href="/hobbys/kochen">Kochen</Link><Link className="g-knopf" href="/hobbys/sounds">Sounds</Link></div>
+      <div className="g-reihe"><Link className="g-knopf pink" href="/hobbys">Projekte</Link><Link className="g-knopf" href="/hobbys/kochen">Kochen</Link></div>
       {fehler && <div className="g-reihe"><p className="g-fehler" role="alert">{fehler}</p><button type="button" className="g-knopf" onClick={() => void laden()}>Nochmal</button></div>}
       {!projekte && !fehler && <p className="g-matt">Projekte werden geladen…</p>}
       {projekte && !laufend.length && <p className="g-matt">Noch kein laufendes Projekt. Unter „Projekte“ hältst du die erste Idee fest.</p>}

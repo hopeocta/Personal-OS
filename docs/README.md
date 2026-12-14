@@ -84,7 +84,6 @@ in Supabase. Siehe [garmin-sync.md](garmin-sync.md) und [obsidian.md](obsidian.m
 * **Nur `ical.js`** für Kalender — `node-ical` hat einen BigInt-Bug auf Vercel.
 * **Garmin-Sync ist ein täglicher Vercel-Cron (6 Uhr UTC = 8:00 Berlin Sommer)** — nie beim Seitenaufruf.
 * **Obsidian-Writes sind asynchron & nicht-blockierend** — das Dashboard wartet nie darauf.
-* **Sound-Library speichert nur Metadaten** — keine Audiodateien in Supabase, nur `file_path`.
 * **API-Fehler immer in die Konsole loggen** — nie stilles `.catch(() => {})`.
 * **RAG:** Claude bekommt **nie freies SQL** — nur die typisierte Metrik-Enum (`query_metrics`).
 * **Embedding-Modell** ist hart an `vector(1536)` gekoppelt — nie ohne kompletten Re-Embed wechseln.
@@ -104,7 +103,7 @@ in Supabase. Siehe [garmin-sync.md](garmin-sync.md) und [obsidian.md](obsidian.m
 | `nutrition_logs` | Kalorien, Makros, Notizen | Dashboard |
 | `knowledge_entries` | Wissen/Notizen/Pläne/Einkauf + **Embedding** (RAG) | überall |
 | `music_projects` | FL-Studio-Projekte (BPM, Tonart, Status) | Dashboard / Telegram |
-| `sound_library` | Sample-Metadaten (nur Pfade, keine Audiodateien) | Dashboard-Scan |
+| `sound_library` | Sample-Metadaten, seit 14.12.2026 unbenutzt | — |
 | `health_labs` | Ausgelesene Laborwerte (Blutbild/Laktat/Befund) | Telegram-Doc-Upload |
 | `recurring_tasks` | Wiederkehrende Aufgaben (fälligkeits-basiert) | Dashboard (TasksCard) |
 | `flashcards` / `flashcard_decks` | Vokabeln (SM-2 Spaced Repetition, IT↔DE) | Seed / Telegram |

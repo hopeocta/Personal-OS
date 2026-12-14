@@ -17,8 +17,7 @@ function fmtSpeed(ms: number | null | undefined): string | null {
 // Lightweight variant of the daily Garmin sync — fetches only the last 5
 // activities and upserts them. Called on-demand from the mobile "Sync" button
 // so a just-finished activity shows up immediately without waiting for the
-// 5:00 UTC cron. Intentionally no CRON_SECRET check (same as all /api/garmin/*
-// routes which are already exempt from the session middleware).
+// daily cron. Protected by the session check in middleware.ts.
 export async function POST() {
   let client
   try {

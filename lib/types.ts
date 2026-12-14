@@ -285,20 +285,6 @@ export type HealthAnalysisResult = {
   computed_at: string;
 };
 
-export type SoundLibrary = {
-  id: string;
-  user_id: string;
-  name: string;
-  category: string;
-  subcategory: string | null;
-  tags: string[] | null;
-  bpm: number | null;
-  musical_key: string | null;
-  file_path: string | null;
-  notes: string | null;
-  created_at: string;
-};
-
 export type LiteraturSectionsDe = {
   hintergrund: string;
   methodik_ergebnisse: string;

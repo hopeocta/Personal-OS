@@ -14,8 +14,7 @@ export async function middleware(request: NextRequest) {
   if (
     pathname.startsWith("/login") ||
     pathname.startsWith("/api/auth") ||
-    pathname.startsWith("/api/garmin") ||
-    pathname.startsWith("/api/calendar") ||
+    pathname === "/api/garmin/sync" || // täglicher Cron, prüft CRON_SECRET selbst
     pathname.startsWith("/api/telegram") ||
     pathname.startsWith("/api/cron")
   ) {

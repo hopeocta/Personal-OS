@@ -1,6 +1,6 @@
 # Hobbys: Plan und Bedienung
 
-Stand: 14.12.2026. Gebaut: Projekte (`/hobbys`), Kochen (`/hobbys/kochen`), Sounds (`/hobbys/sounds`), Bereich „Hobbys“ auf der Karte.
+Stand: 14.12.2026. Gebaut: Projekte (`/hobbys`), Kochen (`/hobbys/kochen`), Bereich „Hobbys“ auf der Karte.
 
 ## Wofür das OS da ist, und wofür nicht
 
@@ -31,7 +31,6 @@ Die Vorschläge je Phase stehen in `components/hobbys/daten.ts` und lassen sich 
 **Musik und Rap**
 - *Zeile im Zug eingefallen:* per Telegram schicken, sie liegt als Projekt in „Idee“.
 - *Abend am PC:* Projekt öffnen, Referenztrack als Link, BPM und Tonart eintragen, Loop bauen. Texte stehen im Feld „Text und Notizen“.
-- *Sample gesucht:* unter „Sounds“ nach Kategorie, Tonart oder BPM filtern. Abspielen geht nur am PC, dort liegen die Dateien.
 - *Alter Track liegt herum:* heute nur exportieren und als „Fertig“ markieren, auch wenn er nicht perfekt ist.
 - In FL Studio mit „Save new version“ arbeiten und am Ende als „Zipped loop package“ sichern, damit keine Samples fehlen.
 
