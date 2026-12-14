@@ -6,6 +6,7 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import type { JobOrt } from '@/lib/types'
 import { aussehen, svg } from './icons'
 import type { OrtTermine } from './woche'
+import { SPORT_FARBE, type SportKarte } from './sportDaten'
 import type { Art } from './wege'
 
 export type Punkt = { lat: number; lng: number }
@@ -35,6 +36,8 @@ const STIL = {
   sources: {
     o: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' },
     route: { type: 'geojson', data: LEER },
+    gebiet: { type: 'geojson', data: LEER },
+    strecken: { type: 'geojson', data: LEER },
   },
   layers: [
     { id: 'bg', type: 'background', paint: { 'background-color': '#9cc79a' } },
@@ -47,12 +50,15 @@ const STIL = {
     { id: 'ufer', type: 'line', source: 'o', 'source-layer': 'water', paint: { 'line-color': '#7fd0e4', 'line-width': ['interpolate', ['linear'], ['zoom'], 2, 0.6, 9, 3] } },
     { id: 'fluss', type: 'line', source: 'o', 'source-layer': 'waterway', filter: ['==', ['get', 'class'], 'river'], paint: { 'line-color': '#3fa8cc', 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 0.5, 8, 2.5, 14, 9] } },
     { id: 'grenzen', type: 'line', source: 'o', 'source-layer': 'boundary', filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]], paint: { 'line-color': '#ffffff', 'line-opacity': 0.7, 'line-width': ['interpolate', ['linear'], ['zoom'], 2, 0.6, 8, 2] } },
+    { id: 'gebiet', type: 'fill', source: 'gebiet', paint: { 'fill-color': '#ffd45e', 'fill-opacity': 0.45, 'fill-antialias': false } },
     strasse('s1', ['minor', 'service'], '#eceef4', 0.2, 11),
     strasse('s2', ['tertiary', 'secondary'], '#f4f5f9', 0.4, 9),
     strasse('s3', ['primary', 'trunk'], '#ffffff', 0.75),
     strasse('a1', ['motorway'], '#a9a8b8', 2.1),
     strasse('a2', ['motorway'], '#fbf3cf', 1.35),
     { id: 'haus', type: 'fill-extrusion', source: 'o', 'source-layer': 'building', minzoom: 12.5, paint: { 'fill-extrusion-color': '#97a8d1', 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8], 'fill-extrusion-opacity': 0.92 } },
+    { id: 'strecke2', type: 'line', source: 'strecken', layout: linie, paint: { 'line-color': '#1b1a2b', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 2.5, 12, 6] } },
+    { id: 'strecke1', type: 'line', source: 'strecken', layout: linie, paint: { 'line-color': ['match', ['get', 'art'], 'schwimmen', SPORT_FARBE.schwimmen, 'rad', SPORT_FARBE.rad, 'laufen', SPORT_FARBE.laufen, '#ffffff'], 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 1.4, 12, 3.6] } },
     { id: 'route2', type: 'line', source: 'route', layout: linie, paint: { 'line-color': '#14554f', 'line-width': 9 } },
     { id: 'route1', type: 'line', source: 'route', layout: linie, paint: { 'line-color': '#3ff0dc', 'line-width': 5.5 } },
     { id: 'orte', type: 'symbol', source: 'o', 'source-layer': 'place', minzoom: 4, filter: ['in', ['get', 'class'], ['literal', ['city', 'town', 'suburb']]], layout: { 'text-field': ['coalesce', ['get', 'name:de'], ['get', 'name']], 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 4, ['match', ['get', 'class'], 'city', 13, 10], 9, ['match', ['get', 'class'], 'city', 24, 'town', 15, 12]] }, paint: { 'text-color': '#ffffff', 'text-halo-color': '#4b4d68', 'text-halo-width': 1.6 } },
@@ -83,8 +89,10 @@ function infokarte(o: JobOrt, farbe: string, termine: OrtTermine | undefined): H
 
 const ruhig = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export function JobKarte({ orte, wahlId, neuIds, termine, nurTermine, dreiD, route, randLinks, randRechts, randUnten, setzen, zentrieren, onWahl, onSetzen }: {
+export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dreiD, route, randLinks, randRechts, randUnten, setzen, zentrieren, onWahl, onSetzen }: {
   orte: JobOrt[]
+  /** Strecken und entdecktes Gebiet, nur im Bereich Sport */
+  sport: SportKarte
   wahlId: string | null
   neuIds: Set<string>
   /** Termine je Ort-ID */
@@ -213,6 +221,28 @@ export function JobKarte({ orte, wahlId, neuIds, termine, nurTermine, dreiD, rou
     m.fitBounds(b, { padding: 50, // kommt zum Rand der Fenster dazu
       duration: ruhig() ? 0 : 700 })
   }, [bereit, route])
+
+  // Daten nur neu setzen, wenn sie sich ändern. Zeitraum und Auswahl laufen über Filter.
+  const [linien, gebiet] = [sport?.linien ?? LEER, sport?.gebiet ?? LEER]
+  useEffect(() => {
+    const m = karte.current
+    if (!m || !bereit) return
+    ;(m.getSource('strecken') as maplibregl.GeoJSONSource | undefined)?.setData(linien)
+    ;(m.getSource('gebiet') as maplibregl.GeoJSONSource | undefined)?.setData(gebiet)
+  }, [bereit, linien, gebiet])
+
+  const [ab, strecke] = [sport?.ab ?? '', sport?.wahl ?? null]
+  useEffect(() => {
+    const m = karte.current
+    if (!m || !bereit) return
+    const filter: maplibregl.FilterSpecification = strecke === null ? ['>=', ['get', 'tag'], ab] : ['==', ['get', 'id'], strecke]
+    for (const id of ['strecke1', 'strecke2']) m.setFilter(id, filter)
+    const g = linien.features.find((f) => f.properties?.id === strecke)?.geometry
+    if (g?.type !== 'LineString') return
+    const b = new maplibregl.LngLatBounds()
+    g.coordinates.forEach((c) => b.extend([c[0], c[1]]))
+    m.fitBounds(b, { padding: 50, maxZoom: 15, duration: ruhig() ? 0 : 700 })
+  }, [bereit, ab, strecke, linien])
 
   return (
     <div className={`g-karte${setzen ? ' setzen' : ''}`}>

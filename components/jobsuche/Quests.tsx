@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { localDateKey } from '@/lib/dateUtils'
 import type { JobOrt, Quest } from '@/lib/types'
 import { api } from './daten'
+import { WochenquestsGeladen } from './Sport'
 import { Tagesquests } from './Tagesquests'
 
 type Entwurf = { id: string | null; titel: string; schritte: string; faellig: string; ort_id: string; wichtig: boolean }
@@ -139,6 +140,7 @@ export function Quests({ orte, onOrt, onErfuellt, onMeldung }: {
       {gruppe('Nebenmissionen', aktiv.filter((q) => !q.wichtig))}
       {quests && !aktiv.length && <p className="g-matt">Keine offene Mission.</p>}
       <Tagesquests onMeldung={onMeldung} />
+      <WochenquestsGeladen />
       {gruppe('Erfüllt', quests?.filter((q) => q.erledigt_am) ?? [])}
     </>
   )

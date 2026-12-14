@@ -421,6 +421,33 @@ export type HeuteDaten = {
   belastung: Pick<GarminTraining, 'date' | 'acwr'> | null;
 };
 
+export type SportArt = 'schwimmen' | 'rad' | 'laufen' | 'kraft';
+export type SportFaehigkeit = {
+  art: SportArt;
+  name: string;
+  level: number;
+  /** Fortschritt zum nächsten Level, 0 bis 1 */
+  anteil: number;
+  fehltMin: number;
+  zuletzt: string | null;
+};
+/** `am` ist der Tag, an dem der Erfolg erreicht wurde, sonst null. */
+export type SportErfolg = { id: string; titel: string; am: string | null; anteil: number };
+export type Wochenquest = { titel: string; einheit: string; stand: number; ziel: number };
+/** Bereich „Sport“ auf der Karte, komplett aus Garmin-Daten berechnet. */
+export type SportDaten = {
+  faehigkeiten: SportFaehigkeit[];
+  erfolge: SportErfolg[];
+  wochenquests: Wochenquest[];
+  /** Grund, warum heute Ruhe sinnvoll ist */
+  ruhe: string | null;
+  geplant: Pick<TrainingPlanSession, 'id' | 'date' | 'title' | 'duration_min'>[];
+  letzte: { id: number; tag: string; typ: string | null; name: string | null; min: number | null; km: number | null }[];
+};
+/** linie: [lng, lat] */
+export type SportStrecke = { id: number; tag: string; art: SportArt | null; linie: [number, number][] };
+export type StreckenAntwort = { strecken: SportStrecke[]; fehlend: number };
+
 export type QuestSchritt = { text: string; erledigt: boolean; url: string | null };
 /** Einmalige Aufgabe mit Schritten. Wiederkehrendes steht in recurring_tasks. */
 export type Quest = {

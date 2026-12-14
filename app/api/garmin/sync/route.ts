@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
 import { getGarminClient } from '@/lib/garminClient'
+import { holeFehlendeStrecken } from '@/lib/strecken'
 import {
   fetchDailyStress,
   fetchHrvSummary,
@@ -338,6 +339,13 @@ export async function GET(req: NextRequest) {
       console.error(`[sync] Unexpected error for ${userId}:`, msg)
       results[userId] = { synced_activities: 0, synced_sleep: 0, synced_body_battery: 0, synced_training: 0, errors: [msg] }
     }
+  }
+
+  // Strecken für die Karte zuletzt und nur wenige, damit der Sync im Zeitlimit bleibt.
+  try {
+    await holeFehlendeStrecken(3)
+  } catch (e: unknown) {
+    console.error('[sync] Strecken:', e instanceof Error ? e.message : e)
   }
 
   const totals = Object.values(results).reduce(

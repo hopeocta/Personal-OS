@@ -12,6 +12,8 @@ import { MailHandy } from './MailHandy'
 import { PraxisInfo } from './PraxisInfo'
 import { Erholung } from './Erholung'
 import { Quests } from './Quests'
+import { Sport } from './Sport'
+import { useStrecken, type SportKarte, type Zeitraum } from './sportDaten'
 import { Tagesquests } from './Tagesquests'
 import { TerminFenster } from './TerminFenster'
 import { WochenLeiste } from './WochenLeiste'
@@ -67,6 +69,8 @@ export function Jobsuche({ start }: { start: JobDaten }) {
   const [bewerbung, setBewerbung] = useState(false)
   const [sammel, setSammel] = useState<{ fertig: number; von: number } | null>(null)
   const sammelStopp = useRef(false)
+  const [zeitraum, setZeitraum] = useState<Zeitraum>('monat')
+  const [strecke, setStrecke] = useState<number | null>(null)
 
   const { orte, mails, gmail, unterlagen } = daten
   const ort = orte.find((o) => o.id === ortId) ?? null
@@ -113,6 +117,16 @@ export function Jobsuche({ start }: { start: JobDaten }) {
   }, [ladeWoche])
 
   const imTag = kat === 'woche'
+  const imSport = kat === 'sport'
+  const strecken = useStrecken(imSport)
+  const { geo } = strecken
+  const sportKarte = useMemo<SportKarte>(() => {
+    if (!imSport || !geo) return null
+    const ab = zeitraum === 'alle' ? '' : zeitraum === 'jahr' ? `${new Date().getFullYear()}-01-01` : new Date(Date.now() - 30 * 86_400_000).toLocaleDateString('en-CA')
+    return { linien: geo.linien, gebiet: geo.gebiet, ab, wahl: strecke }
+  }, [imSport, geo, zeitraum, strecke])
+  // Im Sport würden die Praxis-Pins die Strecken verdecken.
+  const kartenOrte = useMemo(() => (imSport ? orte.filter((o) => o.typ !== 'praxis' || o.id === ortId) : orte), [imSport, orte, ortId])
   const termine = useMemo(() => woche?.termine ?? [], [woche])
   const heutige = useMemo(() => (tag ? amTag(termine, tag) : []), [termine, tag])
   // Im Bereich Woche zählt der gewählte Tag, sonst alle sieben Tage.
@@ -369,7 +383,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
   return (
     <div className={`gta${menue ? ' mit-menue' : ''}`}>
       <JobKarte
-        orte={orte} wahlId={ortId} neuIds={neuIds} termine={jeOrt} nurTermine={imTag} dreiD={dreiD} route={route} setzen={setzen} zentrieren={zentrieren}
+        orte={kartenOrte} sport={sportKarte} wahlId={ortId} neuIds={neuIds} termine={jeOrt} nurTermine={imTag} dreiD={dreiD} route={route} setzen={setzen} zentrieren={zentrieren}
         randLinks={breite > 640 && menue ? 350 : 0}
         randUnten={breite > 640 ? 108 : 0}
         randRechts={breite > 1000 && (handy || fensterOffen || infoOffen) ? 470 : 0}
@@ -449,6 +463,12 @@ export function Jobsuche({ start }: { start: JobDaten }) {
             )}
             {kat === 'sport' && (
               <>
+                <Sport
+                  strecken={strecken} zeitraum={zeitraum} wahl={strecke} onZeitraum={setZeitraum} onMeldung={setMeldung}
+                  onWahl={(id) => { setStrecke(id); if (id !== null) setOrtId(null) }}
+                  onNeu={(text, unten) => setBanner({ text, farbe: '#f3c14b', unten })}
+                />
+                <h2>Studios</h2>
                 {orte.filter((o) => o.typ === 'fitx').map(zeile)}
                 <div className="g-reihe"><button type="button" className="g-knopf" onClick={() => bearbeite({ typ: 'fitx', name: 'FitX ' })}>FitX hinzufügen</button></div>
               </>
