@@ -39,7 +39,7 @@ export function OrtFenster({ start, versteckt, onAendern, onSetzen, onFertig, on
   async function suche() {
     setLaedt('suche')
     setFehler('')
-    const r = await api<{ treffer: { lat: number; lng: number } | null }>(`/api/jobs/geocode?q=${encodeURIComponent(e.adresse ?? '')}${e.typ === 'ort' ? '&welt=1' : ''}`)
+    const r = await api<{ treffer: { lat: number; lng: number } | null }>(`/api/jobs/geocode?q=${encodeURIComponent(e.adresse ?? '')}${e.typ === 'ort' || e.typ === 'freund' ? '&welt=1' : ''}`)
     setLaedt('')
     if (!r.ok) return setFehler(r.fehler)
     if (!r.daten.treffer) return setFehler('Adresse nicht gefunden. Setz den Punkt einfach selbst auf der Karte.')
@@ -91,11 +91,18 @@ export function OrtFenster({ start, versteckt, onAendern, onSetzen, onFertig, on
   return (
     <form className="g-fenster" aria-busy={laedt !== ''} onSubmit={speichern} style={versteckt ? { display: 'none' } : undefined} aria-label="Ort bearbeiten">
       <header>
-        <h2>{e.id ? e.name || 'Bearbeiten' : praxis ? 'Neue Praxis' : e.typ === 'zuhause' ? 'Zuhause' : e.typ === 'ort' ? 'Neuer Ort' : 'Neues FitX'}</h2>
+        <h2>{e.id ? e.name || 'Bearbeiten' : praxis ? 'Neue Praxis' : e.typ === 'zuhause' ? 'Zuhause' : e.typ === 'ort' ? 'Neuer Ort' : e.typ === 'freund' ? 'Neuer Freund' : 'Neues FitX'}</h2>
         <button type="button" className="g-zu" onClick={onZu} aria-label="Fenster schließen">×</button>
       </header>
       <fieldset className="g-fenster-inhalt" disabled={laedt === 'recherche'}>
         {feld('name', 'Name', { required: true, autoFocus: true })}
+        {(e.typ === 'ort' || e.typ === 'freund') && (
+          <fieldset className="g-status">
+            <legend>Symbol auf der Karte</legend>
+            <button type="button" aria-pressed={e.typ === 'ort'} onClick={() => onAendern({ ...e, typ: 'ort' })}>Ort</button>
+            <button type="button" aria-pressed={e.typ === 'freund'} onClick={() => onAendern({ ...e, typ: 'freund' })}>Freund</button>
+          </fieldset>
+        )}
         {feld('adresse', 'Adresse', { placeholder: 'Straße, PLZ, Ort' })}
         <div className="g-reihe">
           <button type="button" className="g-knopf" onClick={suche} disabled={!e.adresse?.trim() || laedt !== ''}>

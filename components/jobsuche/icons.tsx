@@ -24,22 +24,31 @@ export type IconName = keyof typeof ICON
 
 export const svg = (name: IconName) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[name]}</svg>`
 
-export type Aussehen = { f: string; i: string; icon: IconName }
+export type Aussehen = { f: string; i: string; icon: IconName; buchstaben?: string }
+
+/** Symbol oder Anfangsbuchstaben. Durch den Filter kommen nur Buchstaben und Ziffern ins Markup. */
+export function zeichen(a: Aussehen): string {
+  const b = a.buchstaben?.replace(/[^\p{L}\p{N}]/gu, '')
+  if (!b) return svg(a.icon)
+  return `<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="${b.length > 1 ? 19 : 21.5}" text-anchor="middle" style="font:400 ${b.length > 1 ? 20 : 27}px/1 var(--kopf)">${b}</text></svg>`
+}
+const initialen = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((w) => [...w][0] ?? '').join('').toUpperCase()
 const TINTE = '#1b1a2b'
 
 const STATUS_LOOK: Record<JobOrt['status'], Aussehen> = {
   Offen: { f: '#ffffff', i: TINTE, icon: 'zahn' },
   Beworben: { f: TINTE, i: '#f27ba5', icon: 'zahn' },
-  Pending: { f: '#8be3a0', i: TINTE, icon: 'dollar' },
+  Pending: { f: '#8be3a0', i: TINTE, icon: 'zahn' },
   Angebot: { f: '#8be3a0', i: TINTE, icon: 'dollar' },
   Absage: { f: '#8f8ca6', i: TINTE, icon: 'kreuz' },
 }
 export const BRIEF: Aussehen = { f: '#f3c14b', i: TINTE, icon: 'brief' }
 
-export function aussehen(o: Pick<JobOrt, 'typ' | 'status'>): Aussehen {
+export function aussehen(o: Pick<JobOrt, 'typ' | 'status' | 'name'>): Aussehen {
   if (o.typ === 'zuhause') return { f: '#3fe0c5', i: TINTE, icon: 'haus' }
   if (o.typ === 'fitx') return { f: '#b7c0fb', i: TINTE, icon: 'hantel' }
   if (o.typ === 'ort') return { f: '#f7a56b', i: TINTE, icon: 'nadel' }
+  if (o.typ === 'freund') return { f: '#f27ba5', i: TINTE, icon: 'nadel', buchstaben: initialen(o.name) }
   return STATUS_LOOK[o.status]
 }
 
@@ -49,8 +58,6 @@ export function Icon({ name }: { name: IconName }) {
 
 export function Kachel({ a }: { a: Aussehen }) {
   return (
-    <span className="g-ic" style={{ '--f': a.f, '--i': a.i } as React.CSSProperties}>
-      <Icon name={a.icon} />
-    </span>
+    <span className="g-ic" style={{ '--f': a.f, '--i': a.i } as React.CSSProperties} dangerouslySetInnerHTML={{ __html: zeichen(a) }} />
   )
 }

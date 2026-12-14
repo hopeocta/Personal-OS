@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import maplibregl, { type StyleSpecification } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { JobOrt } from '@/lib/types'
-import { aussehen, svg } from './icons'
+import { aussehen, svg, zeichen } from './icons'
 import type { OrtTermine } from './woche'
 import { SPORT_FARBE, type SportKarte } from './sportDaten'
 import type { Art } from './wege'
@@ -79,7 +79,7 @@ function infokarte(o: JobOrt, farbe: string, termine: OrtTermine | undefined): H
   const a = aussehen(o)
   const ic = el('span', null, 'g-ic')
   ic.style.cssText = `--f:${a.f};--i:${a.i}`
-  ic.innerHTML = svg(a.icon)
+  ic.innerHTML = zeichen(a)
   kopf.append(ic, el('h3', o.name))
   box.append(kopf)
   for (const z of termine?.zeilen ?? []) box.append(el('p', z, 'g-info-termin'))
@@ -167,11 +167,13 @@ export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dre
       const a = aussehen(o)
       const an = o.id === wahlId
       const tt = termine.get(o.id)
-      const blass = nurTermine && termine.size > 0 && !tt && !an && o.typ !== 'zuhause'
+      // Zuhause, Freunde und Praxen, die sich gemeldet haben, bleiben immer farbig.
+      const wach = o.typ === 'zuhause' || o.typ === 'freund' || (o.typ === 'praxis' && (o.status === 'Pending' || o.status === 'Angebot'))
+      const blass = nurTermine && termine.size > 0 && !tt && !an && !wach
       const b = document.createElement('button')
       b.className = `g-pin${o.typ === 'praxis' ? ' rund' : o.typ === 'fitx' ? ' klein' : ''}${an ? ' an' : ''}${tt?.wichtig ? ' gross' : ''}${blass ? ' blass' : ''}`
-      b.style.cssText = `--f:${a.f};--i:${a.i};z-index:${an ? 5 : tt?.bald ? 4 : tt ? 3 : blass ? 0 : o.typ === 'praxis' ? 2 : 1}`
-      b.innerHTML = svg(a.icon)
+      b.style.cssText = `--f:${a.f};--i:${a.i};z-index:${an ? 5 : tt?.bald ? 4 : tt ? 3 : blass ? 0 : wach || o.typ === 'praxis' ? 2 : 1}`
+      b.innerHTML = zeichen(a)
       b.title = o.name
       if (neuIds.has(o.id)) b.insertAdjacentHTML('beforeend', '<span class="g-marke"></span>')
       if (tt?.bald) b.insertAdjacentHTML('beforeend', `<span class="g-uhr">${svg('uhr')}</span>`)
@@ -241,7 +243,7 @@ export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dre
     // Der Rand der Fenster muss stehen, bevor die Karte einpasst. Unten ist Platz für die Schilder.
     m.setPadding(klick.current.rand)
     const schmal = m.getContainer().clientWidth <= 640
-    m.fitBounds(b, { padding: { top: 40, bottom: schmal ? 110 : 150, left: schmal ? 70 : 130, right: schmal ? 70 : 130 }, maxZoom: 10.8, duration: ruhig() ? 0 : 600 })
+    m.fitBounds(b, { padding: { top: 40, bottom: schmal ? 110 : 150, left: schmal ? 105 : 130, right: schmal ? 105 : 130 }, maxZoom: 10.8, duration: ruhig() ? 0 : 600 })
   }, [bereit, zentrieren, rahmen])
 
   useEffect(() => {

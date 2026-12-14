@@ -1,6 +1,7 @@
 import 'server-only'
 import { google, gmail_v1 } from 'googleapis'
 import { Readable } from 'node:stream'
+import { istBlzk, leseAnfrage } from '@/lib/blzk'
 import { baueMail, type Anhang } from '@/lib/mailFormat'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
 
@@ -153,7 +154,8 @@ async function speichere(mails: Mail[], eigene: string, kontakte: Kontakt[]): Pr
     const vonEmail = adressen(von).at(-1) ?? ''
     const an = adressen(`${kopf(m, 'to')},${kopf(m, 'cc')}`)
     const richtung = m.labelIds?.includes('SENT') || vonEmail === eigene ? 'aus' : 'ein'
-    const praxis = findePraxis(kontakte, richtung === 'ein' ? [vonEmail] : an) ?? proThread.get(m.threadId ?? '') ?? null
+    const praxis = findePraxis(kontakte, richtung === 'ein' ? [vonEmail] : an) ?? (istBlzk(vonEmail) ? null : proThread.get(m.threadId ?? '')) ?? null
+    // Portal-Anfragen verschiedener Praxen landen bei Gmail im selben Thread, daher erben sie nichts.
     if (praxis && m.threadId) proThread.set(m.threadId, praxis)
     return {
       id: m.id ?? '',
@@ -174,6 +176,51 @@ async function speichere(mails: Mail[], eigene: string, kontakte: Kontakt[]): Pr
   if (error) throw new Error(error.message)
   await setzePending(zeilen.filter((z) => z.richtung === 'ein' && z.praxis_id).map((z) => String(z.praxis_id)))
   return zeilen.length
+}
+
+/** Zahnarztpraxis per Nachname auf OpenStreetMap finden. Nur ein eindeutiger Treffer im Großraum München zählt. */
+async function findeStandort(nachname: string): Promise<{ lat: number; lng: number } | null> {
+  const url = new URL('https://nominatim.openstreetmap.org/search')
+  url.search = new URLSearchParams({
+    q: `Zahnarzt ${nachname}`, format: 'jsonv2', limit: '10', countrycodes: 'de', viewbox: '10.4,48.9,12.8,47.4', bounded: '1',
+  }).toString()
+  try {
+    const r = await fetch(url, { headers: { 'User-Agent': 'map-dashboard/1.0' }, signal: AbortSignal.timeout(8000) })
+    if (!r.ok) throw new Error(`Nominatim ${r.status}`)
+    const alle = (await r.json()) as { lat: string; lon: string; type: string; name?: string }[]
+    const passend = alle.filter((t) => t.type === 'dentist' && t.name?.toLowerCase().includes(nachname.toLowerCase()))
+    return passend.length === 1 ? { lat: Number(passend[0].lat), lng: Number(passend[0].lon) } : null
+  } catch (err) {
+    console.error('[gmail] Standortsuche:', err)
+    return null
+  }
+}
+
+/** Neue Anfragen über das Kammer-Portal: Praxis anlegen (grün, Pending) und die Mail zuordnen. */
+async function legePraxenAn(mailIds: string[]): Promise<void> {
+  if (!mailIds.length) return
+  const { data, error } = await supabaseAdmin
+    .from('jobsuche_mails').select('id, von_email, text').in('id', mailIds).eq('richtung', 'ein').is('praxis_id', null)
+  if (error) throw new Error(error.message)
+  for (const m of data ?? []) {
+    const a = leseAnfrage(m)
+    if (!a) continue
+    let praxis = findePraxis(await ladeKontakte(), [a.email])
+    if (praxis) await setzePending([praxis])
+    else {
+      const ort = await findeStandort(a.nachname)
+      const { data: neu, error: e1 } = await supabaseAdmin.from('jobsuche_orte').insert({
+        typ: 'praxis', status: 'Pending', name: a.name, email: a.email, telefon: a.telefon, website: a.website,
+        ansprechpartner: a.ansprechpartner, lat: ort?.lat ?? null, lng: ort?.lng ?? null,
+        notizen: ort ? 'Automatisch aus der BLZK-Anfrage angelegt. Standort von OpenStreetMap, bitte kurz prüfen.' : 'Automatisch aus der BLZK-Anfrage angelegt. Standort nicht eindeutig gefunden.',
+      }).select('id').single()
+      if (e1) throw new Error(e1.message)
+      praxis = String(neu.id)
+      await new Promise((ok) => setTimeout(ok, 1100)) // OpenStreetMap erlaubt eine Anfrage pro Sekunde
+    }
+    const { error: e2 } = await supabaseAdmin.from('jobsuche_mails').update({ praxis_id: praxis }).eq('id', m.id)
+    if (e2) throw new Error(e2.message)
+  }
 }
 
 /** Praxis-Mails der letzten 90 Tage holen. Gmail bleibt unverändert, es wird nur gelesen. */
@@ -213,6 +260,8 @@ export async function syncMails(): Promise<{ neu: number }> {
       const mails = block.map((b) => b.data).filter((m) => !m.labelIds?.includes('DRAFT'))
       neu += await speichere(mails, email, kontakte)
     }
+    // Die Mails sind schon gespeichert. Klappt das Anlegen nicht, geht es im Postfach von Hand.
+    await legePraxenAn(fehlend).catch((err) => console.error('[gmail] Praxis anlegen:', err))
     await merkeSync(null)
     return { neu }
   } catch (err) {

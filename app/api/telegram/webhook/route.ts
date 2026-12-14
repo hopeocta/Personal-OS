@@ -351,7 +351,7 @@ ${orte.map((o) => `  - ${o}`).join('\n') || '  (keine)'}
 - title: max 60 Zeichen, Füllwörter entfernen
 - start_datetime: ISO 8601 Berlin-Offset, morgens=08:00, mittags=12:00, abends=19:00, default=09:00
 - end_datetime / reminder_offset: nur wenn explizit genannt, sonst null
-- location: der genannte Ort (Name oder Adresse, ohne "im"/"bei"/"in der"), nur wenn explizit genannt, sonst null. Personen sind kein Ort, ihre Namen bleiben immer im title. Der Ort gehört nicht in den title
+- location: der genannte Ort (Name oder Adresse, ohne "im"/"bei"/"in der"), nur wenn explizit genannt, sonst null. Personen sind kein Ort, ihre Namen bleiben immer im title. Ausnahme: "bei <Name>", wenn der Name genau so unter "Gespeicherte Orte" steht, dann ist er auch location und saved_place. Der Ort gehört nicht in den title
 - saved_place: exakter Name aus "Gespeicherte Orte", wenn location eindeutig genau einen davon meint. Passen mehrere oder keiner, null`
 }
 

@@ -9,7 +9,7 @@ const WIEDERHOLUNGEN: [Wiederholung, string][] = [
   ['', 'Einmalig'], ['taeglich', 'Jeden Tag'], ['werktags', 'Montag bis Freitag'],
   ['woechentlich', 'Jede Woche'], ['zweiwoechentlich', 'Alle zwei Wochen'], ['monatlich', 'Jeden Monat'],
 ]
-const GRUPPEN: [JobOrt['typ'], string][] = [['zuhause', 'Zuhause'], ['ort', 'Eigene Orte'], ['fitx', 'FitX'], ['praxis', 'Praxen']]
+const GRUPPEN: [JobOrt['typ'], string][] = [['zuhause', 'Zuhause'], ['freund', 'Freunde'], ['ort', 'Eigene Orte'], ['fitx', 'FitX'], ['praxis', 'Praxen']]
 
 export function TerminFenster({ entwurf: e, orte, onAendern, onNeuerOrt, onFertig, onZu }: {
   entwurf: TerminEntwurf

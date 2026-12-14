@@ -12,7 +12,7 @@ const TEXTFELDER = [
   'oeffnungszeiten', 'quelle', 'recherchiert_am',
 ] as const
 const STATUS = ['Offen', 'Beworben', 'Pending', 'Angebot', 'Absage']
-const TYPEN = ['praxis', 'fitx', 'zuhause', 'ort']
+const TYPEN = ['praxis', 'fitx', 'zuhause', 'ort', 'freund']
 
 /** Nur bekannte Felder übernehmen, leere Strings werden null. */
 export function pruefeOrt(body: unknown): { felder: Record<string, unknown>; fehler: string | null } {

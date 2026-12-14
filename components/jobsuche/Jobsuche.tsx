@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Kopf } from '@/components/gta/Rahmen'
 import { offen, useProjekte } from '@/components/hobbys/daten'
 import { HobbyListe } from '@/components/hobbys/HobbyListe'
+import { leseAnfrage } from '@/lib/blzk'
 import { localDateKey } from '@/lib/dateUtils'
 import type { JobDaten, JobMail, JobOrt, JobRecherche, JobStatus, Termin, TerminWoche } from '@/lib/types'
 import { JobKarte, type Route } from './JobKarte'
@@ -154,8 +155,8 @@ export function Jobsuche({ start }: { start: JobDaten }) {
     }
     return karte
   }, [imHobby, hobbys.projekte, termine, orte, tage, heute, jetzt])
-  // Orte mit Terminen, damit die Karte sie alle im Bild zeigt. Text, damit gleiche Orte nicht neu zoomen.
-  const rahmen = imTag ? orte.filter((o) => jeOrt.has(o.id) && hatPunkt(o)).map((o) => `${o.lng},${o.lat}`).join(';') : ''
+  // Orte mit Terminen und Praxen, die sich gemeldet haben (dann auch Zuhause), damit die Karte sie alle im Bild zeigt. Text, damit gleiche Orte nicht neu zoomen.
+  const rahmen = imTag ? orte.filter((o) => (jeOrt.has(o.id) || istJob(o) || (jobs > 0 && o.typ === 'zuhause')) && hatPunkt(o)).map((o) => `${o.lng},${o.lat}`).join(';') : ''
 
   // Wegzeiten ab Zuhause, erst nach Zustimmung.
   const ab = zuhause && zuhause.lat !== null && zuhause.lng !== null ? `${zuhause.lng},${zuhause.lat}` : ''
@@ -463,8 +464,12 @@ export function Jobsuche({ start }: { start: JobDaten }) {
             {kat === 'ich' && (
               <>
                 {zuhause ? zeile(zuhause) : <button type="button" className="g-knopf pink" onClick={() => bearbeite({ typ: 'zuhause', name: 'Zuhause' })}>Zuhause eintragen</button>}
+                {orte.filter((o) => o.typ === 'freund').map(zeile)}
                 {orte.filter((o) => o.typ === 'ort').map(zeile)}
-                <div className="g-reihe"><button type="button" className="g-knopf" onClick={() => bearbeite({ typ: 'ort' })}>Ort hinzufügen</button></div>
+                <div className="g-reihe">
+                  <button type="button" className="g-knopf" onClick={() => bearbeite({ typ: 'ort' })}>Ort hinzufügen</button>
+                  <button type="button" className="g-knopf" onClick={() => bearbeite({ typ: 'freund' })}>Freund hinzufügen</button>
+                </div>
               </>
             )}
             {imHobby && <HobbyListe daten={hobbys} orte={orte} onOrt={waehle} />}
@@ -506,7 +511,11 @@ export function Jobsuche({ start }: { start: JobDaten }) {
           key={thread ?? ortId}
           praxis={thread ? null : ort} mails={verlauf} praxen={praxen} gmail={gmail} vorlage={vorlage} unterlagen={unterlagen}
           onStatus={status} onBearbeiten={() => ort && bearbeite(ort)} onNeuLaden={laden} onZu={() => setHandy(false)}
-          onAnlegen={(m) => bearbeite({ typ: 'praxis', status: m.richtung === 'ein' ? 'Pending' : 'Beworben', name: m.richtung === 'ein' ? m.von_name ?? '' : '', email: m.richtung === 'ein' ? m.von_email : m.an_email?.split(', ')[0] ?? null }, m)}
+          onAnlegen={(m) => {
+            const a = leseAnfrage(m)
+            if (a) return bearbeite({ typ: 'praxis', status: 'Pending', name: a.name, email: a.email, telefon: a.telefon, website: a.website, ansprechpartner: a.ansprechpartner }, m)
+            bearbeite({ typ: 'praxis', status: m.richtung === 'ein' ? 'Pending' : 'Beworben', name: m.richtung === 'ein' ? m.von_name ?? '' : '', email: m.richtung === 'ein' ? m.von_email : m.an_email?.split(', ')[0] ?? null }, m)
+          }}
         />
       )}
       {infoOffen && ort && (
