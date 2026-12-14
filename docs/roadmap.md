@@ -9,35 +9,38 @@ Stand: 14.12.2026
 
 ## 🔜 Offen
 
-### 🦷 Zahnarztpraxen-Bewerbungsübersicht — geplant (13.12.2026)
+### 🦷 Jobsuche (`/jobsuche`) im GTA-6-Stil — in Arbeit (Stand 14.12.2026)
 
-Übersicht aller per Google Maps rausgesuchten Praxen (Bewerbung MKG-Assistenzzeit), Status-Tracking,
-Leistungsangebot, Fahrtweg, Termine + Bewerbungsversand — alles an einem Ort statt Zettel/Excel.
+Karte von München und Umland mit Praxen, Zuhause und FitX, dazu Status-Tracking, Mails lesen und senden.
+Freigegebener Entwurf: `docs/entwuerfe/gta-style.html` (Beispieldaten).
 
-**Entschieden (Nutzer-Rückfrage 13.12.2026):**
-- Datenmodell: neue Supabase-Tabelle, Felder Name/Adresse/Website/E-Mail/Fahrtweg/Leistungen/Status/Notizen/Interview-Datum
-- Status-Werte: `Offen` → `Beworben` → `Pending` → `Absage` / `Angebot`
-- Praxen werden manuell im Dashboard angelegt (Formular)
-- Fahrtweg: **manuell** eingetragen (kein API-Call, Claude würde nur raten)
-- Leistungen: **Claude recherchiert automatisch** per Button (liest Praxis-Website, nur auf Klick — keine Page-Load-Calls, Kosten-Bremse beachten wie bei `saveKnowledgeEntry`)
-- Termine: Interview-Datum eintragen → Event wird automatisch im Google Calendar angelegt. **Kein neues Setup nötig** — nutzt bestehende `createCalendarEvent()` aus `lib/googleCalendar.ts` (Service Account, bereits von Telegram-Webhook genutzt)
-- Bewerbungsversand: **volle Gmail-API mit OAuth** (nicht nur SMTP-App-Passwort) — Synergie mit bereits geplantem [Email-Posteingang-Feature](#-email-posteingang-im-dashboard--geplant-nach-mobile-app) (gleicher OAuth-Client wiederverwendbar). Fester Anhang (Lebenslauf/Anschreiben aus Obsidian) wird automatisch mitgeschickt.
+**Entschieden:**
+- Status `Offen` → `Beworben` → `Pending` → `Absage` / `Angebot`. Antwort einer Praxis setzt automatisch `Pending` („Möglicher Job", Dollarzeichen)
+- Praxen kommen per Google-Takeout-Datei (Konto hopeocta) oder von Hand über ein Eingabefenster
+- Mails: automatischer Abruf per Cron täglich 06:00 UTC, plus Abruf bei offener Seite (höchstens alle 10 min) und Knopf. Senden nur per Klick
+- Leistungen: Claude recherchiert nur auf Klick. Interview-Termin → bestehende `createCalendarEvent()`
+- API heißt `/api/jobs`, nicht `/api/p…`: alles unter `/p` und `/api/p` ist in `middleware.ts` ohne Passwort offen
 
-**Phasenplan:**
-- [ ] **Phase 1 — Grundgerüst:** Supabase-Migration (neue Tabelle) + Types in `lib/types.ts` + Übersichtsseite (Liste/Filter nach Status) + Formular Anlegen/Bearbeiten + Status abhaken. Fahrtweg + Leistungen vorerst als Freitext-Felder.
-- [ ] **Phase 2 — Claude-Recherche:** Button „Leistungen recherchieren" pro Praxis → Website-Fetch + Claude-Zusammenfassung ins Leistungen-Feld.
-- [ ] **Phase 3 — Calendar:** Interview-Datum-Feld → automatisches Event via bestehende `createCalendarEvent()`.
-- [ ] **Phase 4 — Gmail-Versand:** Google-Cloud-OAuth-Setup (Consent-Screen, Client-ID/Secret, Refresh-Token — manueller Schritt durch Nutzer) + Route zum Senden mit Anhang + Button „Bewerbung senden" im Dashboard.
+**Fertig, aber noch nicht mit echten Daten getestet:**
+- [x] Migration 0021 (in Supabase angewendet): `jobsuche_orte` (4 FitX-Studios eingetragen), `jobsuche_mails`, `gmail_auth`
+- [x] `lib/jobsuche.ts`, `lib/gmail.ts`, Routen `/api/jobs/*`, Cron `/api/cron/job-mails`
+- [x] `scripts/gmail-login.mjs` (Scopes `gmail.readonly` + `gmail.send`, Zugang landet in Supabase, keine neuen Env-Vars nötig)
 
-**Google-Cloud-Setup für Phase 4 (Stand 14.12.2026, Phasen 1–3 brauchen es nicht):**
-- [x] Google-Cloud-Projekt vorhanden (Testzeitraum, kein Upgrade nötig)
-- [x] Gmail-API aktiviert
-- [x] OAuth-App `HoffmannCh` angelegt, Zielgruppe „Extern", Status „Test", eigene Gmail-Adresse als Testnutzer (laut Nutzer eingetragen)
-- [ ] Optional: auf „In Produktion" umstellen. Im Status „Test" läuft der Refresh-Token nach 7 Tagen ab, dann Login-Skript neu starten. Google verlangt dafür URLs für Startseite + Datenschutzerklärung (Seite „Branding")
-- [x] OAuth-Client `Personal_Os` (Desktop-App) erstellt, JSON heruntergeladen. Liegt außerhalb des Repos, nie committen
-- [ ] Login-Skript für den Refresh-Token bauen (Scope `gmail.send`), Werte in `.env.local` + Vercel eintragen
+**Nächste Session:**
+- [ ] Seite bauen. Code liegt ungetestet in `docs/entwuerfe/jobsuche-seite.sh` (legt Komponenten, `lib/takeout.ts` und CSS an und korrigiert `lib/gmail.ts`). Ausführen, prüfen, Datei löschen, Tab JOBSUCHE in `TopRail.tsx` ergänzen
+- [ ] Takeout-Import und Mail-Abruf mit echten Daten testen
+- [ ] **Training auf der Karte (Wunsch 14.12.2026):** letzter Fitnessbesuch sichtbar, dazu die Garmin-Aktivitäten der letzten 7 Tage (rollierend), mit Auswahl, welche angezeigt werden
+  - Quelle: `garmin_activities` mit `user_id='me'`. Fitness = `strength_training`. Seite liest nur aus Supabase
+  - Strecke einer Aktivität: bestehende Route `/api/garmin/activity-route/[id]` prüfen
+  - Klären: Auswahl nach Sportart oder pro Aktivität? In welchem FitX trainiert er meistens (Garmin kennt das Studio nicht)?
 
-**Offen bis Baustart:** Obsidian-Pfad zum Lebenslauf/Anschreiben-Anhang.
+**Danach:**
+- [ ] Button „Leistungen recherchieren", Interview → Google Calendar
+- [ ] Restliches Dashboard im GTA-Stil
+
+**Offene Angaben vom Nutzer:** Postfach, in dem das Angebot liegt (im Gmail-Konto hopeocta war am 14.12. keins zu finden). Adresse von Zuhause trägt er selbst ein.
+
+**Google-Cloud-Setup:** fertig (Gmail-API, App `HoffmannCh` im Status „Test" mit Testnutzer, Desktop-Client `Personal_Os`). Im Status „Test" läuft die Anmeldung nach 7 Tagen ab, dann Login-Skript neu starten. „In Produktion" braucht URLs für Startseite + Datenschutz (`/privacy` existiert schon).
 
 ### ⏭️ Direkt für die nächste Session
 

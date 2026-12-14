@@ -327,3 +327,47 @@ export type MarktSignal = {
   main_risk: string | null;
   review_date: string | null;
 };
+
+export type JobOrtTyp = 'praxis' | 'fitx' | 'zuhause';
+export type JobStatus = 'Offen' | 'Beworben' | 'Pending' | 'Angebot' | 'Absage';
+
+export type JobOrt = {
+  id: string;
+  typ: JobOrtTyp;
+  name: string;
+  adresse: string | null;
+  lat: number | null;
+  lng: number | null;
+  website: string | null;
+  email: string | null;
+  telefon: string | null;
+  ansprechpartner: string | null;
+  fahrtweg: string | null;
+  leistungen: string | null;
+  status: JobStatus;
+  notizen: string | null;
+  interview_am: string | null;
+  google_url: string | null;
+};
+
+export type JobMail = {
+  id: string;
+  thread_id: string;
+  praxis_id: string | null;
+  richtung: 'ein' | 'aus';
+  von_name: string | null;
+  von_email: string | null;
+  an_email: string | null;
+  betreff: string | null;
+  text: string | null;
+  gesendet_am: string;
+  gelesen: boolean;
+};
+
+export type GmailStatus = {
+  email: string;
+  letzter_sync: string | null;
+  fehler: string | null;
+} | null;
+
+export type JobDaten = { orte: JobOrt[]; mails: JobMail[]; gmail: GmailStatus };

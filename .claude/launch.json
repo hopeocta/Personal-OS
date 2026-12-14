@@ -7,6 +7,12 @@
       "runtimeArgs": ["node_modules\\next\\dist\\bin\\next", "dev"],
       "port": 3000,
       "autoPort": true
+    },
+    {
+      "name": "entwuerfe",
+      "runtimeExecutable": "py",
+      "runtimeArgs": ["-3.14", "-m", "http.server", "4321", "--bind", "127.0.0.1", "--directory", "docs/entwuerfe"],
+      "port": 4321
     }
   ]
 }

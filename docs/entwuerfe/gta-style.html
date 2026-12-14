@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Personal OS – GTA-6-Entwurf</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Bowlby+One&family=Lexend:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+:root{
+  --nebel:#24264a;--glas:rgba(38,36,62,.84);--glas2:rgba(52,50,80,.9);--tinte:#1b1a2b;
+  --weiss:#fff;--matt:#c5c4d6;
+  --pink:#f27ba5;--tuerkis:#3fe0c5;--flieder:#b7c0fb;--cash:#8be3a0;--gelb:#f3c14b;--rot:#ef6a6a;
+  --kopf:'Bebas Neue','Arial Narrow',sans-serif;--text:'Lexend',system-ui,sans-serif;--geld:'Bowlby One',Impact,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;overflow:hidden;background:var(--nebel);color:var(--weiss);font:300 15px/1.45 var(--text)}
+button,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+svg{display:block;width:100%;height:100%;fill:currentColor}
+:focus-visible{outline:2px solid var(--tuerkis);outline-offset:2px}
+#map{position:fixed;inset:0;background:var(--nebel)}
+/* Obere Leiste */
+.oben{position:fixed;inset:0 0 auto 0;height:66px;background:var(--glas);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 26px;z-index:5}
+.oben time{font-size:17px}
+nav{display:flex;align-items:center;gap:26px}
+nav button{font:400 22px/1 var(--kopf);letter-spacing:.02em;padding:8px 0 6px;border-bottom:3px solid transparent}
+nav button:hover{color:var(--pink)}
+nav button[aria-current]{color:var(--pink);border-color:var(--pink)}
+nav button[aria-disabled]{color:#a3a1ba;cursor:default}
+.stand{position:fixed;right:26px;top:84px;text-align:right;z-index:4}
+.geld{font:400 23px/1 var(--geld);-webkit-text-stroke:6px #111;paint-order:stroke fill}
+.stand small{display:block;font:400 19px/1.1 var(--kopf);margin-top:6px;color:var(--cash);-webkit-text-stroke:4px #111;paint-order:stroke fill}
+/* Index links */
+.index{position:fixed;left:0;top:66px;bottom:0;display:flex;background:linear-gradient(90deg,rgba(34,32,56,.95),rgba(46,42,70,.86));width:350px;z-index:4}
+.index.zu{bottom:auto;top:82px;left:14px;width:54px;background:var(--glas)}
+.rail{width:54px;flex:none;padding:68px 0 0;display:flex;flex-direction:column}
+.zu .rail{padding:6px 0}
+.rail button{position:relative;width:54px;height:46px;display:grid;place-items:center;border-left:4px solid transparent}
+.rail svg{width:23px;height:23px}
+.rail button[aria-pressed=true]{border-color:var(--f)}
+.rail button[aria-pressed=true] span{background:var(--weiss);color:var(--tinte)}
+.rail button span{width:36px;height:36px;display:grid;place-items:center}
+.rail button:hover span{background:#ffffff2e}
+.rail button.neu::after,.zeile .punkt{content:'';width:8px;height:8px;background:var(--gelb);border-radius:50%}
+.rail button.neu::after{position:absolute;right:4px;top:4px}
+.innen{flex:1;min-width:0;margin-top:54px;padding:0 18px 14px 4px;overflow:auto}
+.zu .innen{display:none}
+.innen h1{font:400 32px/1 var(--kopf);margin:0;letter-spacing:.01em;position:absolute;left:20px;top:18px}
+.innen h2{font:400 19px/1 var(--kopf);margin:20px 0 6px 10px;padding-bottom:7px;border-bottom:1px solid #ffffff30}
+.zeile{width:100%;display:flex;align-items:center;gap:10px;min-height:42px;padding:5px 10px;text-align:left;font-size:15.5px;border-bottom:1px solid #ffffff17}
+.zeile:hover{background:#ffffff1c}
+.zeile.an{background:linear-gradient(90deg,#fff 45%,#ffffff55);color:var(--tinte);font-weight:400}
+.zeile .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zeile .punkt{flex:none}
+.entwurf{font-size:12.5px;color:var(--matt);margin:22px 10px 0}
+/* Icons */
+.ic{flex:none;width:26px;height:26px;border-radius:7px;background:var(--f);color:var(--i,var(--tinte));border:2px solid var(--tinte);display:grid;place-items:center;padding:3px}
+.pin{width:34px;height:34px;border-radius:9px;background:var(--f);color:var(--i,var(--tinte));border:3px solid var(--tinte);padding:4px;box-shadow:0 2px 0 #0004}
+.pin.rund{border-radius:50%}.pin.klein{width:28px;height:28px;border-width:2px;border-radius:7px;padding:3px}
+.pin.an::before{content:'';position:absolute;inset:-11px;border-radius:50%;border:3px solid #fff;mask:conic-gradient(#000 0 60deg,#0000 0 90deg,#000 0 150deg,#0000 0 180deg,#000 0 240deg,#0000 0 270deg,#000 0 330deg,#0000 0)}
+.pin .km{position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%);white-space:nowrap;font:500 13px/1 var(--text);color:#fff;-webkit-text-stroke:4px #222;paint-order:stroke fill}
+.pin .marke{position:absolute;right:-7px;top:-7px;width:13px;height:13px;border-radius:50%;background:var(--gelb);border:2px solid var(--tinte)}
+/* Infokarte am Pin */
+.maplibregl-popup{max-width:none!important;z-index:3}.maplibregl-popup-tip{display:none!important}
+.maplibregl-popup-content{width:340px;max-width:calc(100vw - 24px);padding:0;background:var(--glas2);border-radius:0;border-top:3px solid var(--f);color:#fff;font:300 15px/1.45 var(--text);box-shadow:none}
+.info{padding:10px 14px 13px}
+.info header{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.info header .ic{width:34px;height:34px}
+.info h3{font:400 24px/1 var(--kopf);margin:0}
+.info p{margin:0 0 5px}
+.info footer{display:flex;justify-content:space-between;align-items:baseline;margin-top:9px;font:400 17px/1 var(--kopf)}
+.info footer b{font:400 19px/1 var(--geld);color:var(--f)}
+/* Tasten rechts unten */
+.tasten{position:fixed;right:24px;bottom:48px;display:grid;gap:11px;justify-items:end;z-index:4}
+.tasten button{display:flex;align-items:center;gap:10px;font:400 20px/1 var(--kopf);-webkit-text-stroke:4px #2229;paint-order:stroke fill}
+.tasten kbd{-webkit-text-stroke:0;min-width:24px;height:24px;border-radius:50%;background:#fff;color:var(--tinte);display:grid;place-items:center;font:500 12px/1 var(--text)}
+.tasten button:disabled{opacity:.42;cursor:default}
+.tasten button:not(:disabled):hover{color:var(--pink)}
+.tasten.weg{display:none!important}
+/* Handy */
+.handy{position:fixed;right:44px;bottom:-14px;width:334px;height:min(670px,calc(100vh - 92px));background:#f4f2f7;color:var(--tinte);border:10px solid #14131d;border-bottom-width:24px;border-radius:44px;z-index:6;display:none;flex-direction:column;overflow:hidden;transform:rotate(-1.5deg)}
+.handy.an{display:flex}
+.handy .kopf{background:#fff;padding:20px 16px 12px;display:flex;gap:11px;align-items:center;border-bottom:1px solid #dcd9e4}
+.handy .kopf .ic{width:40px;height:40px}
+.handy h3{font:500 16px/1.2 var(--text);margin:0}.handy .kopf small{color:#5f5c72;font-size:12.5px}
+.handy .weg{margin-left:auto;width:34px;height:34px;font-size:23px;line-height:1;color:#5f5c72}
+.status{display:flex;gap:5px;padding:10px 12px 0;flex-wrap:wrap}
+.status button{font:400 16px/1 var(--kopf);padding:7px 8px 5px;background:#e2dfea;border-radius:7px}
+.status button[aria-pressed=true]{background:var(--tinte);color:#fff}
+.chat{flex:1;overflow:auto;padding:13px;display:flex;flex-direction:column;gap:9px;font-weight:400;font-size:14px}
+.msg{background:#e2dfea;border-radius:17px;padding:9px 13px;max-width:87%}.msg.ich{align-self:flex-end;background:#ffc3d8}
+.msg small{display:block;color:#5f5c72;font-size:11px;margin-top:3px}
+.leer{margin:auto;text-align:center;color:#5f5c72;max-width:24ch}
+.tippen{display:grid;gap:8px;padding:10px 12px 14px;background:#fff}
+.tippen textarea{height:62px;resize:none;border:1px solid #bdb8cb;border-radius:14px;padding:9px 12px;font-size:14px;font-weight:400;background:#fff;color:var(--tinte)}
+.tippen button{background:var(--pink);border-radius:14px;padding:12px;font:400 20px/1 var(--kopf)}
+/* Home = Karten wie im Progress-Menü */
+#home{position:fixed;inset:66px 0 0;background:rgba(32,30,56,.9);display:none;overflow:auto;z-index:4;padding:30px clamp(16px,5vw,80px) 50px}
+#home.an{display:block}
+#home>h1{font:400 44px/1 var(--kopf);margin:0 0 20px}
+.kacheln{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:210px;gap:12px}
+.kachel{position:relative;overflow:hidden;text-align:left;padding:16px 18px;background:var(--g);color:#fff;display:flex;flex-direction:column;justify-content:flex-end}
+.kachel.breit{grid-column:span 2}
+.kachel>svg{position:absolute;right:-18px;top:-14px;width:170px;height:170px;opacity:.28}
+.kachel h2{font:400 30px/1 var(--kopf);margin:0 0 5px;position:relative}.kachel p{margin:0;position:relative;font-weight:400}
+.kachel strong{font:400 34px/1 var(--geld);-webkit-text-stroke:6px #111;paint-order:stroke fill;position:relative;margin-bottom:10px}
+button.kachel:hover{outline:4px solid #fff;outline-offset:-4px}
+.balken{display:grid;grid-template-columns:112px 1fr 30px;gap:10px;align-items:center;position:relative;margin-top:8px;font-weight:400;font-size:14px}
+.balken i{height:8px;background:linear-gradient(90deg,var(--f) var(--w),#0005 0)}
+/* Vollbild-Meldung */
+#banner{position:fixed;inset:0;z-index:9;display:none;place-content:center;text-align:center;background:linear-gradient(#0000,#12111fd9 32%,#12111fd9 68%,#0000);width:100%}
+#banner.an{display:grid}
+#banner b{font:400 clamp(40px,7.5vw,104px)/1 var(--geld);-webkit-text-stroke:12px #111;paint-order:stroke fill;animation:rein .3s ease-out}
+#banner span{font:400 30px/1.2 var(--kopf);margin-top:16px}
+@keyframes rein{from{transform:scale(1.4);opacity:0}}
+@media(max-width:1000px){
+ nav{overflow-x:auto;justify-content:flex-start;gap:20px}.oben time{display:none}.oben{grid-template-columns:minmax(0,1fr);padding:0 16px}
+ .kacheln{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+ .index:not(.zu){width:100%;top:auto;height:44vh}.index:not(.zu) .rail{padding-top:46px}.innen{margin-top:46px}.innen h1{top:12px}
+ .index:not(.zu)~.tasten{bottom:calc(44vh + 12px)}.tasten button{font-size:17px}.maplibregl-popup{display:none}
+ .kacheln{grid-template-columns:minmax(0,1fr);grid-auto-rows:170px}.kachel.breit{grid-column:auto}
+ .handy{right:calc(50% - 160px);width:320px}.stand{right:14px}
+}
+@media(prefers-reduced-motion:reduce){#banner b{animation:none}}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="oben"><time id="uhr"></time><nav id="nav"></nav><span></span></div>
+<div class="stand"><div class="geld" id="geld"></div><small id="sub"></small></div>
+<section class="index" id="index"><div class="rail" id="rail"></div><div class="innen" id="innen"></div></section>
+<div class="tasten" id="tasten">
+  <button data-a="mitte">Zentrieren<kbd>C</kbd></button>
+  <button data-a="sicht"><span>2D-Ansicht</span><kbd>V</kbd></button>
+  <button data-a="route"><span>Route setzen</span><kbd>R</kbd></button>
+  <button data-a="mail">Nachricht öffnen<kbd>E</kbd></button>
+  <button data-a="menue"><span>Menü schließen</span><kbd>X</kbd></button>
+</div>
+<main id="home">
+  <h1>Christoph</h1>
+  <div class="kacheln">
+    <button class="kachel breit" id="jobkachel" style="--g:linear-gradient(120deg,#1f7a5c,#46b981)"></button>
+    <div class="kachel" style="--g:linear-gradient(150deg,#4b4aa8,#8f86e0)" data-i="hantel"><h2>Training</h2><p>Lockerer Lauf, 7 km</p></div>
+    <div class="kachel" style="--g:linear-gradient(150deg,#b23a72,#f27ba5)" data-i="note"><h2>Musik</h2><p>Beat fertig mischen</p></div>
+    <div class="kachel breit" style="--g:linear-gradient(120deg,#1c6f8c,#3fb3cf)" data-i="herz"><h2>Zustand</h2>
+      <div class="balken"><span>Schlaf</span><i style="--f:#fff;--w:81%"></i>81</div><div class="balken"><span>Body Battery</span><i style="--f:#3fe0c5;--w:67%"></i>67</div><div class="balken"><span>Protein</span><i style="--f:#f3c14b;--w:40%"></i>40</div></div>
+    <div class="kachel" style="--g:linear-gradient(150deg,#b8632c,#f0a55a)" data-i="buch"><h2>Aufgaben</h2><p>3 offen, Italienisch fällig</p></div>
+    <div class="kachel" style="--g:linear-gradient(150deg,#39385c,#6a688f)" data-i="uhr"><h2>Kalender</h2><p>18:00 Push im FitX</p></div>
+  </div>
+</main>
+<aside class="handy" id="handy" aria-label="Nachrichten"></aside>
+<button id="banner" aria-label="Schließen"><b></b><span></span></button>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const I={ // eigene Zeichnungen
+ haus:svg('<path d="M12 2.5 22 11v10.5h-7V15H9v6.5H2V11z"/>'),
+ hantel:svg('<path d="M1 9.5h2V7h4v4h10V7h4v2.5h2v5h-2V17h-4v-4H7v4H3v-2.5H1z"/>'),
+ zahn:svg('<path d="M7.5 2C4 2 2.5 5 3 8.500c.4 3 1.500 4 2 7 .4 3 .8 6.500 2.700 6.500C9.800 22 9.500 15.500 12 15.500S14.200 22 16.300 22c1.900 0 2.300-3.500 2.700-6.500.5-3 1.600-4 2-7C21.500 5 20 2 16.500 2 14.500 2 13.500 3 12 3S9.500 2 7.500 2z"/>'),
+ dollar:svg('<path d="M10.500 1h3v2.600c2.700.4 4.500 2 4.800 4.600h-3.800c-.2-1-1-1.500-2.400-1.500-1.500 0-2.400.6-2.400 1.600 0 1.100 1.300 1.400 3.300 1.900 3 .7 5.700 1.600 5.700 5 0 2.900-2 4.700-5.200 5.200V23h-3v-2.600c-3.200-.4-5.200-2.200-5.300-5.200H9c.2 1.400 1.300 2.100 3 2.100s2.700-.7 2.700-1.800c0-1.200-1.300-1.500-3.300-2-2.800-.7-5.600-1.600-5.600-4.900 0-2.700 1.900-4.500 4.700-5z"/>'),
+ pfeil:svg('<path d="M12 1.500 21 22l-9-4.500L3 22z"/>'),
+ buch:svg('<path d="M2 3.500 11 6v15L2 18.500zM22 3.500 13 6v15l9-2.500z"/>'),
+ sack:svg('<path fill-rule="evenodd" d="M8 1.500h8L14.500 6h-5zM9 7.500h6c4 3 6 6.500 6 9.500 0 3.500-3 5.500-9 5.500S3 20.500 3 17c0-3 2-6.500 6-9.500zm2.200 2v1.300c-1.500.3-2.400 1.200-2.400 2.500 0 1.700 1.400 2.200 2.800 2.500 1 .2 1.500.4 1.500.9s-.5.8-1.200.8c-.9 0-1.400-.4-1.500-1.100H8.600c.1 1.500 1 2.400 2.600 2.700v1.300h1.600v-1.300c1.500-.2 2.500-1.100 2.500-2.600 0-1.700-1.400-2.200-2.800-2.500-1-.2-1.500-.4-1.500-.9 0-.4.400-.7 1.100-.7s1.200.3 1.300 1h1.700c-.1-1.400-.9-2.300-2.300-2.600V9.500z"/>'),
+ lupe:svg('<path fill-rule="evenodd" d="M9.500 2a7.500 7.500 0 0 1 6 12l6.300 6.300-2 2L13.500 16A7.500 7.500 0 1 1 9.500 2zm0 3a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9z"/>'),
+ kreuz:svg('<path d="m5 2.500 7 7 7-7L21.500 5l-7 7 7 7-2.500 2.500-7-7-7 7L2.500 19l7-7-7-7z"/>'),
+ note:svg('<path d="M8 3 21 1v15.500a3.700 3.700 0 1 1-3-3.600V7L11 8v10.500A3.700 3.700 0 1 1 8 15z"/>'),
+ herz:svg('<path d="M12 21.500 3 12.500C-1 7.500 5.500 0 12 6c6.500-6 13 1.500 9 6.500z"/>'),
+ uhr:svg('<path fill-rule="evenodd" d="M12 1.500a10.500 10.500 0 1 1 0 21 10.500 10.500 0 0 1 0-21zM10.500 6v7l5 3 1.500-2.500-3.500-2V6z"/>')};
+const ST={Offen:['#fff','#1b1a2b','zahn'],Beworben:['#1b1a2b','#f27ba5','zahn'],Pending:['#f27ba5','#1b1a2b','zahn'],Angebot:['#8be3a0','#1b1a2b','dollar'],Absage:['#8f8ca6','#1b1a2b','kreuz']};
+const jobda=p=>p.s==='Angebot'||p.job&&p.s==='Pending';
+const look=p=>jobda(p)?ST.Angebot:ST[p.s];
+const HEIM=[11.5755,48.1372]; // Platzhalter, Adresse fehlt
+const P=(n,o,c,s,t,m=[],x={})=>({typ:'praxis',n,o,c,s,t,m,...x});
+const praxen=[
+ P('Beispielpraxis Dachau','Dachau',[11.434,48.260],'Pending','Hat auf dein Gesuch geantwortet und möchte dich kennenlernen.',[['p','Guten Tag, wir haben Ihr Gesuch gelesen und suchen eine Assistenz. Hätten Sie Lust auf ein Kennenlernen?']],{neu:true,job:true}),
+ P('Beispielpraxis Starnberg','Starnberg',[11.340,47.999],'Beworben','Bewerbung ist raus, Antwort steht aus.',[['ich','Anbei meine Bewerbung mit Lebenslauf.']]),
+ P('Beispielpraxis Haching','Unterhaching',[11.615,48.066],'Beworben','Bewerbung ist raus, Antwort steht aus.',[['ich','Anbei meine Unterlagen.']]),
+ P('Beispielpraxis Freising','Freising',[11.748,48.402],'Offen','Noch nicht beworben.'),
+ P('Beispielpraxis Erding','Erding',[11.907,48.306],'Offen','Noch nicht beworben.'),
+ P('Beispielpraxis Ebersberg','Ebersberg',[11.970,48.077],'Offen','Noch nicht beworben.'),
+ P('Beispielpraxis Bruck','Fürstenfeldbruck',[11.255,48.178],'Absage','Die Stelle ist schon besetzt.',[['p','Leider ist die Stelle bereits besetzt.']])];
+const fitx=[['Landaubogen',[11.53213,48.12980]],['Putzbrunner Straße',[11.64596,48.09684]],['Ingolstädter Straße',[11.58719,48.20471]],['Lenbachplatz',[11.56834,48.14149]]].map(([o,c])=>({typ:'gym',n:'FitX '+o,o:'München',c,t:'Kraft- und Cardiotraining.'}));
+const heim={typ:'heim',n:'Zuhause',o:'München',c:HEIM,t:'Platzhalter. Hier kommt deine echte Adresse hin.'};
+const aussehen=o=>o.typ==='heim'?['#3fe0c5','#1b1a2b','haus']:o.typ==='gym'?['#b7c0fb','#1b1a2b','hantel']:look(o);
+const ic=(o,k='ic')=>{const[f,i,z]=aussehen(o);return`<span class="${k}" style="--f:${f};--i:${i}">${I[z]}</span>`};
+const km=(a,b)=>{const r=Math.PI/180,x=(b[0]-a[0])*r*Math.cos((a[1]+b[1])/2*r),y=(b[1]-a[1])*r;return(6371*Math.hypot(x,y)).toFixed(1).replace('.',',')};
+
+const KAT=[
+ {id:'ich',t:'Persönlich',i:'pfeil',f:'#3fe0c5',g:()=>[['',[heim]]]},
+ {id:'praxen',t:'Bewerbungen',i:'buch',f:'#f27ba5',g:()=>Object.keys(ST).map(s=>[s,praxen.filter(p=>p.s===s)])},
+ {id:'angebote',t:'Angebote',i:'sack',f:'#8be3a0',g:()=>[['Mögliche Jobs',praxen.filter(p=>p.s==='Pending'||p.s==='Angebot')]]},
+ {id:'sport',t:'Sport',i:'hantel',f:'#b7c0fb',g:()=>[['FitX',fitx]]},
+ {id:'suche',t:'Entdecken',i:'lupe',f:'#f3c14b',g:()=>[['Noch nicht beworben',praxen.filter(p=>p.s==='Offen')]]}];
+let kat=KAT[1],wahl=praxen[0],offen=true,drei=true,route=false,map,marker=[],popup;
+
+['Home','Jobsuche','Training','Musik','Kalender','Analyse','Finanzen','Terminal'].forEach((t,i)=>{
+  const b=document.createElement('button');b.textContent=t;if(i>1)b.setAttribute('aria-disabled','true');else b.onclick=()=>tab(t);$('#nav').append(b)});
+function tab(t){
+  const h=t==='Home';$('#home').classList.toggle('an',h);legWeg();
+  ['#index','#tasten','.stand'].forEach(s=>$(s).style.display=h?'none':'');
+  document.querySelectorAll('#nav button').forEach(b=>b.toggleAttribute('aria-current',b.textContent===t));
+}
+function alles(){
+  const jobs=praxen.filter(p=>p.s==='Pending'||p.s==='Angebot').length,neu=praxen.filter(p=>p.neu).length;
+  $('#geld').textContent='$ '+jobs;$('#sub').textContent=jobs===1?'Möglicher Job':'Mögliche Jobs';
+  $('#jobkachel').innerHTML=I.dollar+`<strong>$ ${jobs}</strong><h2>${jobs===1?'Möglicher Job':'Mögliche Jobs'}</h2><p>${neu?neu+' neue Nachricht von einer Praxis':'Keine neuen Nachrichten'}</p>`;
+  $('#index').classList.toggle('zu',!offen);
+  $('#rail').innerHTML='';KAT.forEach(k=>{const b=document.createElement('button');b.style.setProperty('--f',k.f);b.title=k.t;b.setAttribute('aria-label',k.t);b.setAttribute('aria-pressed',k===kat);
+    if(neu&&(k.id==='praxen'||k.id==='angebote'))b.className='neu';b.innerHTML=`<span>${I[k.i]}</span>`;b.onclick=()=>{kat=k;offen=true;alles()};$('#rail').append(b)});
+  $('#innen').innerHTML=`<h1>${kat.t}</h1>`;
+  kat.g().forEach(([h,l])=>{if(!l.length)return;if(h)$('#innen').insertAdjacentHTML('beforeend',`<h2>${h}</h2>`);
+    l.forEach(o=>{const b=document.createElement('button');b.className='zeile'+(o===wahl?' an':'');b.innerHTML=ic(o)+(o.neu?'<span class="punkt"></span>':'')+`<span class="name">${o.n}</span>`;b.onclick=()=>waehle(o);$('#innen').append(b)})});
+  $('#innen').insertAdjacentHTML('beforeend','<p class="entwurf">Entwurf: Praxen und Werte sind Beispiele, die FitX-Standorte sind echt.</p>');
+  $('[data-a=mail]').disabled=wahl.typ!=='praxis';$('[data-a=route]').disabled=wahl===heim;
+  $('[data-a=route] span').textContent=route?'Route entfernen':'Route setzen';$('[data-a=menue] span').textContent=offen?'Menü schließen':'Menü öffnen';$('[data-a=sicht] span').textContent=drei?'2D-Ansicht':'3D-Ansicht';
+  pins();
+}
+function pins(){
+  if(!map)return;marker.forEach(m=>m.remove());marker=[];popup&&popup.remove();
+  [...fitx,heim,...praxen].forEach(o=>{const b=document.createElement('button'),[f,i,z]=aussehen(o);
+    b.className='pin'+(o.typ==='praxis'?' rund':o.typ==='gym'?' klein':'')+(o===wahl?' an':'');b.style.cssText=`--f:${f};--i:${i};z-index:${o===wahl?2:1}`;b.setAttribute('aria-label',o.n);
+    b.innerHTML=I[z]+(o.neu?'<span class="marke"></span>':'')+(o===wahl&&o!==heim?`<span class="km">${km(HEIM,o.c)} km</span>`:'');b.onclick=e=>{e.stopPropagation();waehle(o)};
+    marker.push(new maplibregl.Marker({element:b}).setLngLat(o.c).addTo(map))});
+  const[f]=aussehen(wahl);const rand=f==='#1b1a2b'?'#f27ba5':f;
+  popup=new maplibregl.Popup({closeButton:false,closeOnClick:false,anchor:'left',offset:[34,0]}).setLngLat(wahl.c).setHTML(`<div class="info"><header>${ic(wahl)}<h3>${wahl.n}</h3></header><p>${wahl.t}</p><footer><span>${wahl.o}</span>${wahl.typ==='praxis'?`<b>${jobda(wahl)?'$ Job':wahl.s==='Absage'?'':'? ? ?'}</b>`:''}</footer></div>`).addTo(map);
+  popup.getElement().style.setProperty('--f',rand);
+}
+const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function waehle(o){if(route)loescheRoute();wahl=o;alles();if($('#handy').classList.contains('an'))o.typ==='praxis'?handy():legWeg();map&&map.easeTo({center:o.c,zoom:Math.max(map.getZoom(),10.3),duration:ruhig?0:700})}
+const platz=r=>map.setPadding({left:innerWidth>640&&offen?350:0,top:66,right:innerWidth>1000?r:0,bottom:0});
+function legWeg(){$('#handy').classList.remove('an');$('#tasten').classList.remove('weg');map&&platz(0)}
+function handy(){
+  const p=wahl;p.neu=false;alles();if(!$('#handy').classList.contains('an')){$('#handy').classList.add('an');$('#tasten').classList.add('weg');platz(370)}
+  $('#handy').innerHTML=`<div class="kopf">${ic(p)}<div><h3>${p.n}</h3><small>${p.o}</small></div><button class="weg" aria-label="Handy weglegen">×</button></div><div class="status"></div><div class="chat"></div><div class="tippen"><textarea aria-label="E-Mail" placeholder="E-Mail schreiben"></textarea><button>${p.m.length?'Antworten':'Bewerbung senden'}</button></div>`;
+  $('#handy .weg').onclick=legWeg;
+  Object.keys(ST).forEach(s=>{const b=document.createElement('button');b.textContent=s;b.setAttribute('aria-pressed',s===p.s);b.onclick=()=>{p.s=s;handy();if(s==='Angebot')banner('Job klar','#8be3a0',p.n);if(s==='Absage')banner('Abgelehnt','#ef6a6a','Weiter zur nächsten Praxis')};$('.status').append(b)});
+  if(!p.m.length)$('.chat').innerHTML='<p class="leer">Noch kein Kontakt. Lebenslauf und Anschreiben gehen automatisch mit.</p>';
+  p.m.forEach(m=>{const d=document.createElement('div');d.className='msg '+m[0];d.textContent=m[1];d.insertAdjacentHTML('beforeend',`<small>${m[2]||'Beispieltext'}</small>`);$('.chat').append(d)});
+  $('.tippen button').onclick=()=>{const t=$('.tippen textarea'),v=t.value.trim();if(!v)return t.focus();p.m.push(['ich',v,'Entwurf, nicht wirklich gesendet']);if(p.s==='Offen'){p.s='Beworben';p.t='Bewerbung ist raus, Antwort steht aus.'}handy()};
+}
+function banner(t,f,u){$('#banner b').textContent=t;$('#banner b').style.color=f;$('#banner span').textContent=u;$('#banner').classList.add('an')}
+$('#banner').onclick=()=>$('#banner').classList.remove('an');
+function loescheRoute(){route=false;map.getSource('route').setData({type:'FeatureCollection',features:[]})}
+async function setzeRoute(){
+  if(route){loescheRoute();return alles()}
+  const ziel=wahl;
+  try{const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${HEIM};${ziel.c}?overview=full&geometries=geojson`),d=await r.json();if(ziel!==wahl)return;
+    map.getSource('route').setData({type:'Feature',properties:{},geometry:d.routes[0].geometry});route=true;alles();$('.pin.an .km').textContent=`${Math.round(d.routes[0].duration/60)} min, ${(d.routes[0].distance/1000).toFixed(0)} km`;
+    const b=new maplibregl.LngLatBounds().extend(HEIM).extend(ziel.c);map.fitBounds(b,{padding:innerWidth>1000?{left:70,right:400,top:90,bottom:90}:50,pitch:drei?40:0,duration:ruhig?0:700});
+  }catch(e){console.error('Route fehlgeschlagen',e);$('.pin.an .km').textContent='Route nicht verfügbar'}
+}
+const akt={mitte:()=>map.easeTo({center:HEIM,zoom:9.4,pitch:drei?40:0}),sicht:()=>{drei=!drei;map.easeTo({pitch:drei?40:0});alles()},route:setzeRoute,mail:handy,menue:()=>{offen=!offen;platz(0);alles()}};
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>akt[b.dataset.a]());
+$('#jobkachel').onclick=()=>{tab('Jobsuche');kat=KAT[2];waehle(praxen[0]);handy()};
+document.querySelectorAll('[data-i]').forEach(k=>k.insertAdjacentHTML('afterbegin',I[k.dataset.i]));
+addEventListener('keydown',e=>{if(/TEXTAREA|INPUT/.test(e.target.tagName)||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();
+  if(k==='escape'){$('#banner').classList.remove('an');legWeg()}
+  if($('#home').classList.contains('an'))return;const a={c:'mitte',v:'sicht',r:'route',e:'mail',x:'menue'}[k];if(a&&!$(`[data-a=${a}]`).disabled)akt[a]()});
+const uhr=()=>$('#uhr').textContent=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});uhr();setInterval(uhr,20000);
+
+const strasse=(id,cls,c,w,min=0)=>({id,type:'line',source:'o','source-layer':'transportation',minzoom:min,filter:['in',['get','class'],['literal',cls]],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':c,'line-width':['interpolate',['exponential',1.5],['zoom'],8,w,12,w*3.2,16,w*14]}});
+const grenze=[[11.02,48.28],[11.10,48.46],[11.36,48.43],[11.50,48.53],[11.86,48.50],[12.00,48.40],[12.18,48.36],[12.12,48.12],[12.20,47.99],[11.98,47.90],[11.74,47.95],[11.60,47.86],[11.32,47.80],[11.14,47.90],[11.16,48.05],[11.02,48.28]];
+map=new maplibregl.Map({container:'map',center:[11.50,48.20],zoom:9.7,pitch:40,maxPitch:60,attributionControl:{compact:true},style:{version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+ sources:{o:{type:'vector',url:'https://tiles.openfreemap.org/planet'},nebel:{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[[[-60,-20],[80,-20],[80,75],[-60,75],[-60,-20]],grenze]}}},rand:{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:grenze}}},route:{type:'geojson',data:{type:'FeatureCollection',features:[]}}},
+ layers:[
+  {id:'bg',type:'background',paint:{'background-color':'#9cc79a'}},
+  {id:'wald',type:'fill',source:'o','source-layer':'landcover',filter:['==',['get','class'],'wood'],paint:{'fill-color':'#74b08e'}},
+  {id:'park',type:'fill',source:'o','source-layer':'landcover',filter:['==',['get','class'],'grass'],paint:{'fill-color':'#92c396'}},
+  {id:'stadt',type:'fill',source:'o','source-layer':'landuse',filter:['in',['get','class'],['literal',['residential','commercial','industrial','retail','suburb','neighbourhood']]],paint:{'fill-color':'#ccd0dc'}},
+  {id:'wasser',type:'fill',source:'o','source-layer':'water',paint:{'fill-color':'#3fa8cc'}},
+  {id:'ufer',type:'line',source:'o','source-layer':'water',paint:{'line-color':'#7fd0e4','line-width':3}},
+  {id:'fluss',type:'line',source:'o','source-layer':'waterway',filter:['==',['get','class'],'river'],paint:{'line-color':'#3fa8cc','line-width':['interpolate',['linear'],['zoom'],8,2.5,14,9]}},
+  strasse('s1',['minor','service'],'#eceef4',.2,11),strasse('s2',['tertiary','secondary'],'#f4f5f9',.4,9),strasse('s3',['primary','trunk'],'#fff',.75),strasse('a1',['motorway'],'#a9a8b8',2.1),strasse('a2',['motorway'],'#fbf3cf',1.35),
+  {id:'haus',type:'fill-extrusion',source:'o','source-layer':'building',minzoom:12.5,paint:{'fill-extrusion-color':'#97a8d1','fill-extrusion-height':['coalesce',['get','render_height'],8],'fill-extrusion-opacity':.92}},
+  {id:'route2',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#14554f','line-width':9}},
+  {id:'route1',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#3ff0dc','line-width':5.5}},
+  {id:'nebel',type:'fill',source:'nebel',paint:{'fill-color':'#24264a','fill-opacity':.96}},
+  {id:'nrand',type:'line',source:'rand',paint:{'line-color':'#dfe3f5','line-width':3,'line-opacity':.8}},
+  {id:'orte',type:'symbol',source:'o','source-layer':'place',filter:['in',['get','class'],['literal',['city','town','suburb']]],layout:{'text-field':['coalesce',['get','name:de'],['get','name']],'text-font':['Noto Sans Bold'],'text-size':['match',['get','class'],'city',24,'town',15,12],'text-letter-spacing':.03},paint:{'text-color':'#fff','text-halo-color':'#4b4d68','text-halo-width':1.6}}
+ ]}});
+platz(0);
+map.on('load',()=>{alles()});
+alles();tab('Jobsuche');
+</script>
+</body>
+</html>

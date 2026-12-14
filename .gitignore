@@ -32,3 +32,6 @@ next-env.d.ts
 # python
 __pycache__/
 *.pyc
+
+# Google OAuth
+client_secret*.json

@@ -144,6 +144,9 @@ knowledge_entries    -- Alle Wissenseintr├ñge + Embedding (1536d) + content_h
 music_projects       -- FL Studio Projekte
 sound_library        -- Sample-Metadata (kein Audio in Supabase)
 telegram_pending_docs -- Durables State f├╝r mehrstufige Telegram-Uploads
+jobsuche_orte        -- Jobsuche: Praxen, FitX, Zuhause (Karte + Status)
+jobsuche_mails       -- Auto: Praxis-Mails aus Gmail (Cron /api/cron/job-mails)
+gmail_auth           -- Gmail-Zugang, nur ueber scripts/gmail-login.mjs befuellt
 ```
 
 Vollst├ñndiges Schema: `supabase/migrations/`
