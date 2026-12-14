@@ -16,7 +16,7 @@ Stand: 14.12.2026. Entwurf: `docs/entwuerfe/gta-style.html`.
 | `Esc` | Banner und Nachrichten schließen |
 
 - **Status:** `Offen` → `Beworben` → `Pending` → `Absage` / `Angebot`. Eine Antwort der Praxis setzt automatisch `Pending`, eine versendete Mail setzt `Offen` auf `Beworben`.
-- **Praxen anlegen:** von Hand („Neue Praxis“) oder per Google-Takeout-Datei („Google Maps Import“, ZIP/JSON/CSV/KML). Die Datei wird im Browser gelesen, gespeichert werden nur die angehakten Orte. Bereits importierte Orte werden übersprungen.
+- **Praxen anlegen:** von Hand („Neue Praxis“) oder per Google-Takeout-Datei („Google Maps Import“, ZIP/JSON/CSV/KML). Die Datei wird im Browser gelesen, gespeichert werden nur die angehakten Orte. Bereits importierte Orte werden übersprungen. Fehlen Koordinaten in der Datei, berechnet `lib/takeout.ts` sie aus der S2-Zelle im Google-Link, ohne fremden Dienst. Erst wenn auch das nicht geht, fragt der Import OpenStreetMap. Ein Zuhause wird erkannt, aber nie automatisch angehakt.
 - **Mails:** täglicher Cron um 06:00 UTC, dazu Abruf bei offener Seite (höchstens alle 10 Minuten) und per Knopf. Gesendet wird nur per Klick.
 
 ## Dateien
@@ -42,11 +42,11 @@ Die Seite hat eine eigene Kopfzeile statt `TopRail`. Neue Tabs müssen deshalb i
 |---|---|---|
 | OpenFreeMap | Kartenausschnitt | beim Öffnen der Karte |
 | Google Fonts | Abruf der Schriften | beim Öffnen der Seite |
-| OpenStreetMap (Adresssuche) | Adresse oder Name des Ortes | Klick auf „Adresse suchen“, beim Import für Orte ohne Standort (nie für Zuhause) |
+| OpenStreetMap (Adresssuche) | Adresse oder Name des Ortes | Klick auf „Adresse suchen“, beim Import nur für Orte ohne Standort und ohne berechenbare Lage (nie für Zuhause) |
 | router.project-osrm.org | Koordinaten von Zuhause und Praxis | Route setzen, nach einmaliger Zustimmung |
 
 ## Einrichtung
 
 1. Gmail verbinden, im Projektordner: `node scripts/gmail-login.mjs`. Im Browser das private Konto wählen, über das die Bewerbungen laufen. Solange die Google-App im Status „Test“ ist, muss das alle 7 Tage wiederholt werden.
-2. Praxen importieren: Takeout-Export aus dem Konto mit den markierten Praxen, siehe Anleitung im Import-Fenster.
+2. Praxen importieren: Takeout-Export aus dem Konto mit den markierten Praxen, siehe Anleitung im Import-Fenster. Aus einem großen Export reichen die Ordner `Gespeichert` und `Maps (Meine Orte)`.
 3. Zuhause eintragen: Menüpunkt „Persönlich“.
