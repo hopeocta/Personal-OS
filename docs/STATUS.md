@@ -9,6 +9,7 @@
 
 | Datum | Was |
 |---|---|
+| 14.12.2026 | **Karte mit allen Terminen der nächsten 7 Tage, Handy-Version vereinfacht.** (1) Die Karte zeigt beim Öffnen alle Termine der Woche mit Datum an ihrem Ort, ohne passenden Ort am Zuhause, und zoomt so, dass alle im Bild sind. Ein Tag in der Leiste filtert, nochmal tippen zeigt wieder alle. (2) Am Handy gibt es überall dieselbe Leiste unten (Start, Karte, Erfassen, Hermes, Mehr). `/m` zeigt nur noch Termine, Tagesquests, Erholung, Kraft und Training, der Rest liegt in den Bereichen. Das Kartenmenü ist am Handy zu und öffnet sich über einen Griff. |
 | 14.12.2026 | **Krafttage in der Ampel.** Dienstag und Samstag sind feste Krafttage. Der Check schlägt dort Kraft plus leichtes Cardio vor, bei schwacher Erholung leichter. Hohe Ausdauerbelastung streicht nur das Cardio, Rot gibt es am Krafttag nur bei Krankheit. An den anderen Tagen berücksichtigt der Vorschlag die Krafttage und enthält keine Kraft. |
 | 14.12.2026 | **Kraft eintragen und Entwicklung.** Feste Felder für Hip Thrust, Latzug, Squats und Schrägbankdrücken Kurzhantel (Gewicht und Wiederholungen je Tag), weitere Übungen möglich. Garmin-Krafttraining am selben Tag wird über das Datum zugeordnet, auch nachträglich. Kurve je Übung mit geschätztem Maximum. Dazu „Rad drinnen“: Watt pro Puls aller Indoor-Fahrten ab 20 Minuten. Migration 0028 angewendet. Runna zurückgestellt (Wunsch des Nutzers). |
 | 14.12.2026 | **Bestwerte und „Einheit checken“.** (1) Bestwerte je Übung mit Verlauf unter `/sport`, auf der Karte im Bereich Sport und auf `/m` (Migration 0027, angewendet). (2) „Einheit checken“ riet bei zu wenig Training zur Pause. Ursachen: Schlaf und Body Battery wurden mit falschen Spaltennamen abgefragt und fehlten still, der Prompt erklärte den Belastungswert nicht und verlangte „lieber nein“. Jetzt entscheidet der Code über die Ampel, Claude schlägt nur die Einheit vor. |
@@ -193,7 +194,7 @@
 ## ✅ Was funktioniert (muss immer laufen)
 
 ### 🗺️ Karte und Bereiche → [jobsuche.md](jobsuche.md), [dashboard.md](dashboard.md)
-- `/`: Karte mit Heute, Quests, Bewerbungen, möglichen Jobs, Postfach, Persönlich, Sport, Hobbys
+- `/`: Karte mit allen Terminen der nächsten 7 Tage, Quests, Bewerbungen, möglichen Jobs, Postfach, Persönlich, Sport, Hobbys
 - `/sport`, `/sport/plan`, `/sport/analyse`, `/finanzen`, `/kalender`, `/wissen`
 - Kraftwerte eintragen mit Verlauf, Rad-Form aus Watt und Puls (`/sport`, Karte, `/m`), „Einheit checken“ für freie Tage
 
@@ -202,10 +203,9 @@
 - Rezepte mit Einkaufsliste (dieselbe wie im Telegram-Bot), Ernährung
 
 ### 📱 Mobile-App `/m` → [mobile.md](mobile.md)
-- Bottom-Nav (Heute / Erfassen / Hermes), PWA-installierbar, Auto-Redirect vom Handy
-- **Heute**: Schlaf-Ring (Score/HRV/Dauer/Tiefschlaf/Body Battery), Nächste Trainings, Rückblick, Training letzte 7 Tage, Heute dran
-- **Nächste Trainings**: plan-Sessions (swim/bike/strength/rest) + Runna-Läufe aus Garmin-iCal (RUNNA-Badge); anklickbar → Detail (HF-Zone, Watt, Tempo, Dauer, Distanz); Verschieben `← -1 / +1 →` für plan-Sessions; Indoor/Outdoor-Toggle für Rad
-- **Training letzte 7 Tage**: Swim/Bike/Run-Chips korrekt — multi_sport wird über `triathlon_races`-Splits aufgeteilt
+- Dieselbe Leiste unten auf allen Handy-Seiten: Start, Karte, Erfassen, Hermes, Mehr. PWA-installierbar, Auto-Redirect vom Handy
+- **Start**: Termine der nächsten 7 Tage, Tagesquests, Erholung, Kraft eintragen (am Krafttag offen), Nächste Trainings, Letztes Training
+- **Nächste Trainings**: Plan-Einheiten und Läufe aus dem Garmin-Kalender, verschieben per Ziehen, „Einheit checken“
 - **Erfassen**: ESSEN (append an nutrition_logs.notes) + NOTIZ (→ knowledge_entries), Mikro-Sprachnotiz via Whisper
 - **Hermes**: RAG-Suche über eigene Daten, Dokument-Treffer per Button an Telegram senden
 

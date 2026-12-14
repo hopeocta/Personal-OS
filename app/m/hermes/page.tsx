@@ -137,40 +137,14 @@ export default function MobileHermes() {
   }, [])
 
   return (
-    <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
       {/* Kopf */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <div
-          style={{
-            width: 38,
-            height: 38,
-            borderRadius: '50%',
-            background: 'rgba(242,123,165,.2)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: 'var(--accent)',
-            flexShrink: 0,
-          }}
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" />
-            <path d="M16 8L2 22" />
-            <path d="M17.5 15H9" />
-          </svg>
-        </div>
-        <div style={{ flex: 1 }}>
-          <div style={{ fontFamily: 'var(--font-serif)', fontWeight: 600, fontSize: '1.25rem', color: 'var(--ink-0)' }}>
-            Hermes
-          </div>
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.6rem', letterSpacing: '0.08em', color: 'var(--ink-3)' }}>
-            OWL ALPHA · GRATIS · GARMIN · NOTIZEN · WISSEN
-          </div>
-        </div>
+        <h1 style={{ flex: 1 }}>Hermes</h1>
         {conversation.length > 0 && (
           <button
             onClick={() => { setHistory([]); setConversation([]) }}
-            style={{ background: 'none', border: 'none', fontSize: '0.72rem', color: 'var(--ink-3)', cursor: 'pointer' }}
+            className="g-knopf"
           >
             Neu
           </button>
@@ -195,7 +169,7 @@ export default function MobileHermes() {
             flex: 1,
             background: 'rgba(255,255,255,.1)',
             border: '1px solid var(--line)',
-            borderRadius: 20,
+            borderRadius: 0,
             padding: '10px 14px',
             color: 'var(--ink-0)',
             fontFamily: 'var(--font-sans)',
@@ -326,7 +300,7 @@ export default function MobileHermes() {
                             gap: 8,
                             background: 'rgba(255,255,255,.1)',
                             border: `1px solid ${state === 'done' ? 'var(--ok)' : 'var(--line-strong)'}`,
-                            borderRadius: 10,
+                            borderRadius: 0,
                             padding: '7px 10px',
                             cursor: state === 'idle' ? 'pointer' : 'default',
                             fontFamily: 'var(--font-mono)',

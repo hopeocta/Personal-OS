@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import { Icon, type IconName } from '@/components/jobsuche/icons'
 import '@/components/jobsuche/jobsuche.css'
 import './gta.css'
 
@@ -16,6 +17,30 @@ const UNTERSEITEN = {
   hobbys: [['Projekte', '/hobbys'], ['Kochen', '/hobbys/kochen']],
 } as const
 
+const LEISTE: [string, string, IconName][] = [['Start', '/m', 'haus'], ['Karte', '/?desktop=1', 'nadel'], ['Erfassen', '/m/erfassen', 'plus'], ['Hermes', '/m/hermes', 'blase']]
+
+/** Die Leiste unten am Handy, auf jeder Seite gleich. „Mehr“ öffnet die übrigen Bereiche. */
+export function HandyLeiste() {
+  const pfad = usePathname()
+  const [mehr, setMehr] = useState(false)
+  const bereiche = BEREICHE.filter(([, href]) => href !== '/')
+  const imBereich = bereiche.some(([, href]) => pfad.startsWith(href))
+  const hier = (href: string) => (href === '/?desktop=1' ? pfad === '/' || pfad === '/jobsuche' : pfad === href)
+  return (
+    <div className="g-leiste">
+      {mehr && (
+        <nav className="g-mehr" aria-label="Bereiche">
+          {bereiche.map(([t, href]) => <Link key={href} href={href} aria-current={pfad.startsWith(href) ? 'page' : undefined} onClick={() => setMehr(false)}>{t}</Link>)}
+        </nav>
+      )}
+      <nav aria-label="Hauptmenü">
+        {LEISTE.map(([t, href, icon]) => <Link key={href} href={href} aria-current={!mehr && hier(href) ? 'page' : undefined} onClick={() => setMehr(false)}><Icon name={icon} />{t}</Link>)}
+        <button type="button" aria-expanded={mehr} className={mehr || imBereich ? 'an' : undefined} onClick={() => setMehr((m) => !m)}><Icon name="kacheln" />Mehr</button>
+      </nav>
+    </div>
+  )
+}
+
 export function Kopf() {
   const pfad = usePathname()
   const [uhr, setUhr] = useState('')
@@ -28,6 +53,7 @@ export function Kopf() {
   // Die Karte liegt auf / und für Handys auf /jobsuche.
   const hier = (href: string) => (href === '/' ? pfad === '/' || pfad === '/jobsuche' : pfad === href || pfad.startsWith(`${href}/`))
   return (
+    <>
     <div className="g-oben">
       <time>{uhr}</time>
       <nav aria-label="Bereiche">
@@ -35,6 +61,8 @@ export function Kopf() {
       </nav>
       <span />
     </div>
+    <HandyLeiste />
+    </>
   )
 }
 

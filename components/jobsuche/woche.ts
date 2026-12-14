@@ -20,6 +20,13 @@ export function naechsteTage(heute: string, n = 7): string[] {
 
 export const amTag = (termine: Termin[], tag: string) => termine.filter((t) => t.tag <= tag && t.bisTag >= tag)
 
+/** Beschriftung in der Wochenansicht, z. B. „Di 15.12. 18:00 Gym“. */
+export function mitDatum(t: Termin, heute: string): string {
+  const datum = (tag: string) => `${wochentag(tag)} ${tag.slice(8)}.${tag.slice(5, 7)}.`
+  const wann = t.tag < heute ? `Bis ${datum(t.bisTag)}` : `${t.tag === heute ? 'Heute' : datum(t.tag)}${t.von ? ` ${t.von}` : ''}`
+  return `${wann} ${t.titel}`
+}
+
 /** Gespeicherten Ort zu einem Termin finden: über die Verknüpfung, sonst über Name oder Adresse im Ortstext. */
 export function ortVon(t: Pick<Termin, 'ort' | 'ortId'>, orte: JobOrt[]): JobOrt | null {
   const fest = t.ortId ? orte.find((o) => o.id === t.ortId) : undefined

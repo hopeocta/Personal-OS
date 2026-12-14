@@ -15,6 +15,8 @@ export const ICON = {
   kalender: '<path fill-rule="evenodd" d="M6 1.500h3V4h6V1.500h3V4h3.500v18h-19V4H6zM5.500 10v9h13v-9z"/>',
   stern: '<path d="m12 1.500 3.200 6.900 7.300.9-5.400 5.100 1.400 7.400L12 18.100l-6.500 3.700 1.400-7.400L1.500 9.300l7.300-.9z"/>',
   note: '<path d="M8 4.500 21 1.500v15.200a3.800 3.800 0 1 1-3-3.700V7.200L11 8.800v10.400a3.800 3.800 0 1 1-3-3.700z"/>',
+  blase: '<path d="M2 3h20v14H12l-6 5v-5H2z"/>',
+  kacheln: '<path d="M2.500 2.500h8v8h-8zM13.500 2.500h8v8h-8zM2.500 13.500h8v8h-8zM13.500 13.500h8v8h-8z"/>',
   plus: '<path d="M9.500 2h5v7.500H22v5h-7.500V22h-5v-7.500H2v-5h7.500z"/>',
 } as const
 export type IconName = keyof typeof ICON

@@ -87,9 +87,12 @@ function infokarte(o: JobOrt, farbe: string, termine: OrtTermine | undefined): H
   return box
 }
 
+/** So viele Zeilen trägt ein Schild auf der Karte höchstens. */
+const ZEILEN = 7
+
 const ruhig = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dreiD, route, randOben = 66, randLinks, randRechts, randUnten, setzen, zentrieren, onWahl, onSetzen }: {
+export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dreiD, route, randOben = 66, randLinks, randRechts, randUnten, setzen, zentrieren, rahmen = '', onWahl, onSetzen }: {
   orte: JobOrt[]
   /** Strecken (Heute, Sport) und entdecktes Gebiet (Sport) */
   sport: SportKarte
@@ -97,7 +100,7 @@ export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dre
   neuIds: Set<string>
   /** Termine je Ort-ID */
   termine: Map<string, OrtTermine>
-  /** Ein Tag ist gewählt: dessen Orte beschriften, alle anderen abdunkeln */
+  /** Orte mit Terminen beschriften, alle anderen abdunkeln */
   nurTermine: boolean
   dreiD: boolean
   route: Route
@@ -108,6 +111,8 @@ export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dre
   randUnten: number
   setzen: boolean
   zentrieren: number
+  /** Punkte, die alle ins Bild sollen, als „lng,lat;lng,lat“. Leer = München */
+  rahmen?: string
   onWahl: (id: string) => void
   onSetzen: (p: Punkt) => void
 }) {
@@ -116,8 +121,9 @@ export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dre
   const [bereit, setBereit] = useState(false)
   const [fehler, setFehler] = useState(false)
   // Die Karte lebt länger als ein Render, Klicks brauchen immer die aktuellen Werte.
-  const klick = useRef({ setzen, onWahl, onSetzen })
-  useEffect(() => { klick.current = { setzen, onWahl, onSetzen } })
+  const rand = { left: randLinks, right: randRechts, top: randOben, bottom: randUnten }
+  const klick = useRef({ setzen, onWahl, onSetzen, rand })
+  useEffect(() => { klick.current = { setzen, onWahl, onSetzen, rand } })
 
   useEffect(() => {
     if (!box.current) return
@@ -168,12 +174,23 @@ export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dre
       b.innerHTML = svg(a.icon)
       b.title = o.name
       if (neuIds.has(o.id)) b.insertAdjacentHTML('beforeend', '<span class="g-marke"></span>')
-      const schild = an && route ? `${route.minuten} min, ${route.km} km` : nurTermine && tt ? tt.zeilen[0] : ''
-      if (schild) {
+      const zeile = (text: string) => {
         const t = document.createElement('span')
+        t.textContent = text
+        return t
+      }
+      if (an && route) {
+        const t = zeile(`${route.minuten} min, ${route.km} km`)
         t.className = 'g-km'
-        t.textContent = schild
         b.append(t)
+      } else if (nurTermine && tt && !an) {
+        // Gewählt zeigt die Infokarte alle Zeilen, sonst hängt am Punkt ein Schild.
+        const schild = document.createElement('span')
+        schild.className = 'g-schild'
+        const n = tt.zeilen.length > ZEILEN ? ZEILEN - 1 : ZEILEN
+        schild.append(...tt.zeilen.slice(0, n).map(zeile))
+        if (tt.zeilen.length > n) schild.append(zeile(`${tt.zeilen.length - n} weitere`))
+        b.append(schild)
       }
       b.addEventListener('click', (e) => {
         if (klick.current.setzen) return
@@ -181,7 +198,7 @@ export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dre
         klick.current.onWahl(o.id)
       })
       const marker = new maplibregl.Marker({ element: b }).setLngLat([o.lng, o.lat]).addTo(m)
-      b.setAttribute('aria-label', o.name)
+      b.setAttribute('aria-label', [o.name, ...(tt?.zeilen ?? [])].join(', '))
       entfernen.push(marker)
       // Praxen haben ihr eigenes Fenster (PraxisInfo).
       if (an && !setzen && o.typ !== 'praxis') {
@@ -209,8 +226,22 @@ export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dre
   }, [dreiD])
 
   useEffect(() => {
-    if (zentrieren) karte.current?.easeTo({ center: MITTE, zoom: 9.5, duration: ruhig() ? 0 : 600 })
-  }, [zentrieren])
+    const m = karte.current
+    if (!m || !bereit) return
+    if (!rahmen) {
+      if (zentrieren) m.easeTo({ center: MITTE, zoom: 9.5, duration: ruhig() ? 0 : 600 })
+      return
+    }
+    const b = new maplibregl.LngLatBounds()
+    for (const p of rahmen.split(';')) {
+      const [lng, lat] = p.split(',').map(Number)
+      b.extend([lng, lat])
+    }
+    // Der Rand der Fenster muss stehen, bevor die Karte einpasst. Unten ist Platz für die Schilder.
+    m.setPadding(klick.current.rand)
+    const schmal = m.getContainer().clientWidth <= 640
+    m.fitBounds(b, { padding: { top: 40, bottom: schmal ? 110 : 150, left: schmal ? 70 : 130, right: schmal ? 70 : 130 }, maxZoom: 10.8, duration: ruhig() ? 0 : 600 })
+  }, [bereit, zentrieren, rahmen])
 
   useEffect(() => {
     const m = karte.current

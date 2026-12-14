@@ -23,7 +23,7 @@ Die Tabs oben sind überall gleich (`components/gta/Rahmen.tsx`).
 
 | Tab | Route | Inhalt |
 |---|---|---|
-| **Karte** | `/` | Schneller Überblick über alles, siehe [jobsuche.md](jobsuche.md). Handys landen auf `/m`, dort führt „Karte“ hierher |
+| **Karte** | `/` | Schneller Überblick über alles, siehe [jobsuche.md](jobsuche.md). Handys landen auf `/m`, die Leiste unten führt überall hin und zurück |
 | **Sport** | `/sport` | Strecken auf der Karte, Wochenquests, Kraft (Gewicht und Wiederholungen je Tag), Rad drinnen (Watt pro Puls), Level, letzte und nächste 7 Tage, Erfolge |
 | | `/sport/plan` | Krafteinheiten eintragen, Trainingswoche, letzte 7 und 30 Tage, Plan, Athleten |
 | | `/sport/analyse` | Korrelationen, Monatsberichte, Analyse auf Klick |

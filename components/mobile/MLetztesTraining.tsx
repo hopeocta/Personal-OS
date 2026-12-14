@@ -54,7 +54,7 @@ function RouteMap({ points }: { points: Array<{ lat: number; lon: number }> }) {
   const d = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${toX(p.lon).toFixed(1)},${toY(p.lat).toFixed(1)}`).join(' ')
   const start = points[0], end = points[points.length - 1]
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', borderRadius: 10, background: '#1b1a2b', display: 'block', marginTop: 4 }}>
+    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', borderRadius: 0, background: '#1b1a2b', display: 'block', marginTop: 4 }}>
       <path d={d} fill="none" stroke="var(--accent)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" opacity="0.92" />
       <circle cx={toX(start.lon)} cy={toY(start.lat)} r="4.5" fill="#8be3a0" />
       <circle cx={toX(end.lon)} cy={toY(end.lat)} r="4.5" fill="var(--accent)" />
@@ -68,7 +68,7 @@ function SyncBtn({ loading, onClick }: { loading: boolean; onClick: () => void }
       onClick={(e) => { e.stopPropagation(); onClick() }}
       disabled={loading}
       style={{
-        border: '1px solid var(--line)', borderRadius: 8, padding: '5px 10px',
+        border: '1px solid var(--line)', borderRadius: 0, padding: '5px 10px',
         cursor: loading ? 'default' : 'pointer', fontFamily: 'var(--font-mono)',
         fontSize: '0.64rem', background: 'transparent', color: 'var(--ink-2)',
         opacity: loading ? 0.4 : 1, flexShrink: 0, letterSpacing: '0.04em',
@@ -168,14 +168,14 @@ export function MLetztesTraining() {
 
   if (loading) {
     return (
-      <MCard label="Letzte Aktivität">
+      <MCard label="Letztes Training" zu farbe="#f7a56b">
         <div style={{ fontSize: '0.78rem', color: 'var(--ink-3)' }}>Lädt…</div>
       </MCard>
     )
   }
 
   return (
-    <MCard label="Letzte Aktivität">
+    <MCard label="Letztes Training" zu farbe="#f7a56b">
       {/* Top row: date + sync button */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: activities.length > 0 ? 10 : 0 }}>
         {dateLabel ? (

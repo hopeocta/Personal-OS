@@ -109,6 +109,7 @@ Kernziele:
 ### Oberfläche
 - Alles im GTA-6-Stil. Karte (`/`) = schneller Überblick, Bereiche als Tabs = groß und genau
 - Neue Seiten nutzen `Seite` aus `components/gta/Rahmen.tsx`, Tabs stehen nur dort
+- Am Handy ersetzt `HandyLeiste` (ebenfalls `Rahmen.tsx`) die Tabs, auf `/m`, der Karte und allen Bereichen gleich
 - Farben nur über die Variablen in `app/globals.css`, keine festen hellen Farben
 
 ### Vercel Serverless

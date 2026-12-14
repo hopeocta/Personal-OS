@@ -71,6 +71,9 @@
 .g-pin.an::before{content:'';position:absolute;inset:-11px;border-radius:50%;border:3px solid #fff;mask:conic-gradient(#000 0 60deg,#0000 0 90deg,#000 0 150deg,#0000 0 180deg,#000 0 240deg,#0000 0 270deg,#000 0 330deg,#0000 0)}
 .g-marke{position:absolute;right:-7px;top:-7px;width:13px;height:13px;border-radius:50%;background:var(--gelb);border:2px solid #1b1a2b}
 .g-km{position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%);white-space:nowrap;font:500 13px/1 var(--text);color:#fff;-webkit-text-stroke:4px #222;paint-order:stroke fill}
+.g-schild{position:absolute;top:calc(100% + 9px);left:50%;transform:translateX(-50%);display:grid;gap:3px;width:max-content;max-width:230px;padding:6px 9px;background:rgba(38,36,62,.92);border-top:3px solid var(--pink);font:400 12.5px/1.3 var(--text);color:#fff;text-align:left}
+.g-schild span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gta .g-griff{display:none}
 .gta .g-popup{max-width:none!important;z-index:3;pointer-events:none}
 .gta .g-popup .maplibregl-popup-tip{display:none}
 .gta .g-popup .maplibregl-popup-content{padding:0;background:none;box-shadow:none;border-radius:0}
@@ -229,16 +232,22 @@
   .g-oben{grid-template-columns:minmax(0,1fr);padding:0 16px}.g-oben nav{overflow-x:auto;gap:20px}.g-oben time,.g-oben>span{display:none}
 }
 @media(max-width:640px){
-  .g-index:not(.zu){width:100%;top:auto;height:48vh}
-  .g-index:not(.zu) .g-rail{padding-top:50px}.g-innen{margin-top:48px}.gta .g-innen h1{top:13px}
-  .g-index:not(.zu)~.g-tasten{bottom:calc(48vh + 12px);right:12px;gap:7px}.gta .g-tasten button{font-size:17px}
-  .gta .g-popup{display:none}.g-stand{right:14px;top:130px}
-  .g-woche,.mit-menue .g-woche{left:0;top:66px;bottom:auto;height:54px}
+  /* Karte: Tage oben, unten ein Griff, der das Menü aufzieht, darunter die Leiste */
+  .g-oben,.g-stand,.gta .g-tasten .nur-gross,.gta .g-tasten button:disabled,.g-tasten kbd{display:none}
+  .g-index,.g-index.zu{left:0;right:0;top:auto;bottom:var(--leiste);width:auto;flex-direction:column;background:rgba(38,36,62,.96)}
+  .g-index:not(.zu){height:min(400px,54vh)}
+  .gta .g-griff{flex:none;display:flex;align-items:baseline;gap:10px;width:100%;padding:13px 16px 9px;text-align:left;font:400 23px/1 var(--kopf);border-top:3px solid var(--pink)}
+  .g-griff small{font:300 13px/1 var(--text);color:var(--matt)}.g-griff i{margin-left:auto;font:300 24px/.7 var(--text)}
+  .g-index .g-rail{display:grid;grid-template-columns:repeat(8,1fr);width:100%;padding:0 6px}.g-index.zu .g-rail{display:none}
+  .gta .g-rail button{width:auto;height:44px;border-left:0}.g-innen{margin-top:0;padding:8px 8px 18px}.gta .g-innen h1{display:none}
+  .g-tasten,.g-index:not(.zu)~.g-tasten{right:12px;bottom:calc(var(--leiste) + 92px);gap:8px}.g-index:not(.zu)~.g-tasten{display:none}
+  .gta .g-tasten button{-webkit-text-stroke:0;background:rgba(38,36,62,.92);padding:12px 13px 10px;font-size:18px}
+  .mit-menue .g-popup{display:none}.g-schild{max-width:190px;font-size:12px}.g-schild span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.g-info{width:260px}
+  .g-woche,.mit-menue .g-woche{left:0;top:0;bottom:auto;height:54px}
   .gta .g-woche button{align-items:center;padding:8px 2px;border-left:0}.g-woche b{font-size:17px;text-align:center}.g-woche-liste{display:none}
   .g-woche-zahl{display:block;min-width:7px;height:7px;border-radius:50%;background:var(--tuerkis);font-size:0}.g-woche-zahl.wichtig{background:var(--gelb)}
-  .g-index.zu{top:132px}.g-tasten{bottom:40px}.gta .g-rail button{height:42px}
-  .gta .maplibregl-ctrl-bottom-right,.gta .maplibregl-ctrl-bottom-left{bottom:0}.gta .g-feld select{font-size:16px}
-  .g-handy{right:calc(50% - 168px);width:336px}.g-fenster{right:12px;top:74px;bottom:12px}
+  .gta .maplibregl-ctrl-bottom-right,.gta .maplibregl-ctrl-bottom-left{bottom:calc(var(--leiste) + 48px)}.g-meldung{top:64px;width:max-content}.gta .g-feld select{font-size:16px}
+  .g-handy{right:calc(50% - 168px);width:336px;bottom:var(--leiste);height:min(720px,calc(100dvh - var(--leiste) - 8px))}.g-fenster{right:12px;top:10px;bottom:calc(var(--leiste) + 10px)}
   .gta .g-feld input,.gta .g-feld textarea,.gta .g-tippen input,.gta .g-tippen textarea{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){.g-banner b{animation:none}}

@@ -105,7 +105,7 @@ function VokabelTrainer() {
         style={{
           background: 'rgba(255,255,255,.1)',
           border: '1px solid var(--line)',
-          borderRadius: 16,
+          borderRadius: 0,
           padding: '28px 20px',
           display: 'flex',
           flexDirection: 'column',
@@ -163,12 +163,12 @@ function VokabelTrainer() {
             onClick={() => setRevealed(true)}
             style={{
               border: 'none',
-              borderRadius: 12,
+              borderRadius: 0,
               padding: '14px 0',
               cursor: 'pointer',
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.78rem',
-              letterSpacing: '0.1em',
+              fontFamily: 'var(--font-serif)',
+              fontSize: '1.3rem',
+              lineHeight: 1,
               background: 'var(--accent)',
               color: '#1b1a2b',
               marginTop: 'auto',
@@ -194,7 +194,7 @@ function VokabelTrainer() {
               disabled={rating}
               style={{
                 border: `1px solid ${bg}`,
-                borderRadius: 10,
+                borderRadius: 0,
                 padding: '10px 0',
                 cursor: rating ? 'default' : 'pointer',
                 fontFamily: 'var(--font-mono)',
@@ -341,13 +341,11 @@ export default function MobileErfassen() {
   const foodLines = foodNotes.split('\n').map((l) => l.trim()).filter(Boolean).reverse()
 
   return (
-    <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-      <div style={{ fontFamily: 'var(--font-serif)', fontWeight: 600, fontSize: '1.4rem', color: 'var(--ink-0)' }}>
-        Erfassen
-      </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <h1>Erfassen</h1>
 
       {/* Umschalter ESSEN / NOTIZ / VOKABELN */}
-      <div style={{ display: 'flex', background: 'rgba(255,255,255,.14)', borderRadius: 12, padding: 3, gap: 3 }}>
+      <div style={{ display: 'flex', background: 'rgba(255,255,255,.14)', borderRadius: 0, padding: 3, gap: 3 }}>
         {(['essen', 'notiz', 'vokabeln'] as Mode[]).map((m) => (
           <button
             key={m}
@@ -356,12 +354,12 @@ export default function MobileErfassen() {
               flex: 1,
               textAlign: 'center',
               border: 'none',
-              borderRadius: 9,
+              borderRadius: 0,
               padding: '10px 0',
               cursor: 'pointer',
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.66rem',
-              letterSpacing: '0.07em',
+              fontFamily: 'var(--font-serif)',
+              fontSize: '1.2rem',
+              lineHeight: 1,
               background: mode === m ? 'var(--accent)' : 'transparent',
               color: mode === m ? '#1b1a2b' : 'var(--ink-2)',
             }}
@@ -387,7 +385,7 @@ export default function MobileErfassen() {
               width: '100%',
               background: 'rgba(255,255,255,.1)',
               border: '1px solid var(--line)',
-              borderRadius: 12,
+              borderRadius: 0,
               padding: '12px',
               color: 'var(--ink-0)',
               fontFamily: 'var(--font-sans)',
@@ -439,12 +437,12 @@ export default function MobileErfassen() {
               style={{
                 flex: 1,
                 border: 'none',
-                borderRadius: 12,
+                borderRadius: 0,
                 padding: '15px 0',
                 cursor: !text.trim() || saving ? 'not-allowed' : 'pointer',
-                fontFamily: 'var(--font-mono)',
-                fontSize: '0.8rem',
-                letterSpacing: '0.1em',
+                fontFamily: 'var(--font-serif)',
+                fontSize: '1.3rem',
+                lineHeight: 1,
                 background: 'var(--accent)',
                 color: '#1b1a2b',
                 opacity: !text.trim() ? 0.45 : 1,
@@ -454,12 +452,12 @@ export default function MobileErfassen() {
             </button>
           </div>
 
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.62rem', letterSpacing: '0.06em', color: 'var(--ink-3)', textAlign: 'center' }}>
-            {mode === 'essen' ? 'TIPPEN ODER MIKRO · LANDET IN ERNÄHRUNG' : 'TIPPEN ODER MIKRO · CLAUDE KATEGORISIERT'}
+          <div style={{ fontSize: '0.8rem', color: 'var(--ink-2)', textAlign: 'center' }}>
+            {mode === 'essen' ? 'Tippen oder sprechen. Landet in der Ernährung.' : 'Tippen oder sprechen. Claude ordnet die Notiz ein.'}
           </div>
 
           {toast && (
-            <div style={{ background: 'rgba(139,227,160,.18)', border: '1px solid var(--ok)', borderRadius: 10, padding: '8px 12px', fontSize: '0.78rem', color: 'var(--ink-1)' }}>
+            <div style={{ background: 'rgba(139,227,160,.18)', border: '1px solid var(--ok)', borderRadius: 0, padding: '8px 12px', fontSize: '0.78rem', color: 'var(--ink-1)' }}>
               ✓ {toast}
             </div>
           )}

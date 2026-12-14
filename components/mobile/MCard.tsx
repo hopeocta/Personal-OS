@@ -1,11 +1,20 @@
-export function MCard({ label, action, children }: { label: string; action?: React.ReactNode; children: React.ReactNode }) {
+/** Kasten wie in den Bereichen. Mit `zu` startet er zugeklappt. */
+export function MCard({ label, action, zu, farbe, children }: { label: string; action?: React.ReactNode; zu?: boolean; farbe?: string; children: React.ReactNode }) {
+  const stil = { '--f': farbe } as React.CSSProperties
+  if (zu !== undefined) {
+    return (
+      <details className="g-kasten g-klapp" style={stil} open={!zu}>
+        <summary>{label}</summary>
+        {action && <div style={{ marginBottom: 10 }}>{action}</div>}
+        {children}
+      </details>
+    )
+  }
   return (
-    <div style={{ background: 'var(--card)', border: '1px solid var(--line)', borderRadius: 14, padding: 14 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-        <div className="panel-label">{label}</div>
-        {action}
-      </div>
+    <section className="g-kasten" style={stil}>
+      <h2>{label}</h2>
+      {action && <div style={{ marginBottom: 10 }}>{action}</div>}
       {children}
-    </div>
+    </section>
   )
 }

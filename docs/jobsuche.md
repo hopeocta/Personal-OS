@@ -1,4 +1,4 @@
-# Karte (Startseite `/`, am Handy `/jobsuche`)
+# Karte (Startseite `/`)
 
 Weltkarte im GTA-6-Stil, Startansicht München: die nächsten sieben Tage mit Terminen, Praxen, Zuhause, FitX und eigene Orte, dazu Bewerbungsstatus und Mails.
 Stand: 14.12.2026. Entwurf: `docs/entwuerfe/gta-style.html`.
@@ -16,11 +16,12 @@ Stand: 14.12.2026. Entwurf: `docs/entwuerfe/gta-style.html`.
 | `X` | Menü öffnen oder schließen |
 | `Esc` | Banner und Nachrichten schließen |
 
-- **Heute:** Termine des Tages, Tagesquests, Erholungswerte (neuester Stand aus Garmin, mit Datum, falls nicht von heute) und „Woche zusammenfassen“ (Claude Haiku, nur auf Klick).
-- **Letzte 7 Tage:** „Heute“ listet die Garmin-Aktivitäten und zeichnet ihre Strecken. Ohne GPS (Halle, Kraft) gibt es keine Linie. Ein Klick zoomt auf die Strecke.
+- **Nächste 7 Tage** (Startansicht): alle Termine der Woche nach Tagen, auf der Karte als Schild mit Datum und Uhrzeit am Ort. Ohne gespeicherten Ort oder ohne Punkt auf der Karte stehen sie am Zuhause. Die Karte zoomt so, dass alle Orte mit Terminen im Bild sind. Ein Schild zeigt höchstens sieben Zeilen, Antippen zeigt alle. Dazu Tagesquests, Erholungswerte (neuester Stand aus Garmin, mit Datum, falls nicht von heute) und „Woche zusammenfassen“ (Claude Haiku, nur auf Klick).
+- **Letzte 7 Tage:** Die Startansicht listet die Garmin-Aktivitäten und zeichnet ihre Strecken. Ohne GPS (Halle, Kraft) gibt es keine Linie. Ein Klick zoomt auf die Strecke.
 - **Hobbys:** laufende Projekte mit nächstem Schritt. Projekte mit Ort stehen beschriftet auf der Karte. Bearbeitet wird unter `/hobbys`.
 - **Welt:** Herausgezoomt erscheint ein Globus. 3D-Häuser gibt es nur im Raum München. Eigene Orte lassen sich weltweit per Adresse suchen, Praxen nur in Deutschland.
-- **Woche:** Leiste mit den nächsten sieben Tagen. Klick auf einen Tag listet links seine Termine und hebt deren Orte hervor, alle anderen Punkte werden blass. Klick auf einen Termin öffnet ihn zum Ändern.
+- **Woche:** Leiste mit den nächsten sieben Tagen. Klick auf einen Tag zeigt nur dessen Termine, nochmal klicken oder „Alle 7 Tage“ zeigt wieder alle. Orte ohne Termin sind blass. Fahrzeiten gibt es für heute oder den gewählten Tag.
+- **Am Handy:** Tage oben, unten ein Griff, der das Menü aufzieht, darunter die Leiste mit „Start“. Klick auf einen Termin öffnet ihn zum Ändern.
 - **Termine** liegen im Google Kalender, nirgends sonst. Serien: täglich, Montag bis Freitag, jede oder alle zwei Wochen, monatlich. Änderungen gelten wahlweise für einen Termin oder die ganze Serie. „Wichtig“ macht den Punkt größer. Garmin- und Trainingsplan-Einträge sowie mehrtägige Termine sind nur lesbar.
 - **Anlegen und Ändern braucht `GOOGLE_SERVICE_ACCOUNT_KEY`.** Fehlt der Schlüssel (lokal ist das so), werden Termine nur gelesen, über `GOOGLE_CALENDAR_ICAL_URL`. Die Seite zeigt dann einen Hinweis.
 - **Quests:** Missionen mit Schritten zum Abhaken, optional mit Frist, Link und Ort auf der Karte. Ist der letzte Schritt abgehakt, erscheint „Mission erfüllt“. Beim Ändern behält ein Schritt Haken und Link nur, wenn sein Text gleich bleibt. Darunter stehen als Tagesquests höchstens drei fällige Aufgaben aus `recurring_tasks`.

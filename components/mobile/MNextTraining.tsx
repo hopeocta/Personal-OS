@@ -261,7 +261,7 @@ export function MNextTraining() {
   const isDragging = !!drag
 
   return (
-    <MCard label="Nächste Trainings" action={
+    <MCard label="Nächste Trainings" zu farbe="#b7c0fb" action={
       <button
         onClick={handleRefresh}
         disabled={refreshing}
@@ -304,7 +304,7 @@ export function MNextTraining() {
                   const isOver = drag?.over === day
                   return (
                     <div key={day} data-date={day} style={{
-                      borderRadius: 10,
+                      borderRadius: 0,
                       border: isOver ? '1.5px dashed var(--accent)' : '1.5px dashed transparent',
                       background: isOver ? 'rgba(242,123,165,0.06)' : 'transparent',
                       padding: isOver ? 4 : 0, transition: 'background .1s',
@@ -388,7 +388,7 @@ function SlotCheckWidget({ date, result, onCheck }: {
         onClick={onCheck}
         style={{
           display: 'inline-flex', alignItems: 'center', gap: 5,
-          border: '1px dashed var(--line-strong)', borderRadius: 8,
+          border: '1px dashed var(--line-strong)', borderRadius: 0,
           padding: '5px 10px', cursor: 'pointer', background: 'transparent',
           fontFamily: 'var(--font-mono)', fontSize: '0.58rem', letterSpacing: '0.06em',
           color: 'var(--ink-3)', textTransform: 'uppercase',
@@ -410,7 +410,7 @@ function SlotCheckWidget({ date, result, onCheck }: {
 
   return (
     <div style={{
-      border: `1.5px solid ${ampelColor}`, borderRadius: 10,
+      border: `1.5px solid ${ampelColor}`, borderRadius: 0,
       background: `${ampelColor}12`, overflow: 'hidden',
     }}>
       {/* Header */}
@@ -484,7 +484,7 @@ function SessionCard({
 
   return (
     <div style={{
-      borderRadius: 11,
+      borderRadius: 0,
       border: `1.5px solid ${expanded ? 'var(--accent)' : 'var(--line)'}`,
       background: 'rgba(255,255,255,.08)',
       opacity: dragging ? 0.35 : s.is_optional ? 0.9 : 1,
@@ -536,10 +536,10 @@ function SessionCard({
       {expanded && !ghost && (
         <div style={{ borderTop: '1px solid var(--line)', padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 10 }}>
           {s.sport === 'bike' && (
-            <div style={{ display: 'flex', background: 'rgba(255,255,255,.08)', borderRadius: 9, padding: 3, gap: 3, alignSelf: 'flex-start' }}>
+            <div style={{ display: 'flex', background: 'rgba(255,255,255,.08)', borderRadius: 0, padding: 3, gap: 3, alignSelf: 'flex-start' }}>
               {(['outdoor', 'indoor'] as const).map((mo) => (
                 <button key={mo} onClick={() => onBikeMode(mo)} style={{
-                  border: 'none', borderRadius: 7, padding: '5px 14px', cursor: 'pointer',
+                  border: 'none', borderRadius: 0, padding: '5px 14px', cursor: 'pointer',
                   fontFamily: 'var(--font-mono)', fontSize: '0.62rem', letterSpacing: '0.06em',
                   background: bikeMode === mo ? 'var(--accent)' : 'transparent',
                   color: bikeMode === mo ? '#1b1a2b' : 'var(--ink-2)',

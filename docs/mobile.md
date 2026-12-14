@@ -8,10 +8,12 @@ PWA-fähige Handy-Oberfläche unter `/m`. Auto-Redirect für mobile User-Agents 
 
 | Schicht | Details |
 |---|---|
-| Route | `app/m/` — eigenes Layout mit Bottom-Nav |
-| Layout | `app/m/layout.tsx` (Client) — `height:100dvh`, nur `main` scrollt, Nav + Masthead fix |
-| Tabs | Heute (`/m`), Erfassen (`/m/erfassen`), Hermes (`/m/hermes`) |
+| Route | `app/m/`: Start (`/m`), Erfassen, Hermes |
+| Layout | `app/m/layout.tsx`: GTA-Hintergrund und `HandyLeiste` aus `components/gta/Rahmen.tsx` |
+| Leiste | Start, Karte, Erfassen, Hermes, Mehr (Sport, Finanzen, Hobbys, Kalender, Wissen). Dieselbe auf Karte und Bereichen bis 640 px Breite |
 | PWA | `app/manifest.ts`, Icons `public/icon-192/512.png`, `apple-touch-icon.png` |
+
+Die Startseite zeigt nur, was heute zählt. Rad-Form und Wochenauswertung liegen unter Sport, Marktsignale unter Finanzen, Literatur und Notizen unter Wissen.
 
 ---
 
@@ -29,30 +31,15 @@ PWA-fähige Handy-Oberfläche unter `/m`. Auto-Redirect für mobile User-Agents 
 - **Details aus Runna-Titeln**: `description` ist im iCal null → Distanz per Regex `\((\d+[,.]\d*) km\)` extrahiert, Workout-Typ aus Titelformat `… - <Typ> (<Distanz>)` als Fallback
 - **Rad Indoor/Outdoor-Toggle**: zeigt `watts_indoor` vs. HF/Tempo je nach Modus; `outdoor_alt` (Freitext) wird zusätzlich angezeigt
 
-### `MTraining` — Training letzte 7 Tage
-- Fetcht `/api/training/summary?days=7`
-- Nutzt **API-berechnete Totals** (`swimKm`, `bikeKm`, `runKm`) statt client-seitig neu zu rechnen
-- `multi_sport`-Aktivitäten werden in der Summary-API über `triathlon_races`-Splits aufgeteilt (korrekte Swim/Bike/Run-km)
-- `actSport()` erkennt `multi_sport` → `brick`-Farbe in der Aktivitätsliste
+### `MTermine`, `MTagesquests` (`MStart.tsx`)
+- Termine der nächsten sieben Tage aus `/api/termine`, zuerst vier, dann alle auf Klick
+- Tagesquests, Erholung und Kraft sind dieselben Bausteine wie auf der Karte
 
-### `MSleepRing` — Schlaf & Erholung
-- Score-Ring (grün ≥ 80 / gelb ≥ 60 / rot < 60), HRV, Schlafdauer, Tiefschlaf, Body Battery
+### `MLetztesTraining`
+- Letzte Garmin-Aktivität mit Werten, Strecke und Coach-Feedback auf Klick, startet zugeklappt
 
-### `MTasks` — Heute dran
-- Recurring Tasks aus `/api/tasks`, abhaken in-place
-
-### `MLiteratur` — Zahnmedizin-Literatur
-- Zeigt Artikel der aktuellen Kalenderwoche aus `literatur_entries`
-- Daten werden in `app/m/page.tsx` geladen: `SELECT id, kw, jahr, title, summary, sections_de, source_url, ...`
-- Filtert auf neueste KW/Jahr-Kombination (max. 30 Artikel)
-- **Aufklapp-Struktur**: Karte → Fachbereich → Artikel → 4 deutsche Sektionen
-- **4 Sektionen** (Tab-Buttons): Untersucht (`hintergrund`), Methodik (`methodik_ergebnisse`), Ergebnis (`schlussfolgerung`), Fortschritt (`fortschritt`)
-- Fallback auf englischen `summary` wenn `sections_de` null (Artikel noch nicht verarbeitet)
-- Fachbereich-Gruppierung via Keyword-Match auf Titel: MKG/Chirurgie, Implantologie, Parodontologie, Endodontie, Kiefergelenk, Onkologie, Sportmedizin, Allgemein
-
-### `MWochenrueckblick` — Wochenrückblick
-- Claude Haiku fasst letzte 7 Tage (Notizen/Training/Ernährung) + nächste 7 Tage (Trainingsplan) zusammen
-- Nur auf Klick (~0.1 Cent), nicht automatisch beim Laden
+### `MCard`
+- Kasten wie in den Bereichen, mit `zu` auf- und zuklappbar
 
 ---
 

@@ -374,7 +374,7 @@ function TerminalPageInner() {
 
   return (
     <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', background: C.bg }}>
-      <div className="gta" style={{ height: 66, flex: 'none', position: 'relative' }}><Kopf /></div>
+      <div className="gta g-kopfplatz"><Kopf /></div>
 
       {/* Controls bar */}
       <div style={{
