@@ -23,8 +23,11 @@ export function MTermine() {
     if (r.ok) setWoche({ ...r.daten, heute: tage[0] })
   }, [])
   useEffect(() => {
+    // Auch beim Zurückkehren in die App, damit neue Termine (z. B. aus Telegram) gleich dastehen.
+    const sichtbar = () => { if (!document.hidden) void laden() }
     const id = setTimeout(() => void laden())
-    return () => clearTimeout(id)
+    document.addEventListener('visibilitychange', sichtbar)
+    return () => { clearTimeout(id); document.removeEventListener('visibilitychange', sichtbar) }
   }, [laden])
 
   const termine = woche?.termine ?? []
