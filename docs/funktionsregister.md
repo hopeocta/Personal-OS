@@ -28,6 +28,7 @@
 | `/wissen` | `app/wissen/page.tsx` | Redirect → `/terminal?mode=search` | ✅ dashboard.md |
 | `/analyse` | `app/analyse/page.tsx` | Korrelations-Analyse, Health-Reviews, Einkaufsliste | 🟡 dashboard.md (Reviews fehlen) |
 | `/finanzen` | `app/finanzen/page.tsx` | Revolut-Ausgaben (Monats-Summaries, Kategorien) | ⚠️ keine Doku |
+| `/jobsuche` | `app/jobsuche/page.tsx` | Karte mit Praxen, Bewerbungsstatus, Mails | ✅ jobsuche.md |
 | `/privacy`, `/terms` | `app/privacy|terms/page.tsx` | Rechtstexte für Enable-Banking-OAuth | ⚠️ keine Doku |
 
 ---
@@ -80,6 +81,15 @@
 | `health-review/run` | POST | Health-Review manuell auslösen | ⚠️ |
 | `finanzen/summary` | GET | Revolut-Monats-Summaries (/finanzen) | ⚠️ |
 
+### Jobsuche
+| Route | Methoden | Zweck | Doku |
+|---|---|---|---|
+| `jobs`, `jobs/[id]` | GET/POST/PATCH/DELETE | Orte lesen, anlegen, ändern, löschen | ✅ jobsuche.md |
+| `jobs/geocode` | GET | Adresse → Koordinaten (OpenStreetMap) | ✅ jobsuche.md |
+| `jobs/mail`, `jobs/mail/[id]` | POST/PATCH | Mail senden, gelesen markieren, zuordnen | ✅ jobsuche.md |
+| `jobs/sync` | POST | Mails jetzt abrufen | ✅ jobsuche.md |
+| `cron/job-mails` | GET (Cron) | **06:00 UTC** — Praxis-Mails abrufen | ✅ jobsuche.md |
+
 ### Telegram & Briefings
 | Route | Methoden | Zweck | Doku |
 |---|---|---|---|
@@ -119,6 +129,7 @@
 | `0 8 * * *` | `garmin/sync` | Garmin → Supabase |
 | `15 8 * * *` | `telegram/briefing?type=morning` | Morgen-Briefing |
 | `20 8 * * 1` | `telegram/briefing?type=weekly-training` | Wochen-Training (Mo) |
+| `0 6 * * *` | `cron/job-mails` | Praxis-Mails für die Jobsuche |
 | `0 7 * * *` | `cron/flashcards` | Vokabel-Reminder |
 | `0 7 * * 1` | `cron/newsletter?type=weekly` | Newsletter (Mo) |
 | `0 8 1 * *` | `cron/newsletter?type=monthly` | Newsletter (Monatsanfang) |

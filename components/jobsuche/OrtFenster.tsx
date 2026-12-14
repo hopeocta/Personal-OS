@@ -1,0 +1,133 @@
+'use client'
+
+import { useState } from 'react'
+import type { JobOrt, JobOrtTyp, JobStatus } from '@/lib/types'
+import { STATUS, api } from './daten'
+
+export type Entwurf = Partial<JobOrt> & { typ: JobOrtTyp }
+
+const lokal = (iso: string | null | undefined) => {
+  if (!iso) return ''
+  const d = new Date(iso)
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+}
+
+export function OrtFenster({ start, versteckt, onAendern, onSetzen, onFertig, onGeloescht, onZu }: {
+  start: Entwurf
+  versteckt: boolean
+  onAendern: (e: Entwurf) => void
+  onSetzen: () => void
+  onFertig: (o: JobOrt) => void
+  onGeloescht: (id: string) => void
+  onZu: () => void
+}) {
+  const e = start
+  const [laedt, setLaedt] = useState<'' | 'suche' | 'speichern' | 'loeschen'>('')
+  const [fehler, setFehler] = useState('')
+  const [sicher, setSicher] = useState(false)
+  const praxis = e.typ === 'praxis'
+  const hatPunkt = typeof e.lat === 'number'
+
+  const feld = (key: 'name' | 'adresse' | 'website' | 'email' | 'telefon' | 'ansprechpartner' | 'fahrtweg', label: string, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+    <label className="g-feld">
+      {label}
+      <input value={e[key] ?? ''} onChange={(ev) => onAendern({ ...e, [key]: ev.target.value })} {...extra} />
+    </label>
+  )
+
+  async function suche() {
+    setLaedt('suche')
+    setFehler('')
+    const r = await api<{ treffer: { lat: number; lng: number } | null }>(`/api/jobs/geocode?q=${encodeURIComponent(e.adresse ?? '')}`)
+    setLaedt('')
+    if (!r.ok) return setFehler(r.fehler)
+    if (!r.daten.treffer) return setFehler('Adresse nicht gefunden. Setz den Punkt einfach selbst auf der Karte.')
+    onAendern({ ...e, lat: r.daten.treffer.lat, lng: r.daten.treffer.lng })
+  }
+
+  async function speichern(ev: React.FormEvent) {
+    ev.preventDefault()
+    setLaedt('speichern')
+    setFehler('')
+    const { id, ...felder } = e
+    if (id) {
+      const r = await api<JobOrt>(`/api/jobs/${id}`, 'PATCH', felder)
+      setLaedt('')
+      return r.ok ? onFertig(r.daten) : setFehler(r.fehler)
+    }
+    const r = await api<{ orte: JobOrt[] }>('/api/jobs', 'POST', { orte: [felder] })
+    setLaedt('')
+    if (!r.ok) return setFehler(r.fehler)
+    onFertig(r.daten.orte[0])
+  }
+
+  async function loeschen() {
+    if (!e.id) return
+    if (!sicher) return setSicher(true)
+    setLaedt('loeschen')
+    const r = await api(`/api/jobs/${e.id}`, 'DELETE')
+    setLaedt('')
+    if (!r.ok) return setFehler(r.fehler)
+    onGeloescht(e.id)
+  }
+
+  return (
+    <form className="g-fenster" onSubmit={speichern} style={versteckt ? { display: 'none' } : undefined} aria-label="Ort bearbeiten">
+      <header>
+        <h2>{e.id ? e.name || 'Bearbeiten' : praxis ? 'Neue Praxis' : e.typ === 'zuhause' ? 'Zuhause' : 'Neues FitX'}</h2>
+        <button type="button" className="g-zu" onClick={onZu} aria-label="Fenster schließen">×</button>
+      </header>
+      <div className="g-fenster-inhalt">
+        {feld('name', 'Name', { required: true, autoFocus: true })}
+        {feld('adresse', 'Adresse', { placeholder: 'Straße, PLZ, Ort' })}
+        <div className="g-reihe">
+          <button type="button" className="g-knopf" onClick={suche} disabled={!e.adresse?.trim() || laedt !== ''}>
+            {laedt === 'suche' ? 'Suche läuft…' : 'Adresse suchen'}
+          </button>
+          <button type="button" className="g-knopf" onClick={onSetzen}>Auf Karte setzen</button>
+          <span className={hatPunkt ? 'g-gut' : 'g-matt'}>{hatPunkt ? 'Punkt gesetzt' : 'Noch kein Punkt'}</span>
+        </div>
+        <p className="g-matt klein">„Adresse suchen“ schickt die Adresse an OpenStreetMap. „Auf Karte setzen“ bleibt bei dir.</p>
+
+        {praxis && (
+          <>
+            <fieldset className="g-status">
+              <legend>Status</legend>
+              {STATUS.map((s: JobStatus) => (
+                <button key={s} type="button" aria-pressed={(e.status ?? 'Offen') === s} onClick={() => onAendern({ ...e, status: s })}>{s}</button>
+              ))}
+            </fieldset>
+            <div className="g-zwei">
+              {feld('email', 'E-Mail', { type: 'email', placeholder: 'praxis@beispiel.de' })}
+              {feld('telefon', 'Telefon', { type: 'tel' })}
+              {feld('ansprechpartner', 'Ansprechpartner')}
+              {feld('website', 'Website')}
+              {feld('fahrtweg', 'Fahrtweg', { placeholder: 'z. B. 35 min mit der S-Bahn' })}
+              <label className="g-feld">
+                Interview
+                <input type="datetime-local" value={lokal(e.interview_am)} onChange={(ev) => onAendern({ ...e, interview_am: ev.target.value ? new Date(ev.target.value).toISOString() : null })} />
+              </label>
+            </div>
+            <label className="g-feld">
+              Leistungen
+              <textarea rows={3} value={e.leistungen ?? ''} onChange={(ev) => onAendern({ ...e, leistungen: ev.target.value })} placeholder="Implantologie, Kinderzahnheilkunde, Prothetik" />
+            </label>
+            <label className="g-feld">
+              Notizen
+              <textarea rows={3} value={e.notizen ?? ''} onChange={(ev) => onAendern({ ...e, notizen: ev.target.value })} />
+            </label>
+          </>
+        )}
+        {fehler && <p className="g-fehler" role="alert">{fehler}</p>}
+      </div>
+      <footer>
+        {e.id && (
+          <button type="button" className="g-knopf rot" onClick={loeschen} disabled={laedt !== ''}>
+            {laedt === 'loeschen' ? 'Löscht…' : sicher ? 'Wirklich löschen' : 'Löschen'}
+          </button>
+        )}
+        <button className="g-knopf pink" disabled={laedt !== ''}>{laedt === 'speichern' ? 'Speichert…' : 'Speichern'}</button>
+      </footer>
+    </form>
+  )
+}

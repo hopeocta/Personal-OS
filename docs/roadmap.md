@@ -27,8 +27,8 @@ Freigegebener Entwurf: `docs/entwuerfe/gta-style.html` (Beispieldaten).
 - [x] `scripts/gmail-login.mjs` (Scopes `gmail.readonly` + `gmail.send`, Zugang landet in Supabase, keine neuen Env-Vars nötig)
 
 **Nächste Session:**
-- [ ] Seite bauen. Code liegt ungetestet in `docs/entwuerfe/jobsuche-seite.sh` (legt Komponenten, `lib/takeout.ts` und CSS an und korrigiert `lib/gmail.ts`). Ausführen, prüfen, Datei löschen, Tab JOBSUCHE in `TopRail.tsx` ergänzen
-- [ ] Takeout-Import und Mail-Abruf mit echten Daten testen
+- [x] Seite gebaut und lokal im Browser getestet, Tab JOBSUCHE ergänzt (14.12.2026), Doku in `docs/jobsuche.md`
+- [ ] Mit echten Daten testen: Takeout-Import, Mail-Abruf und Versand, Route
 - [ ] **Training auf der Karte (Wunsch 14.12.2026):** letzter Fitnessbesuch sichtbar, dazu die Garmin-Aktivitäten der letzten 7 Tage (rollierend), mit Auswahl, welche angezeigt werden
   - Quelle: `garmin_activities` mit `user_id='me'`. Fitness = `strength_training`. Seite liest nur aus Supabase
   - Strecke einer Aktivität: bestehende Route `/api/garmin/activity-route/[id]` prüfen

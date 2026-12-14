@@ -12,7 +12,7 @@ const FREEMAIL = new Set([
 // Damit auch Mails von noch unbekannten Praxen gefunden werden.
 const STICHWORTE = [
   'assistenzzahnarzt', 'assistenzzahnärztin', 'vorbereitungsassistent', 'vorbereitungsassistenz',
-  'assistenzzeit', 'stellengesuch', 'zahnarztpraxis', 'zahnärzte', 'praxisteam',
+  'assistenzzeit', 'stellengesuch', 'zahnarztpraxis',
 ]
 
 type Zugang = { email: string; client_id: string; client_secret: string; refresh_token: string }
@@ -152,6 +152,7 @@ async function speichere(mails: Mail[], eigene: string, kontakte: Kontakt[]): Pr
     const an = adressen(`${kopf(m, 'to')},${kopf(m, 'cc')}`)
     const richtung = m.labelIds?.includes('SENT') || vonEmail === eigene ? 'aus' : 'ein'
     const praxis = findePraxis(kontakte, richtung === 'ein' ? [vonEmail] : an) ?? proThread.get(m.threadId ?? '') ?? null
+    if (praxis && m.threadId) proThread.set(m.threadId, praxis)
     return {
       id: m.id ?? '',
       thread_id: m.threadId ?? '',
@@ -200,13 +201,13 @@ export async function syncMails(): Promise<{ neu: number }> {
       for (const z of data ?? []) vorhanden.add(z.id as string)
     }
 
-    const fehlend = alle.filter((id) => !vorhanden.has(id))
+    // Gmail liefert die neuesten zuerst. Älteste zuerst speichern, damit Antworten die Zuordnung ihres Threads erben.
+    const fehlend = alle.filter((id) => !vorhanden.has(id)).reverse()
     let neu = 0
     for (let i = 0; i < fehlend.length; i += 10) {
       const block = await Promise.all(
         fehlend.slice(i, i + 10).map((id) => gmail.users.messages.get({ userId: 'me', id, format: 'full' })),
       )
-      // Älteste zuerst, damit Antworten die Zuordnung ihres Threads erben.
       const mails = block.map((b) => b.data).filter((m) => !m.labelIds?.includes('DRAFT'))
       neu += await speichere(mails, email, kontakte)
     }

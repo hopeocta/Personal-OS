@@ -1,0 +1,212 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import maplibregl, { type StyleSpecification } from 'maplibre-gl'
+import 'maplibre-gl/dist/maplibre-gl.css'
+import type { JobOrt } from '@/lib/types'
+import { aussehen, svg } from './icons'
+
+export type Punkt = { lat: number; lng: number }
+export type Route = { linie: GeoJSON.LineString; minuten: number; km: number } | null
+
+const MITTE: [number, number] = [11.575, 48.137]
+const GRENZE: [number, number][] = [
+  [11.02, 48.28], [11.1, 48.46], [11.36, 48.43], [11.5, 48.53], [11.86, 48.5], [12.0, 48.4], [12.18, 48.36], [12.12, 48.12],
+  [12.2, 47.99], [11.98, 47.9], [11.74, 47.95], [11.6, 47.86], [11.32, 47.8], [11.14, 47.9], [11.16, 48.05], [11.02, 48.28],
+]
+const LEER: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] }
+
+const strasse = (id: string, klassen: string[], farbe: string, w: number, minzoom = 0) => ({
+  id, type: 'line', source: 'o', 'source-layer': 'transportation', minzoom,
+  filter: ['in', ['get', 'class'], ['literal', klassen]],
+  layout: { 'line-cap': 'round', 'line-join': 'round' },
+  paint: { 'line-color': farbe, 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 8, w, 12, w * 3.2, 16, w * 14] },
+})
+const flaeche = (id: string, layer: string, klassen: string[], farbe: string) => ({
+  id, type: 'fill', source: 'o', 'source-layer': layer,
+  filter: ['in', ['get', 'class'], ['literal', klassen]], paint: { 'fill-color': farbe },
+})
+const linie = { 'line-cap': 'round', 'line-join': 'round' }
+
+const STIL = {
+  version: 8,
+  glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+  sources: {
+    o: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' },
+    nebel: { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[-60, -20], [80, -20], [80, 75], [-60, 75], [-60, -20]], GRENZE] } } },
+    rand: { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: GRENZE } } },
+    route: { type: 'geojson', data: LEER },
+  },
+  layers: [
+    { id: 'bg', type: 'background', paint: { 'background-color': '#9cc79a' } },
+    flaeche('wald', 'landcover', ['wood'], '#74b08e'),
+    flaeche('park', 'landcover', ['grass'], '#92c396'),
+    flaeche('stadt', 'landuse', ['residential', 'commercial', 'industrial', 'retail', 'suburb', 'neighbourhood'], '#ccd0dc'),
+    { id: 'wasser', type: 'fill', source: 'o', 'source-layer': 'water', paint: { 'fill-color': '#3fa8cc' } },
+    { id: 'ufer', type: 'line', source: 'o', 'source-layer': 'water', paint: { 'line-color': '#7fd0e4', 'line-width': 3 } },
+    { id: 'fluss', type: 'line', source: 'o', 'source-layer': 'waterway', filter: ['==', ['get', 'class'], 'river'], paint: { 'line-color': '#3fa8cc', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 2.5, 14, 9] } },
+    strasse('s1', ['minor', 'service'], '#eceef4', 0.2, 11),
+    strasse('s2', ['tertiary', 'secondary'], '#f4f5f9', 0.4, 9),
+    strasse('s3', ['primary', 'trunk'], '#ffffff', 0.75),
+    strasse('a1', ['motorway'], '#a9a8b8', 2.1),
+    strasse('a2', ['motorway'], '#fbf3cf', 1.35),
+    { id: 'haus', type: 'fill-extrusion', source: 'o', 'source-layer': 'building', minzoom: 12.5, paint: { 'fill-extrusion-color': '#97a8d1', 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8], 'fill-extrusion-opacity': 0.92 } },
+    { id: 'route2', type: 'line', source: 'route', layout: linie, paint: { 'line-color': '#14554f', 'line-width': 9 } },
+    { id: 'route1', type: 'line', source: 'route', layout: linie, paint: { 'line-color': '#3ff0dc', 'line-width': 5.5 } },
+    { id: 'nebel', type: 'fill', source: 'nebel', paint: { 'fill-color': '#24264a', 'fill-opacity': 0.96 } },
+    { id: 'nrand', type: 'line', source: 'rand', paint: { 'line-color': '#dfe3f5', 'line-width': 3, 'line-opacity': 0.8 } },
+    { id: 'orte', type: 'symbol', source: 'o', 'source-layer': 'place', filter: ['in', ['get', 'class'], ['literal', ['city', 'town', 'suburb']]], layout: { 'text-field': ['coalesce', ['get', 'name:de'], ['get', 'name']], 'text-font': ['Noto Sans Bold'], 'text-size': ['match', ['get', 'class'], 'city', 24, 'town', 15, 12] }, paint: { 'text-color': '#ffffff', 'text-halo-color': '#4b4d68', 'text-halo-width': 1.6 } },
+  ],
+} as unknown as StyleSpecification
+
+function infokarte(o: JobOrt, farbe: string): HTMLElement {
+  const el = (tag: string, text: string | null, klasse = '') => {
+    const e = document.createElement(tag)
+    e.className = klasse
+    e.textContent = text // nie innerHTML: Namen und Notizen kommen von außen
+    return e
+  }
+  const box = el('div', null, 'g-info')
+  box.style.setProperty('--f', farbe)
+  const kopf = el('div', null, 'g-info-kopf')
+  const a = aussehen(o)
+  const ic = el('span', null, 'g-ic')
+  ic.style.cssText = `--f:${a.f};--i:${a.i}`
+  ic.innerHTML = svg(a.icon)
+  kopf.append(ic, el('h3', o.name))
+  box.append(kopf)
+  if (o.adresse) box.append(el('p', o.adresse))
+  if (o.leistungen) box.append(el('p', o.leistungen.length > 140 ? `${o.leistungen.slice(0, 140)}…` : o.leistungen))
+  if (o.typ === 'praxis') {
+    const fuss = el('div', null, 'g-info-fuss')
+    fuss.append(el('span', o.fahrtweg), el('b', o.status))
+    box.append(fuss)
+  }
+  return box
+}
+
+const ruhig = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+export function JobKarte({ orte, wahlId, neuIds, dreiD, route, randLinks, randRechts, setzen, zentrieren, onWahl, onSetzen }: {
+  orte: JobOrt[]
+  wahlId: string | null
+  neuIds: Set<string>
+  dreiD: boolean
+  route: Route
+  randLinks: number
+  randRechts: number
+  setzen: boolean
+  zentrieren: number
+  onWahl: (id: string) => void
+  onSetzen: (p: Punkt) => void
+}) {
+  const box = useRef<HTMLDivElement>(null)
+  const karte = useRef<maplibregl.Map | null>(null)
+  const [bereit, setBereit] = useState(false)
+  const [fehler, setFehler] = useState(false)
+  // Die Karte lebt länger als ein Render, Klicks brauchen immer die aktuellen Werte.
+  const klick = useRef({ setzen, onWahl, onSetzen })
+  useEffect(() => { klick.current = { setzen, onWahl, onSetzen } })
+
+  useEffect(() => {
+    if (!box.current) return
+    let m: maplibregl.Map
+    try {
+      m = new maplibregl.Map({
+        container: box.current, style: STIL, center: MITTE, zoom: 9.5, pitch: 40, maxPitch: 60,
+        attributionControl: { compact: true },
+      })
+    } catch (err) {
+      console.error('[karte]', err)
+      setFehler(true)
+      return
+    }
+    karte.current = m
+    m.on('load', () => setBereit(true))
+    m.on('error', (e) => console.error('[karte]', e.error))
+    m.on('click', (e) => {
+      if (klick.current.setzen) klick.current.onSetzen({ lat: e.lngLat.lat, lng: e.lngLat.lng })
+    })
+    return () => { karte.current = null; setBereit(false); m.remove() }
+  }, [])
+
+  useEffect(() => {
+    karte.current?.easeTo({ padding: { left: randLinks, right: randRechts, top: 66, bottom: 0 }, duration: ruhig() ? 0 : 300 })
+  }, [bereit, randLinks, randRechts])
+
+  useEffect(() => {
+    const m = karte.current
+    if (!m || !bereit) return
+    const entfernen: { remove: () => unknown }[] = []
+    // Der gewählte Pin steht mittig. Neben ihn passt die Infokarte nur, wenn genug Karte frei ist.
+    const daneben = m.getContainer().clientWidth - randLinks - randRechts > 780
+    for (const o of orte) {
+      if (o.lat === null || o.lng === null) continue
+      const a = aussehen(o)
+      const an = o.id === wahlId
+      const b = document.createElement('button')
+      b.className = `g-pin${o.typ === 'praxis' ? ' rund' : o.typ === 'fitx' ? ' klein' : ''}${an ? ' an' : ''}`
+      b.style.cssText = `--f:${a.f};--i:${a.i};z-index:${an ? 3 : o.typ === 'praxis' ? 2 : 1}`
+      b.innerHTML = svg(a.icon)
+      b.title = o.name
+      if (neuIds.has(o.id)) b.insertAdjacentHTML('beforeend', '<span class="g-marke"></span>')
+      if (an && route) {
+        const t = document.createElement('span')
+        t.className = 'g-km'
+        t.textContent = `${route.minuten} min, ${route.km} km`
+        b.append(t)
+      }
+      b.addEventListener('click', (e) => {
+        if (klick.current.setzen) return
+        e.stopPropagation()
+        klick.current.onWahl(o.id)
+      })
+      const marker = new maplibregl.Marker({ element: b }).setLngLat([o.lng, o.lat]).addTo(m)
+      b.setAttribute('aria-label', o.name)
+      entfernen.push(marker)
+      if (an && !setzen) {
+        entfernen.push(
+          new maplibregl.Popup({ closeButton: false, closeOnClick: false, anchor: daneben ? 'left' : 'bottom', offset: daneben ? [34, 0] : [0, -34], className: 'g-popup', focusAfterOpen: false })
+            .setLngLat([o.lng, o.lat])
+            .setDOMContent(infokarte(o, a.f === '#1b1a2b' ? a.i : a.f))
+            .addTo(m),
+        )
+      }
+    }
+    return () => entfernen.forEach((e) => e.remove())
+  }, [bereit, orte, wahlId, neuIds, route, setzen, randLinks, randRechts])
+
+  const ziel = orte.find((o) => o.id === wahlId)
+  const [zLat, zLng] = [ziel?.lat ?? null, ziel?.lng ?? null]
+  useEffect(() => {
+    const m = karte.current
+    if (!m || !bereit || zLat === null || zLng === null) return
+    m.easeTo({ center: [zLng, zLat], zoom: Math.max(m.getZoom(), 10.3), duration: ruhig() ? 0 : 700 })
+  }, [bereit, zLat, zLng])
+
+  useEffect(() => {
+    karte.current?.easeTo({ pitch: dreiD ? 40 : 0, duration: ruhig() ? 0 : 400 })
+  }, [dreiD])
+
+  useEffect(() => {
+    if (zentrieren) karte.current?.easeTo({ center: MITTE, zoom: 9.5, duration: ruhig() ? 0 : 600 })
+  }, [zentrieren])
+
+  useEffect(() => {
+    const m = karte.current
+    if (!m || !bereit) return
+    const quelle = m.getSource('route') as maplibregl.GeoJSONSource | undefined
+    quelle?.setData(route ? { type: 'Feature', properties: {}, geometry: route.linie } : LEER)
+    if (!route) return
+    const b = new maplibregl.LngLatBounds()
+    route.linie.coordinates.forEach((c) => b.extend([c[0], c[1]]))
+    m.fitBounds(b, { padding: window.innerWidth > 1000 ? { left: 70, right: 380, top: 90, bottom: 90 } : 40, duration: ruhig() ? 0 : 700 })
+  }, [bereit, route])
+
+  return (
+    <div className={`g-karte${setzen ? ' setzen' : ''}`}>
+      <div ref={box} style={{ position: 'absolute', inset: 0 }} />
+      {!bereit && <p className="g-laden" role="status">{fehler ? 'Die Karte braucht WebGL, dein Browser unterstützt es gerade nicht.' : 'Karte wird geladen…'}</p>}
+    </div>
+  )
+}

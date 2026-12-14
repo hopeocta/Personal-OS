@@ -21,6 +21,7 @@ zusammenhängt.** Sie wird gepflegt, wenn sich am Projekt etwas ändert.
 | 📓 **Obsidian-Anbindung** | Vault-Struktur, wie Daten dort landen | [obsidian.md](obsidian.md) |
 | 🛠️ **Scripts** | Wartungs- & Backfill-Werkzeuge | [scripts.md](scripts.md) |
 | 🗂️ **Funktionsregister** | **Vollständiger Index** aller Routen/Module/Crons/Tabellen + Doku-Lücken | [funktionsregister.md](funktionsregister.md) |
+| 🦷 **Jobsuche** | Karte, Bewerbungsstatus, Takeout-Import, Gmail (`/jobsuche`) | [jobsuche.md](jobsuche.md) |
 | 💶 **Finanzen / Revolut** | Enable-Banking-Import, Ausgaben-Auswertung (`/finanzen`, Python-Ebene) | [finanzen.md](finanzen.md) |
 | ☀️ **Briefing & Wochen-Training** | Morgen-Briefing (Telegram/Dashboard) + Wochenbilanz | [briefing.md](briefing.md) |
 | 🗣️ **Vokabeln** | Telegram-Lernkarten (SM-2 Spaced Repetition) | [vokabeln.md](vokabeln.md) |

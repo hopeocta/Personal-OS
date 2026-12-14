@@ -1,0 +1,48 @@
+import type { JobOrt } from '@/lib/types'
+
+// Eigene Zeichnungen im Stil der GTA-6-Kartensymbole. Nur feste Strings, nie Nutzerdaten.
+export const ICON = {
+  haus: '<path d="M12 2.5 22 11v10.5h-7V15H9v6.5H2V11z"/>',
+  hantel: '<path d="M1 9.5h2V7h4v4h10V7h4v2.5h2v5h-2V17h-4v-4H7v4H3v-2.5H1z"/>',
+  zahn: '<path d="M7.5 2C4 2 2.5 5 3 8.500c.4 3 1.500 4 2 7 .4 3 .8 6.500 2.700 6.500C9.800 22 9.500 15.500 12 15.500S14.200 22 16.300 22c1.900 0 2.300-3.500 2.700-6.500.5-3 1.600-4 2-7C21.500 5 20 2 16.500 2 14.500 2 13.500 3 12 3S9.500 2 7.500 2z"/>',
+  dollar: '<path d="M10.500 1h3v2.600c2.700.4 4.500 2 4.800 4.600h-3.800c-.2-1-1-1.500-2.400-1.500-1.500 0-2.400.6-2.400 1.600 0 1.100 1.300 1.400 3.300 1.900 3 .7 5.700 1.600 5.700 5 0 2.900-2 4.700-5.200 5.200V23h-3v-2.600c-3.200-.4-5.200-2.200-5.300-5.200H9c.2 1.400 1.300 2.100 3 2.100s2.700-.7 2.700-1.800c0-1.200-1.300-1.500-3.300-2-2.800-.7-5.600-1.600-5.600-4.900 0-2.700 1.900-4.500 4.700-5z"/>',
+  pfeil: '<path d="M12 1.500 21 22l-9-4.500L3 22z"/>',
+  buch: '<path d="M2 3.500 11 6v15L2 18.500zM22 3.500 13 6v15l9-2.500z"/>',
+  sack: '<path fill-rule="evenodd" d="M8 1.500h8L14.500 6h-5zM9 7.500h6c4 3 6 6.500 6 9.500 0 3.500-3 5.500-9 5.500S3 20.500 3 17c0-3 2-6.500 6-9.500zm2.200 2v1.300c-1.500.3-2.400 1.200-2.400 2.500 0 1.700 1.400 2.200 2.800 2.500 1 .2 1.500.4 1.500.9s-.5.8-1.200.8c-.9 0-1.400-.4-1.500-1.100H8.600c.1 1.500 1 2.400 2.600 2.700v1.300h1.600v-1.300c1.500-.2 2.500-1.100 2.500-2.600 0-1.700-1.400-2.200-2.800-2.500-1-.2-1.500-.4-1.500-.9 0-.4.400-.7 1.100-.7s1.200.3 1.300 1h1.700c-.1-1.400-.9-2.300-2.300-2.600V9.500z"/>',
+  kreuz: '<path d="m5 2.500 7 7 7-7L21.500 5l-7 7 7 7-2.500 2.500-7-7-7 7L2.500 19l7-7-7-7z"/>',
+  brief: '<path d="M1.5 4.500h21L12 13zM1.500 7.500 12 16l10.500-8.500v12h-21z"/>',
+  plus: '<path d="M9.500 2h5v7.500H22v5h-7.500V22h-5v-7.500H2v-5h7.500z"/>',
+} as const
+export type IconName = keyof typeof ICON
+
+export const svg = (name: IconName) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[name]}</svg>`
+
+export type Aussehen = { f: string; i: string; icon: IconName }
+const TINTE = '#1b1a2b'
+
+const STATUS_LOOK: Record<JobOrt['status'], Aussehen> = {
+  Offen: { f: '#ffffff', i: TINTE, icon: 'zahn' },
+  Beworben: { f: TINTE, i: '#f27ba5', icon: 'zahn' },
+  Pending: { f: '#8be3a0', i: TINTE, icon: 'dollar' },
+  Angebot: { f: '#8be3a0', i: TINTE, icon: 'dollar' },
+  Absage: { f: '#8f8ca6', i: TINTE, icon: 'kreuz' },
+}
+export const BRIEF: Aussehen = { f: '#f3c14b', i: TINTE, icon: 'brief' }
+
+export function aussehen(o: Pick<JobOrt, 'typ' | 'status'>): Aussehen {
+  if (o.typ === 'zuhause') return { f: '#3fe0c5', i: TINTE, icon: 'haus' }
+  if (o.typ === 'fitx') return { f: '#b7c0fb', i: TINTE, icon: 'hantel' }
+  return STATUS_LOOK[o.status]
+}
+
+export function Icon({ name }: { name: IconName }) {
+  return <svg viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICON[name] }} />
+}
+
+export function Kachel({ a }: { a: Aussehen }) {
+  return (
+    <span className="g-ic" style={{ '--f': a.f, '--i': a.i } as React.CSSProperties}>
+      <Icon name={a.icon} />
+    </span>
+  )
+}
