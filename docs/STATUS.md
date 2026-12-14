@@ -9,7 +9,7 @@
 
 | Datum | Was |
 |---|---|
-| 14.12.2026 | **Jobsuche: Seite `/jobsuche` gebaut.** Karte, Praxis-Fenster, Google-Maps-Import, Mail-Ansicht, Tab JOBSUCHE. Im Browser lokal getestet: Anlegen, Adresssuche, Punkt setzen, Status, Löschen, Vorschau des Imports, Handy-Breite. Behoben: Notizen gingen beim Import doppelter Orte verloren, Infokarte war bei schmalem Fenster abgeschnitten. Gmail verbunden, Abruf mit echten Mails getestet. 39 Praxen aus dem echten Takeout-Export importiert, alle mit Lage (aus den Google-Links berechnet). **Noch ungetestet:** Mail-Versand, Route. Doku: `docs/jobsuche.md`. |
+| 14.12.2026 | **Jobsuche: Seite `/jobsuche` gebaut.** Karte, Praxis-Fenster, Google-Maps-Import, Mail-Ansicht, Tab JOBSUCHE. Im Browser lokal getestet: Anlegen, Adresssuche, Punkt setzen, Status, Löschen, Vorschau des Imports, Handy-Breite. Behoben: Notizen gingen beim Import doppelter Orte verloren, Infokarte war bei schmalem Fenster abgeschnitten. Gmail verbunden, Abruf mit echten Mails getestet. 39 Praxen aus dem echten Takeout-Export importiert, alle mit Lage (aus den Google-Links berechnet). Knopf „Infos recherchieren“ gebaut und mit echter Praxis getestet. Eigene Bewerbungen stehen nicht mehr unter „Neue Praxen“. **Noch ungetestet:** Mail-Versand, Route. Doku: `docs/jobsuche.md`. |
 | 14.12.2026 | **Jobsuche: Server-Teil gebaut, Seite fehlt noch.** GTA-6-Entwurf freigegeben (`docs/entwuerfe/gta-style.html`). Migration 0021 angewendet, API `/api/jobs/*`, Gmail-Abruf + Versand (`lib/gmail.ts`), Cron 06:00 UTC, Login-Skript `scripts/gmail-login.mjs`. Build läuft durch, mit echten Mails und Praxen noch ungetestet. Die Seite `/jobsuche` gibt es noch nicht, ihr Code liegt ungetestet in `docs/entwuerfe/jobsuche-seite.sh`. Neuer Wunsch notiert: letzter Fitnessbesuch + Garmin-Aktivitäten der letzten 7 Tage auf der Karte. **Manuell offen:** (1) `node scripts/gmail-login.mjs` mit dem privaten Gmail-Konto ausführen, (2) mit hopeocta Google-Takeout-Export mit „Gespeichert" + „Maps (Meine Orte)" anfordern. Details: `docs/roadmap.md`. |
 | 14.12.2026 | **Zahnarztpraxen-Plan auf `master` geholt (kein Code).** Plan lag nur auf dem Cloud-Branch `claude/laughing-brown-443dc6`. **Google-Cloud-Setup für den Gmail-Versand erledigt:** Gmail-API aktiv, OAuth-Client (Desktop) erstellt, App extern im Status „Test" mit Testnutzer. Einschränkung: Anmeldung läuft alle 7 Tage ab. Login-Skript + Versand fehlen noch (Phase 4, siehe `docs/roadmap.md`). **Manuell:** Client-JSON aus `Downloads` in einen eigenen Ordner außerhalb des Repos verschieben (`Documents\google-oauth`). **Nächster Schritt: Phase 1** (Tabelle, Übersichtsseite, Formular, Status). |
 | 13.12.2026 | **Zahnarztpraxen-Bewerbungsübersicht — Planung abgeschlossen (noch kein Code).** Neues Feature per Rückfrage-Runde spezifiziert: Übersicht aller Google-Maps-Praxen + Status-Tracking (Offen/Beworben/Pending/Absage/Angebot) + Leistungen (Claude recherchiert Website, nur auf Klick) + Fahrtweg (manuell) + Google-Calendar-Termine (nutzt bestehende `createCalendarEvent()` aus `lib/googleCalendar.ts`, kein neues Setup) + Bewerbungsversand per voller Gmail-API/OAuth (Synergie mit geplantem Email-Posteingang-Feature). Vollständiger 4-Phasen-Plan in `docs/roadmap.md` unter „🦷 Zahnarztpraxen-Bewerbungsübersicht". Geprüft: Supabase- und Vercel-MCP-Zugriff auf das Projekt vorhanden → Migrationen und Env-Vars können direkt gesetzt werden, kein manueller Dashboard-Schritt nötig. **Nächste Session startet mit Phase 1** (DB-Tabelle + Übersichtsseite + Formular + Status abhaken), kein Google-Cloud-Setup nötig dafür. **Offen bis dahin (nicht blockierend):** Obsidian-Pfad zum Lebenslauf/Anschreiben-Anhang (für Phase 4), optional die Praxenliste aus Google Maps zum direkten Eintragen statt manuell im Formular. |
@@ -137,7 +137,7 @@
 
 - [ ] **Jobsuche: Gmail-Login erneuern** — zuletzt 14.12.2026, gilt 7 Tage (bis 21.12.2026): im Projektordner `node scripts/gmail-login.mjs`, privates Konto wählen
 - [x] **Jobsuche: Takeout-Export importiert** ✅ 39 Praxen (14.12.2026)
-- [ ] **Jobsuche: E-Mail-Adressen der Praxen eintragen** (Google liefert sie nicht mit, Mails werden darüber zugeordnet)
+- [ ] **Jobsuche: E-Mail-Adressen der Praxen eintragen** (pro Praxis „Infos recherchieren“ klicken, prüfen, speichern. Mails werden darüber zugeordnet)
 - [ ] **Jobsuche: Zuhause eintragen** (Menüpunkt „Persönlich“)
 
 - [ ] **PR #2 mergen** → https://github.com/hopeocta/Personal-OS/pull/2 (Branch → `master`, danach deployt Vercel automatisch)
@@ -192,6 +192,7 @@
 ### 🦷 Jobsuche `/jobsuche` → [jobsuche.md](jobsuche.md)
 - Karte mit Praxen, FitX und Zuhause, Bewerbungsstatus, Orte anlegen/bearbeiten/löschen, Adresssuche
 - Gmail-Abruf und Takeout-Import laufen (mit echten Daten getestet 14.12.2026)
+- Recherche per Klick: E-Mail, Telefon, Website, Ansprechpartner, Adresse, Leistungen
 - Gebaut, aber noch nicht getestet: Mail-Versand, Route
 
 ### 📱 Telegram Bot → [telegram-bot.md](telegram-bot.md)

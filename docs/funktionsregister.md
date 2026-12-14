@@ -87,6 +87,7 @@
 | `jobs`, `jobs/[id]` | GET/POST/PATCH/DELETE | Orte lesen, anlegen, ändern, löschen | ✅ jobsuche.md |
 | `jobs/geocode` | GET | Adresse → Koordinaten (OpenStreetMap) | ✅ jobsuche.md |
 | `jobs/mail`, `jobs/mail/[id]` | POST/PATCH | Mail senden, gelesen markieren, zuordnen | ✅ jobsuche.md |
+| `jobs/recherche` | POST | Kontaktdaten und Leistungen einer Praxis suchen (Sonnet + Websuche, nur auf Klick) | ✅ jobsuche.md |
 | `jobs/sync` | POST | Mails jetzt abrufen | ✅ jobsuche.md |
 | `cron/job-mails` | GET (Cron) | **06:00 UTC** — Praxis-Mails abrufen | ✅ jobsuche.md |
 

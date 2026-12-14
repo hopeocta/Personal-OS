@@ -37,7 +37,8 @@ Freigegebener Entwurf: `docs/entwuerfe/gta-style.html` (Beispieldaten).
   - Klären: Auswahl nach Sportart oder pro Aktivität? In welchem FitX trainiert er meistens (Garmin kennt das Studio nicht)?
 
 **Danach:**
-- [ ] Button „Leistungen recherchieren", Interview → Google Calendar
+- [x] Button „Infos recherchieren“ (14.12.2026)
+- [ ] Interview → Google Calendar
 - [ ] Restliches Dashboard im GTA-Stil
 
 **Konten (geklärt 14.12.2026):** Bewerbungen laufen komplett über das private Gmail-Konto des Nutzers (senden und empfangen, dort liegt auch das Angebot), **nicht** über hopeocta. Nur Google Maps / Takeout kommt von hopeocta. Bei `gmail-login.mjs` das private Konto auswählen.

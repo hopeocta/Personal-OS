@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import type { JobOrt, JobOrtTyp, JobStatus } from '@/lib/types'
+import type { JobOrt, JobOrtTyp, JobRecherche, JobStatus } from '@/lib/types'
 import { STATUS, api } from './daten'
 
 export type Entwurf = Partial<JobOrt> & { typ: JobOrtTyp }
@@ -22,9 +22,10 @@ export function OrtFenster({ start, versteckt, onAendern, onSetzen, onFertig, on
   onZu: () => void
 }) {
   const e = start
-  const [laedt, setLaedt] = useState<'' | 'suche' | 'speichern' | 'loeschen'>('')
+  const [laedt, setLaedt] = useState<'' | 'suche' | 'recherche' | 'speichern' | 'loeschen'>('')
   const [fehler, setFehler] = useState('')
   const [sicher, setSicher] = useState(false)
+  const [fund, setFund] = useState<{ text: string; quelle: string | null } | null>(null)
   const praxis = e.typ === 'praxis'
   const hatPunkt = typeof e.lat === 'number'
 
@@ -43,6 +44,22 @@ export function OrtFenster({ start, versteckt, onAendern, onSetzen, onFertig, on
     if (!r.ok) return setFehler(r.fehler)
     if (!r.daten.treffer) return setFehler('Adresse nicht gefunden. Setz den Punkt einfach selbst auf der Karte.')
     onAendern({ ...e, lat: r.daten.treffer.lat, lng: r.daten.treffer.lng })
+  }
+
+  async function recherche() {
+    setLaedt('recherche')
+    setFehler('')
+    setFund(null)
+    const r = await api<JobRecherche>('/api/jobs/recherche', 'POST', { name: e.name, adresse: e.adresse, website: e.website, lat: e.lat, lng: e.lng })
+    setLaedt('')
+    if (!r.ok) return setFehler(r.fehler)
+    const { quelle, ...felder } = r.daten
+    const gefunden = Object.entries(felder).filter(([, wert]) => wert)
+    if (!gefunden.length) return setFehler('Nichts Sicheres gefunden. Trag die Daten von Hand ein.')
+    // Nur leere Felder füllen, eigene Eingaben bleiben stehen.
+    const neu = gefunden.filter(([key]) => !e[key as keyof typeof felder]?.trim())
+    onAendern({ ...e, ...Object.fromEntries(neu) })
+    setFund({ text: `${neu.length} Felder ausgefüllt${felder.email || e.email ? '' : ', keine E-Mail gefunden'}. Prüf sie kurz und klick dann auf „Speichern“.`, quelle })
   }
 
   async function speichern(ev: React.FormEvent) {
@@ -72,12 +89,12 @@ export function OrtFenster({ start, versteckt, onAendern, onSetzen, onFertig, on
   }
 
   return (
-    <form className="g-fenster" onSubmit={speichern} style={versteckt ? { display: 'none' } : undefined} aria-label="Ort bearbeiten">
+    <form className="g-fenster" aria-busy={laedt !== ''} onSubmit={speichern} style={versteckt ? { display: 'none' } : undefined} aria-label="Ort bearbeiten">
       <header>
         <h2>{e.id ? e.name || 'Bearbeiten' : praxis ? 'Neue Praxis' : e.typ === 'zuhause' ? 'Zuhause' : 'Neues FitX'}</h2>
         <button type="button" className="g-zu" onClick={onZu} aria-label="Fenster schließen">×</button>
       </header>
-      <div className="g-fenster-inhalt">
+      <fieldset className="g-fenster-inhalt" disabled={laedt === 'recherche'}>
         {feld('name', 'Name', { required: true, autoFocus: true })}
         {feld('adresse', 'Adresse', { placeholder: 'Straße, PLZ, Ort' })}
         <div className="g-reihe">
@@ -91,6 +108,18 @@ export function OrtFenster({ start, versteckt, onAendern, onSetzen, onFertig, on
 
         {praxis && (
           <>
+            <div className="g-reihe">
+              <button type="button" className="g-knopf pink" onClick={recherche} disabled={!e.name?.trim() || laedt !== ''}>
+                {laedt === 'recherche' ? 'Claude recherchiert…' : 'Infos recherchieren'}
+              </button>
+              {laedt === 'recherche' && <span className="g-matt" role="status">Dauert meist 5 bis 20 Sekunden.</span>}
+            </div>
+            {fehler && <p className="g-fehler" role="alert">{fehler}</p>}
+            {fund && (
+              <p role="status">
+                {fund.text} {fund.quelle && <a className="g-link" href={fund.quelle} target="_blank" rel="noreferrer">Quelle ansehen</a>}
+              </p>
+            )}
             <fieldset className="g-status">
               <legend>Status</legend>
               {STATUS.map((s: JobStatus) => (
@@ -118,8 +147,8 @@ export function OrtFenster({ start, versteckt, onAendern, onSetzen, onFertig, on
             </label>
           </>
         )}
-        {fehler && <p className="g-fehler" role="alert">{fehler}</p>}
-      </div>
+        {fehler && !praxis && <p className="g-fehler" role="alert">{fehler}</p>}
+      </fieldset>
       <footer>
         {e.id && (
           <button type="button" className="g-knopf rot" onClick={loeschen} disabled={laedt !== ''}>

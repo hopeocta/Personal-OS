@@ -370,4 +370,9 @@ export type GmailStatus = {
   fehler: string | null;
 } | null;
 
+/** Ergebnis der Web-Recherche zu einer Praxis. */
+export type JobRecherche = Pick<JobOrt, 'website' | 'email' | 'telefon' | 'ansprechpartner' | 'adresse' | 'leistungen'> & {
+  quelle: string | null;
+};
+
 export type JobDaten = { orte: JobOrt[]; mails: JobMail[]; gmail: GmailStatus };
