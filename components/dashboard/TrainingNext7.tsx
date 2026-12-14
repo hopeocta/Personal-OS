@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { Panel } from './Panel'
 import type { TrainingPlanSession, CalendarEvent } from '@/lib/types'
-import { isCalendarRunEvent } from '@/lib/trainingCalendar'
+import { isCalendarRunEvent, istKrafttag } from '@/lib/trainingCalendar'
 
 const DOW = ['SO', 'MO', 'DI', 'MI', 'DO', 'FR', 'SA']
 
@@ -353,7 +353,7 @@ function DesktopSlotCheck({ date, result, onCheck }: {
         onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'var(--accent)'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--accent)' }}
         onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'var(--ink-3)'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--line-strong)' }}
       >
-        💡 Einheit checken
+        {istKrafttag(date) ? '🏋 Krafttag checken' : '💡 Einheit checken'}
       </button>
     )
   }

@@ -24,3 +24,7 @@ export function isCalendarRunEvent(title: string): boolean {
   if (NON_RUN_KW.some((kw) => t.includes(kw))) return false
   return RUN_KW.some((kw) => t.includes(kw))
 }
+
+/** Feste Krafttage: Dienstag und Samstag (0 = Sonntag). */
+const KRAFTTAGE = [2, 6]
+export const istKrafttag = (datum: string) => KRAFTTAGE.includes(new Date(datum + 'T12:00:00').getDay())

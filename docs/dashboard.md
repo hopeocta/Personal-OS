@@ -90,7 +90,7 @@ Nutzt `knowledge_entries` (Kategorie `Zahnmedizin`) + `daily_habits` — **keine
 | `sleep` (in `garmin/status`-Nähe), `nutrition`, `strength`, `habits` | Home-Karten lesen/schreiben |
 | `training/summary` | Wochen-Aggregate Training |
 | `bestwerte` | Kraftwerte je Übung und Tag (Tabelle `bestwerte`) und Garmin-Krafttrainings, auch auf Karte und `/m`. Kurve: geschätztes Maximum nach Epley |
-| `training/slot-check` | „Einheit checken“: Ampel nach festen Regeln (krank, Belastung, HRV, Schlaf, Body Battery), Claude Haiku schlägt nur die Einheit vor |
+| `training/slot-check` | „Einheit checken“: Ampel nach festen Regeln (krank, Belastung, HRV, Schlaf, Body Battery), Claude Haiku schlägt nur die Einheit vor. Dienstag und Samstag sind feste Krafttage (`istKrafttag` in `lib/trainingCalendar.ts`): dort kommt Kraft plus leichtes Cardio ohne Claude |
 | `calendar` | Google iCal (ical.js), 5-Min-Cache |
 | `knowledge`, `knowledge/sources` | Wissen erfassen/browsen (Claude Haiku Kategorisierung) |
 | `hobbys[/id]`, `rezepte[/id]`, `einkauf` | Hobbys, Rezepte, Einkaufsliste |

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { MCard } from './MCard'
 import type { TrainingPlanSession, CalendarEvent } from '@/lib/types'
-import { isCalendarRunEvent } from '@/lib/trainingCalendar'
+import { isCalendarRunEvent, istKrafttag } from '@/lib/trainingCalendar'
 
 // Sportfarben aus dem eigenen Theme (NICHT ändern) ──────────
 const SPORT_COLOR: Record<string, string> = {
@@ -394,7 +394,7 @@ function SlotCheckWidget({ date, result, onCheck }: {
           color: 'var(--ink-3)', textTransform: 'uppercase',
         }}
       >
-        💡 Einheit checken
+        {istKrafttag(date) ? '🏋 Krafttag checken' : '💡 Einheit checken'}
       </button>
     )
   }

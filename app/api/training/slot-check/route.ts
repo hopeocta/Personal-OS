@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { berlinDateKey } from '@/lib/berlinDate'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
+import { istKrafttag } from '@/lib/trainingCalendar'
 import Anthropic from '@anthropic-ai/sdk'
 
 export const runtime = 'nodejs'
@@ -63,7 +64,9 @@ export async function POST(req: NextRequest) {
   }
   const wenig = acwr !== null && acwr < 0.8
   const krank = !!person.data?.sick_since
-  const ampel = krank || (acwr !== null && acwr > 1.5) ? 'rot' : schlecht.length || (acwr !== null && acwr > 1.3) ? 'gelb' : 'grün'
+  const kraft = istKrafttag(date)
+  // ACWR misst vor allem Ausdauer. Am Krafttag streicht ein hoher Wert deshalb nur das Cardio.
+  const ampel = krank || (!kraft && acwr !== null && acwr > 1.5) ? 'rot' : schlecht.length || (acwr !== null && acwr > 1.3) ? 'gelb' : 'grün'
 
   if (krank) gruende.push('Du bist als krank eingetragen. Erst gesund werden.')
   else if (acwr === null) gruende.push('Für deine Belastung gibt es keine frischen Garmin-Werte.')
@@ -71,14 +74,36 @@ export async function POST(req: NextRequest) {
   else if (acwr > 1.3) gruende.push('Du hast zuletzt etwas mehr trainiert als gewohnt.')
   else if (wenig) gruende.push('Du hast zuletzt deutlich weniger trainiert als gewohnt. Training ist also sinnvoll, steigere dich aber langsam.')
   else gruende.push('Deine Belastung liegt im normalen Bereich.')
-  if (schlecht.length) gruende.push(`Deine Erholung ist gerade schwach (${schlecht.join(', ')}), deshalb nur kurz und locker.`)
+  if (schlecht.length) gruende.push(`Deine Erholung ist gerade schwach (${schlecht.join(', ')}), deshalb ${kraft ? 'leichter als sonst' : 'nur kurz und locker'}.`)
   else if (!erholungZaehlt) gruende.push('Schlaf und HRV zählen erst kurz vorher, prüf am Tag selbst nochmal.')
   else if (!sl && bb === null) gruende.push('Frische Schlafdaten fehlen.')
   const begruendung = gruende.join(' ')
   if (ampel === 'rot') return NextResponse.json({ machbar: false, ampel, einheit: null, begruendung })
 
-  const geplant = (tag: string) => sessions.filter((x) => x.date === tag)
-    .map((x) => [x.title, x.duration_min && `${x.duration_min} min`, x.hf_zone, x.intensity_kind, x.is_optional && 'optional'].filter(Boolean).join(', ')).join('; ') || 'nichts geplant'
+  if (kraft) {
+    const ohneCardio = acwr !== null && acwr > 1.3
+    const leicht = schlecht.length > 0
+    const cardio = ohneCardio ? 0 : leicht ? 15 : 25
+    const zone = leicht ? 'Z1' : 'Z1-Z2'
+    return NextResponse.json({
+      machbar: true, ampel, begruendung,
+      einheit: {
+        sport: 'strength', intensitaet: leicht ? 'leichter' : 'normal', dauer_min: (leicht ? 45 : 60) + cardio,
+        zone: cardio ? `Cardio ${zone}` : 'ohne Cardio', titel: cardio ? 'Kraft und leichtes Cardio' : 'Krafttraining',
+        beschreibung: [
+          leicht
+            ? 'Etwa 45 Minuten Kraft: deine üblichen Übungen mit 10 bis 20 % weniger Gewicht oder einem Satz weniger. Hör auf, solange noch 3 Wiederholungen gehen würden, keine Bestwerte.'
+            : 'Etwa 60 Minuten Kraft wie gewohnt. Schaffst du alle Wiederholungen sauber, steigere das Gewicht ein kleines Stück.',
+          cardio
+            ? `Danach ${cardio} Minuten ganz locker aufs Rad oder den Crosstrainer, so dass du dich noch unterhalten kannst.`
+            : 'Cardio lässt du weg, davon hattest du zuletzt genug.',
+        ].join(' '),
+      },
+    })
+  }
+
+  const geplant = (tag: string) => [...(istKrafttag(tag) ? ['Krafttraining (fester Krafttag)'] : []), ...sessions.filter((x) => x.date === tag)
+    .map((x) => [x.title, x.duration_min && `${x.duration_min} min`, x.hf_zone, x.intensity_kind, x.is_optional && 'optional'].filter(Boolean).join(', '))].join('; ') || 'nichts geplant'
   const zuletzt = (recent.data ?? [])
     .map((a) => [a.date, a.type, a.duration_min && `${Math.round(a.duration_min)} min`, a.avg_hr && `Puls ${a.avg_hr}`, a.distance_km && `${Number(a.distance_km).toFixed(1)} km`].filter(Boolean).join(' ')).join('\n') || 'keine'
   const p = person.data
@@ -94,9 +119,9 @@ LETZTE 14 TAGE:
 ${zuletzt}
 Schwellenpuls Laufen ${p?.lthr_run ?? 'unbekannt'}, Rad ${p?.lthr_bike ?? 'unbekannt'}, FTP ${p?.ftp_w ?? 'unbekannt'} W.
 
-Wähle eine Sportart, die zuletzt zu kurz kam und zu den Nachbartagen passt. Nur lockere Grundlage, Technik oder leichte Kraft. Duze, schreibe einfaches Deutsch ohne Fachkürzel.
+Wähle eine Sportart, die zuletzt zu kurz kam und zu den Nachbartagen passt. Nur lockere Grundlage oder Technik, kein Krafttraining: das macht der Nutzer fest dienstags und samstags. Duze, schreibe einfaches Deutsch ohne Fachkürzel.
 Antworte NUR als JSON:
-{"sport": "swim" | "bike" | "run" | "strength", "intensitaet": "locker" | "moderat", "dauer_min": Zahl, "zone": "Z1" | "Z1-Z2" | "Z2", "titel": "kurzer Titel", "beschreibung": "2 Sätze: was genau tun und warum es passt"}`
+{"sport": "swim" | "bike" | "run", "intensitaet": "locker" | "moderat", "dauer_min": Zahl, "zone": "Z1" | "Z1-Z2" | "Z2", "titel": "kurzer Titel", "beschreibung": "2 Sätze: was genau tun und warum es passt"}`
 
   try {
     const msg = await client.messages.create({ model: 'claude-haiku-4-5-20251001', max_tokens: 512, messages: [{ role: 'user', content: prompt }] })
