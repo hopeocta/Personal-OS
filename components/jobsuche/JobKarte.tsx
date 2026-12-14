@@ -170,10 +170,11 @@ export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dre
       const blass = nurTermine && termine.size > 0 && !tt && !an && o.typ !== 'zuhause'
       const b = document.createElement('button')
       b.className = `g-pin${o.typ === 'praxis' ? ' rund' : o.typ === 'fitx' ? ' klein' : ''}${an ? ' an' : ''}${tt?.wichtig ? ' gross' : ''}${blass ? ' blass' : ''}`
-      b.style.cssText = `--f:${a.f};--i:${a.i};z-index:${an ? 4 : tt ? 3 : blass ? 0 : o.typ === 'praxis' ? 2 : 1}`
+      b.style.cssText = `--f:${a.f};--i:${a.i};z-index:${an ? 5 : tt?.bald ? 4 : tt ? 3 : blass ? 0 : o.typ === 'praxis' ? 2 : 1}`
       b.innerHTML = svg(a.icon)
       b.title = o.name
       if (neuIds.has(o.id)) b.insertAdjacentHTML('beforeend', '<span class="g-marke"></span>')
+      if (tt?.bald) b.insertAdjacentHTML('beforeend', `<span class="g-uhr">${svg('uhr')}</span>`)
       const zeile = (text: string) => {
         const t = document.createElement('span')
         t.textContent = text
@@ -198,7 +199,7 @@ export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dre
         klick.current.onWahl(o.id)
       })
       const marker = new maplibregl.Marker({ element: b }).setLngLat([o.lng, o.lat]).addTo(m)
-      b.setAttribute('aria-label', [o.name, ...(tt?.zeilen ?? [])].join(', '))
+      b.setAttribute('aria-label', [o.name, ...(tt?.bald ? ['bald'] : []), ...(tt?.zeilen ?? [])].join(', '))
       entfernen.push(marker)
       // Praxen haben ihr eigenes Fenster (PraxisInfo).
       if (an && !setzen && o.typ !== 'praxis') {

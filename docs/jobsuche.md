@@ -1,6 +1,6 @@
 # Karte (Startseite `/`)
 
-Weltkarte im GTA-6-Stil, Startansicht München: die nächsten sieben Tage mit Terminen, Praxen, Zuhause, FitX und eigene Orte, dazu Bewerbungsstatus und Mails.
+Weltkarte im GTA-6-Stil, Startansicht München: die nächsten zwei Wochen mit Terminen, Praxen, Zuhause, FitX und eigene Orte, dazu Bewerbungsstatus und Mails.
 Stand: 14.12.2026. Entwurf: `docs/entwuerfe/gta-style.html`.
 
 ## Bedienung
@@ -16,12 +16,11 @@ Stand: 14.12.2026. Entwurf: `docs/entwuerfe/gta-style.html`.
 | `X` | Menü öffnen oder schließen |
 | `Esc` | Banner und Nachrichten schließen |
 
-- **Nächste 7 Tage** (Startansicht): alle Termine der Woche nach Tagen, auf der Karte als Schild mit Datum und Uhrzeit am Ort. Ohne gespeicherten Ort oder ohne Punkt auf der Karte stehen sie am Zuhause. Die Karte zoomt so, dass alle Orte mit Terminen im Bild sind. Ein Schild zeigt höchstens sieben Zeilen, Antippen zeigt alle. Dazu Tagesquests, Erholungswerte (neuester Stand aus Garmin, mit Datum, falls nicht von heute) und „Woche zusammenfassen“ (Claude Haiku, nur auf Klick).
+- **Nächste 2 Wochen** (Startansicht): alle Termine nach Tagen, auf der Karte als Schild mit Datum und Uhrzeit am Ort. Ohne gespeicherten Ort oder ohne Punkt auf der Karte stehen sie am Zuhause. Die Karte zoomt so, dass alle Orte mit Terminen im Bild sind. Ein Schild zeigt höchstens sieben Zeilen, Antippen zeigt alle. Sind es höchstens zwei Tage bis zum Termin, sitzt eine kleine Uhr am Symbol. Einzelne Tage wählt man im Kalender-Tab, nicht auf der Karte. Orte ohne Termin sind blass, Fahrzeiten gibt es für heute. Dazu Tagesquests, Erholungswerte (neuester Stand aus Garmin, mit Datum, falls nicht von heute) und „Woche zusammenfassen“ (Claude Haiku, nur auf Klick).
 - **Letzte 7 Tage:** Die Startansicht listet die Garmin-Aktivitäten und zeichnet ihre Strecken. Ohne GPS (Halle, Kraft) gibt es keine Linie. Ein Klick zoomt auf die Strecke.
 - **Hobbys:** laufende Projekte mit nächstem Schritt. Projekte mit Ort stehen beschriftet auf der Karte. Bearbeitet wird unter `/hobbys`.
 - **Welt:** Herausgezoomt erscheint ein Globus. 3D-Häuser gibt es nur im Raum München. Eigene Orte lassen sich weltweit per Adresse suchen, Praxen nur in Deutschland.
-- **Woche (nur am PC):** Leiste unten mit den nächsten sieben Tagen. Klick auf einen Tag zeigt nur dessen Termine, nochmal klicken oder „Alle 7 Tage“ zeigt wieder alle. Orte ohne Termin sind blass. Fahrzeiten gibt es für heute oder den gewählten Tag.
-- **Am Handy:** keine Tagesleiste, alle Termine der nächsten sieben Tage stehen mit Datum auf derselben Karte. Unten ein Griff, der das Menü aufzieht, darunter die Leiste mit „Start“. Klick auf einen Termin öffnet ihn zum Ändern.
+- **Am Handy:** unten ein Griff, der das Menü aufzieht, darunter die Leiste mit „Start“. Klick auf einen Termin öffnet ihn zum Ändern.
 - **Termine** liegen im Google Kalender, nirgends sonst. Serien: täglich, Montag bis Freitag, jede oder alle zwei Wochen, monatlich. Änderungen gelten wahlweise für einen Termin oder die ganze Serie. „Wichtig“ macht den Punkt größer. Garmin- und Trainingsplan-Einträge sowie mehrtägige Termine sind nur lesbar.
 - **Anlegen und Ändern braucht `GOOGLE_SERVICE_ACCOUNT_KEY`.** Fehlt der Schlüssel (lokal ist das so), werden Termine nur gelesen, über `GOOGLE_CALENDAR_ICAL_URL`. Die Seite zeigt dann einen Hinweis.
 - **Quests:** Missionen mit Schritten zum Abhaken, optional mit Frist, Link und Ort auf der Karte. Ist der letzte Schritt abgehakt, erscheint „Mission erfüllt“. Beim Ändern behält ein Schritt Haken und Link nur, wenn sein Text gleich bleibt. Darunter stehen als Tagesquests höchstens drei fällige Aufgaben aus `recurring_tasks`.
@@ -43,7 +42,7 @@ Stand: 14.12.2026. Entwurf: `docs/entwuerfe/gta-style.html`.
 | `components/jobsuche/Erholung.tsx`, `Tagesquests.tsx`, `app/api/heute` | Bereich „Heute“ |
 | `components/jobsuche/Jobsuche.tsx` | Zustand, Menü, Tastenkürzel |
 | `components/jobsuche/JobKarte.tsx` | MapLibre-Karte, Pins, Infokarte, Route |
-| `components/jobsuche/WochenLeiste.tsx`, `TerminFenster.tsx`, `woche.ts` | Wochenleiste, Termin anlegen und ändern, Zuordnung Termin → Ort |
+| `components/jobsuche/TerminFenster.tsx`, `woche.ts` | Termin anlegen und ändern, Zuordnung Termin → Ort |
 | `components/jobsuche/Quests.tsx`, `lib/quests.ts`, `app/api/quests/**` | Quests anzeigen, prüfen, speichern (Tabelle `quests`) |
 | `components/jobsuche/PraxisInfo.tsx` | Alle Infos einer Praxis zum Lesen |
 | `components/jobsuche/wege.ts` | Fahrzeiten und Routen (Auto, Fahrrad) |

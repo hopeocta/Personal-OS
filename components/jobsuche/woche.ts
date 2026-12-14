@@ -4,7 +4,7 @@ import type { JobOrt, Termin, TerminEingabe } from '@/lib/types'
 export type TerminEntwurf = TerminEingabe & { id?: string; serieId?: string | null; serie?: boolean }
 
 /** Was an einem Ort ansteht, für Beschriftung und Größe des Punkts. */
-export type OrtTermine = { zeilen: string[]; wichtig: boolean }
+export type OrtTermine = { zeilen: string[]; wichtig: boolean; bald: boolean }
 
 const mittag = (tag: string) => new Date(`${tag}T12:00:00`)
 export const wochentag = (tag: string) => mittag(tag).toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', '')
@@ -20,7 +20,11 @@ export function naechsteTage(heute: string, n = 7): string[] {
 
 export const amTag = (termine: Termin[], tag: string) => termine.filter((t) => t.tag <= tag && t.bisTag >= tag)
 
-/** Beschriftung in der Wochenansicht, z. B. „Di 15.12. 18:00 Gym“. */
+/** Noch höchstens zwei Tage bis zum Termin (heute, morgen, übermorgen) und nicht schon vorbei. */
+export const istBald = (t: Termin, tage: string[], jetzt: string) =>
+  tage.length > 2 && t.tag <= tage[2] && !(t.bisTag === tage[0] && (t.bis ?? t.von ?? '24:00') < jetzt)
+
+/** Beschriftung auf der Karte, z. B. „Di 15.12. 18:00 Gym“. */
 export function mitDatum(t: Termin, heute: string): string {
   const datum = (tag: string) => `${wochentag(tag)} ${tag.slice(8)}.${tag.slice(5, 7)}.`
   const wann = t.tag < heute ? `Bis ${datum(t.bisTag)}` : `${t.tag === heute ? 'Heute' : datum(t.tag)}${t.von ? ` ${t.von}` : ''}`

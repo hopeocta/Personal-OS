@@ -18,7 +18,7 @@ Dinge mit Ort stehen auf der Karte (Praxen, Gym, Strecken, Fotos, Treffen). Die 
 | Früher | Jetzt |
 |---|---|
 | Home: Briefing, Aufgaben, Schlaf | Karte, Bereich „Heute“ |
-| Kalender | Wochenleiste auf der Karte, Monat und Woche unter `/kalender` |
+| Kalender | Termine der nächsten zwei Wochen auf der Karte, Monat und Woche unter `/kalender` |
 | Training, Analyse | Karte, Bereich „Sport“, und `/sport` mit „Training“ und „Analyse“ |
 | Finanzen, Marktsignale | `/finanzen` |
 | Musik | Karte, Bereich „Hobbys“, und `/hobbys` |

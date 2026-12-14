@@ -18,15 +18,14 @@ import { LetzteWoche, seitTagen, Sport } from './Sport'
 import { abTag, useStrecken, type SportKarte, type Zeitraum } from './sportDaten'
 import { Tagesquests } from './Tagesquests'
 import { TerminFenster } from './TerminFenster'
-import { WochenLeiste } from './WochenLeiste'
-import { amTag, ausTermin, langerTag, mitDatum, naechsteTage, neuerTermin, ortVon, wochentag, zeitMinus, type OrtTermine, type TerminEntwurf } from './woche'
+import { amTag, ausTermin, istBald, langerTag, mitDatum, naechsteTage, neuerTermin, ortVon, zeitMinus, type OrtTermine, type TerminEntwurf } from './woche'
 import { frageWeg, holeRoute, useWege, wegErlaubt, wegKey, type Art } from './wege'
 import { aussehen, BRIEF, Icon, Kachel, type IconName } from './icons'
 import { STATUS, api } from './daten'
 
 type KatId = 'woche' | 'quests' | 'ich' | 'praxen' | 'angebote' | 'post' | 'sport' | 'hobbys'
 const KATEGORIEN: { id: KatId; titel: string; icon: IconName; farbe: string }[] = [
-  { id: 'woche', titel: 'Nächste 7 Tage', icon: 'kalender', farbe: '#ffffff' },
+  { id: 'woche', titel: 'Nächste 2 Wochen', icon: 'kalender', farbe: '#ffffff' },
   { id: 'quests', titel: 'Quests', icon: 'stern', farbe: '#f7a56b' },
   { id: 'praxen', titel: 'Bewerbungen', icon: 'buch', farbe: '#f27ba5' },
   { id: 'angebote', titel: 'Mögliche Jobs', icon: 'sack', farbe: '#8be3a0' },
@@ -58,8 +57,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
   const [holt, setHolt] = useState(false)
   const [breite, setBreite] = useState(1400)
   const [tage, setTage] = useState<string[]>([])
-  // Leer = alle sieben Tage
-  const [tag, setTag] = useState('')
+  const [jetzt, setJetzt] = useState('') // Uhrzeit beim letzten Laden
   const [woche, setWoche] = useState<TerminWoche | null>(null)
   const [wocheFehler, setWocheFehler] = useState('')
   const [termin, setTermin] = useState<TerminEntwurf | null>(null)
@@ -101,10 +99,10 @@ export function Jobsuche({ start }: { start: JobDaten }) {
   )
 
   const ladeWoche = useCallback(async () => {
-    const neu = naechsteTage(localDateKey())
+    const neu = naechsteTage(localDateKey(), 14)
     setTage(neu)
-    setTag((t) => (neu.includes(t) ? t : ''))
-    const r = await api<TerminWoche>(`/api/termine?von=${neu[0]}&bis=${neu[6]}`)
+    setJetzt(new Date().toTimeString().slice(0, 5))
+    const r = await api<TerminWoche>(`/api/termine?von=${neu[0]}&bis=${neu[13]}`)
     setWocheFehler(r.ok ? '' : r.fehler)
     if (r.ok) setWoche(r.daten)
   }, [])
@@ -118,7 +116,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
   const imTag = kat === 'woche'
   const imSport = kat === 'sport'
   const strecken = useStrecken(imSport)
-  // „Heute“ zeigt die Strecken der letzten sieben Tage, „Sport“ alle.
+  // Die Startansicht zeigt die Strecken der letzten sieben Tage, „Sport“ alle.
   const [vorWoche] = useState(() => seitTagen(6))
   const wochenStrecken = useStrecken(imTag, vorWoche)
   const [geo, wochenGeo] = [strecken.geo, wochenStrecken.geo]
@@ -131,8 +129,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
   // Im Sport würden die Praxis-Pins die Strecken verdecken.
   const kartenOrte = useMemo(() => (imSport ? orte.filter((o) => o.typ !== 'praxis' || o.id === ortId) : orte), [imSport, orte, ortId])
   const termine = useMemo(() => woche?.termine ?? [], [woche])
-  const gezeigt = useMemo(() => (tag ? amTag(termine, tag) : termine), [termine, tag])
-  const wegTag = tag || tage[0] || ''
+  const heute = tage[0] ?? ''
   const hatPunkt = (o: JobOrt | null) => !!o && o.lat !== null && o.lng !== null
   // Ohne passenden Ort steht ein Termin am Zuhause.
   const jeOrt = useMemo(() => {
@@ -140,29 +137,30 @@ export function Jobsuche({ start }: { start: JobDaten }) {
     if (imHobby) {
       // Fotoprojekte bleiben auch fertig auf der Karte, als Erinnerung an den Ort.
       for (const p of hobbys.projekte ?? []) {
-        if (p.ort_id && (offen(p) || (p.hobby === 'foto' && !p.geparkt))) karte.set(p.ort_id, { zeilen: [...(karte.get(p.ort_id)?.zeilen ?? []), p.titel], wichtig: false })
+        if (p.ort_id && (offen(p) || (p.hobby === 'foto' && !p.geparkt))) karte.set(p.ort_id, { zeilen: [...(karte.get(p.ort_id)?.zeilen ?? []), p.titel], wichtig: false, bald: false })
       }
       return karte
     }
     const heim = orte.find((o) => o.typ === 'zuhause')
-    for (const t of imTag ? gezeigt : termine) {
+    for (const t of termine) {
       const fest = ortVon(t, orte)
       const o = fest && fest.lat !== null ? fest : heim ?? fest
       if (!o) continue
-      const e = karte.get(o.id) ?? { zeilen: [], wichtig: false }
-      e.zeilen.push(imTag && tag ? [t.von, t.titel].filter(Boolean).join(' ') : mitDatum(t, tage[0]))
+      const e = karte.get(o.id) ?? { zeilen: [], wichtig: false, bald: false }
+      e.zeilen.push(mitDatum(t, heute))
       e.wichtig ||= t.wichtig
+      e.bald ||= istBald(t, tage, jetzt)
       karte.set(o.id, e)
     }
     return karte
-  }, [imTag, imHobby, hobbys.projekte, gezeigt, termine, orte, tag, tage])
+  }, [imHobby, hobbys.projekte, termine, orte, tage, heute, jetzt])
   // Orte mit Terminen, damit die Karte sie alle im Bild zeigt. Text, damit gleiche Orte nicht neu zoomen.
   const rahmen = imTag ? orte.filter((o) => jeOrt.has(o.id) && hatPunkt(o)).map((o) => `${o.lng},${o.lat}`).join(';') : ''
 
   // Wegzeiten ab Zuhause, erst nach Zustimmung.
   const ab = zuhause && zuhause.lat !== null && zuhause.lng !== null ? `${zuhause.lng},${zuhause.lat}` : ''
   const zielVon = (o: JobOrt | null) => (o && o.typ !== 'zuhause' && o.lat !== null && o.lng !== null ? `${o.lng},${o.lat}` : '')
-  const ziele = [...new Set((wegTag ? amTag(termine, wegTag) : []).filter((t) => t.von).map((t) => zielVon(ortVon(t, orte))).filter(Boolean))]
+  const ziele = [...new Set(amTag(termine, heute).filter((t) => t.von).map((t) => zielVon(ortVon(t, orte))).filter(Boolean))]
   const praxisZiel = ort?.typ === 'praxis' ? [zielVon(ort)].filter(Boolean) : []
   const wege = useWege(wegOk, ab, [...new Set([...(imTag ? ziele : []), ...praxisZiel])], praxisZiel, setMeldung)
   const wegeErlauben = () => { if (frageWeg()) setWegOk(true) }
@@ -307,16 +305,6 @@ export function Jobsuche({ start }: { start: JobDaten }) {
     schliesse()
     setTermin(e)
   }
-  /** Nochmal auf denselben Tag zeigt wieder alle sieben. */
-  function waehleTag(t: string) {
-    setTag(imTag && t === tag ? '' : t)
-    setKat('woche')
-    setOrtId(null)
-    setThread(null)
-    setRoute(null)
-    setHandy(false)
-    setZentrieren((z) => z + 1)
-  }
 
   const fensterOffen = !!entwurf || importOffen || !!termin || bewerbung
   const infoOffen = ort?.typ === 'praxis' && !handy && !fensterOffen && !setzen
@@ -325,7 +313,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
     { k: 'E', text: 'Nachrichten', aus: !kannMail, tun: () => setHandy(true) },
     { k: 'B', text: 'Infos bearbeiten', aus: !ort, tun: () => ort && bearbeite(ort) },
     { k: 'R', text: route ? 'Route entfernen' : 'Route setzen', aus: !ort || ort.typ === 'zuhause', tun: () => void routeUmschalten(route?.art ?? 'car') },
-    { k: 'T', text: 'Neuer Termin', aus: !woche?.schreibbar, tun: () => oeffneTermin(neuerTermin(wegTag, ort)) },
+    { k: 'T', text: 'Neuer Termin', aus: !woche?.schreibbar, tun: () => oeffneTermin(neuerTermin(heute, ort)) },
     { k: 'V', text: dreiD ? '2D-Ansicht' : '3D-Ansicht', tun: () => setDreiD((d) => !d) },
     { k: 'C', text: 'Zentrieren', tun: () => setZentrieren((z) => z + 1) },
     { k: 'X', text: menue ? 'Menü schließen' : 'Menü öffnen', tun: () => setMenue((m) => !m) },
@@ -372,7 +360,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
   const terminZeile = (t: Termin, am: string) => {
     const o = ortVon(t, orte)
     const ziel = zielVon(o)
-    const min = ab && ziel && t.von && t.tag === am && am === wegTag ? wege[wegKey('car', ab, ziel)]?.minuten : undefined
+    const min = ab && ziel && t.von && t.tag === am && am === heute ? wege[wegKey('car', ab, ziel)]?.minuten : undefined
     const klick = () => {
       if (o) waehle(o.id)
       if (t.aenderbar && woche?.schreibbar) oeffneTermin(ausTermin(t, o))
@@ -392,7 +380,6 @@ export function Jobsuche({ start }: { start: JobDaten }) {
     )
   }
   const leer = (text: string) => <p className="g-matt">{text}</p>
-  const istHeute = !tag || tag === tage[0]
   const handyBreit = breite <= 640
   const aktiv = KATEGORIEN.find((k) => k.id === kat) ?? KATEGORIEN[0]
 
@@ -402,7 +389,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
         orte={kartenOrte} sport={sportKarte} wahlId={ortId} neuIds={neuIds} termine={jeOrt} nurTermine={imTag || imHobby} dreiD={dreiD} route={route} setzen={setzen} zentrieren={zentrieren} rahmen={rahmen}
         randOben={handyBreit ? 0 : 66}
         randLinks={!handyBreit && menue ? 350 : 0}
-        randUnten={!handyBreit ? 108 : menue ? 400 : 110}
+        randUnten={!handyBreit ? 0 : menue ? 400 : 110}
         randRechts={breite > 1000 && (handy || fensterOffen || infoOffen) ? 470 : 0}
         onWahl={(id) => (id === ortId && ort?.typ !== 'praxis' ? (setOrtId(null), setRoute(null)) : waehle(id))}
         onSetzen={(p) => { setEntwurf((e) => e && { ...e, ...p }); setSetzen(false) }}
@@ -415,7 +402,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
 
       <section className={`g-index${menue ? '' : ' zu'}`}>
         <button type="button" className="g-griff" aria-expanded={menue} onClick={() => setMenue((m) => !m)}>
-          {imTag && tag ? langerTag(tag) : aktiv.titel}{imTag && woche && <small>{gezeigt.length === 1 ? '1 Termin' : `${gezeigt.length} Termine`}</small>}<i aria-hidden="true">{menue ? '×' : '+'}</i>
+          {aktiv.titel}{imTag && woche && <small>{termine.length === 1 ? '1 Termin' : `${termine.length} Termine`}</small>}<i aria-hidden="true">{menue ? '×' : '+'}</i>
         </button>
         <div className="g-rail">
           {KATEGORIEN.map((k) => (
@@ -423,7 +410,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
               key={k.id} type="button" title={k.titel} aria-label={k.titel} aria-pressed={k.id === kat}
               className={(k.id === 'praxen' && neuIds.size) || (k.id === 'post' && postNeu) ? 'neu' : ''}
               style={{ '--f': k.farbe } as React.CSSProperties}
-              onClick={() => { setKat(k.id); setMenue(true); setStrecke(null); setTag('') }}
+              onClick={() => { setKat(k.id); setMenue(true); setStrecke(null) }}
             >
               <span><Icon name={k.icon} /></span>
             </button>
@@ -431,27 +418,21 @@ export function Jobsuche({ start }: { start: JobDaten }) {
         </div>
         {menue && (
           <div className="g-innen">
-            <h1>{imTag && tag ? wochentag(tag) : aktiv.titel}</h1>
+            <h1>{aktiv.titel}</h1>
             {kat === 'woche' && (
               <>
-                <div className="g-reihe"><button type="button" className="g-knopf pink" disabled={!woche?.schreibbar} onClick={() => oeffneTermin(neuerTermin(wegTag))}>Neuer Termin</button>
-                  {tag && <button type="button" className="g-knopf" onClick={() => setTag('')}>Alle 7 Tage</button>}
-                </div>
-                {tag && <h2>{langerTag(tag)}</h2>}
+                <div className="g-reihe"><button type="button" className="g-knopf pink" disabled={!woche?.schreibbar} onClick={() => oeffneTermin(neuerTermin(heute))}>Neuer Termin</button></div>
                 {wocheFehler
                   ? <div className="g-reihe"><p className="g-fehler" role="alert">{wocheFehler}</p><button type="button" className="g-knopf" onClick={() => void ladeWoche()}>Nochmal</button></div>
-                  : !woche ? leer('Termine werden geladen…') : !gezeigt.length ? leer(tag ? 'Nichts geplant.' : 'In den nächsten sieben Tagen ist nichts geplant.')
-                    : tag ? gezeigt.map((t) => terminZeile(t, tag))
-                    : tage.map((d) => ({ d, liste: amTag(termine, d) })).filter((x) => x.liste.length).map(({ d, liste }) => <div key={d}><h2>{d === tage[0] ? 'Heute' : langerTag(d)}</h2>{liste.map((t) => terminZeile(t, d))}</div>)}
-                {!zuhause && gezeigt.some((t) => !ortVon(t, orte)) && <p className="g-matt klein">Termine ohne Ort erscheinen auf der Karte, sobald dein Zuhause eingetragen ist.</p>}
+                  : !woche ? leer('Termine werden geladen…') : !termine.length ? leer('In den nächsten zwei Wochen ist nichts geplant.')
+                    : tage.map((d) => ({ d, liste: amTag(termine, d) })).filter((x) => x.liste.length).map(({ d, liste }) => <div key={d}><h2>{d === heute ? 'Heute' : langerTag(d)}</h2>{liste.map((t) => terminZeile(t, d))}</div>)}
+                {!zuhause && termine.some((t) => !ortVon(t, orte)) && <p className="g-matt klein">Termine ohne Ort erscheinen auf der Karte, sobald dein Zuhause eingetragen ist.</p>}
                 {ziele.length > 0 && !ab && <button type="button" className="g-knopf" onClick={() => bearbeite(zuhause ?? { typ: 'zuhause', name: 'Zuhause' })}>Zuhause eintragen für Wegzeiten</button>}
                 {ziele.length > 0 && ab && !wegOk && <button type="button" className="g-knopf" onClick={wegeErlauben}>Fahrzeiten anzeigen</button>}
                 {woche?.hinweis && <p className="g-matt klein">{woche.hinweis}</p>}
-                {istHeute && <>
-                  <Tagesquests onMeldung={setMeldung} />
-                  <LetzteWoche ab={vorWoche} strecken={wochenStrecken} wahl={strecke} onWahl={(id) => { setStrecke(id); if (id !== null) setOrtId(null) }} />
-                  <Erholung />
-                </>}
+                <Tagesquests onMeldung={setMeldung} />
+                <LetzteWoche ab={vorWoche} strecken={wochenStrecken} wahl={strecke} onWahl={(id) => { setStrecke(id); if (id !== null) setOrtId(null) }} />
+                <Erholung />
               </>
             )}
             {kat === 'quests' && (
@@ -514,9 +495,6 @@ export function Jobsuche({ start }: { start: JobDaten }) {
         )}
       </section>
 
-      {/* Am Handy stehen alle sieben Tage direkt auf der Karte. */}
-      {!handyBreit && <WochenLeiste tage={tage} termine={termine} tag={imTag ? tag : null} laedt={!woche && !wocheFehler} onTag={waehleTag} />}
-
       {!handy && !fensterOffen && !infoOffen && (
         <div className="g-tasten">
           {tasten.map((t) => <button key={t.k} type="button" className={/[ETVX]/.test(t.k) ? 'nur-gross' : undefined} disabled={t.aus} onClick={t.tun}>{t.text}<kbd>{t.k}</kbd></button>)}
@@ -554,8 +532,8 @@ export function Jobsuche({ start }: { start: JobDaten }) {
           onFertig={(text, am) => {
             setTermin(null)
             const drin = am !== null && tage.includes(am)
-            if (drin) { setTag(''); setKat('woche') }
-            setMeldung(am === null || drin ? text : `${text}. Er liegt nicht in den nächsten sieben Tagen.`)
+            if (drin) setKat('woche')
+            setMeldung(am === null || drin ? text : `${text}. Er liegt nicht in den nächsten zwei Wochen.`)
             void ladeWoche()
           }}
         />
