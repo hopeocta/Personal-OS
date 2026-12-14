@@ -23,6 +23,7 @@ Dinge mit Ort stehen auf der Karte (Praxen, Gym, Strecken, Fotos, Treffen), alle
 | Finanzen | Bereich „Geld“, große Zahl oben rechts |
 | Musik | Bereich „Hobbys“ |
 | Literatur, Marktsignale, Wissen | unter „Mehr“ |
+| Home: Ernährung, Schnellerfassung, Athleten-Übersicht | noch nicht festgelegt. Vorschlag: „Essen“, Plus-Knopf, „Sport“ |
 | Terminal | ausgeblendet (14.12.2026), Seite und Verbindung bleiben |
 
 Die alten Seiten bleiben erreichbar, bis ihr Inhalt umgezogen ist. Erst dann wird die Karte zur Startseite `/`.
