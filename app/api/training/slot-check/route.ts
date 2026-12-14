@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { berlinDateKey } from '@/lib/berlinDate'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
 import Anthropic from '@anthropic-ai/sdk'
 
@@ -20,169 +21,95 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Datum fehlt (YYYY-MM-DD)' }, { status: 400 })
   }
 
+  const heute = berlinDateKey()
+  const gestern = addDays(heute, -1)
   const dayBefore = addDays(date, -1)
   const dayAfter = addDays(date, 1)
-  const fiveDaysAgo = addDays(date, -5)
 
-  const [
-    { data: training },
-    { data: bbRows },
-    { data: sleepRows },
-    { data: planSessions },
-    { data: recentActivities },
-    { data: person },
-  ] = await Promise.all([
-    supabaseAdmin
-      .from('garmin_training')
-      .select('date, ctl, atl, acwr, acwr_status, training_status, vo2max')
-      .eq('user_id', 'me')
-      .order('date', { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-    supabaseAdmin
-      .from('garmin_body_battery')
-      .select('date, morning_value')
-      .eq('user_id', 'me')
-      .order('date', { ascending: false })
-      .limit(3),
-    supabaseAdmin
-      .from('garmin_sleep')
-      .select('date, sleep_score, total_sleep_min, deep_sleep_min, hrv_avg')
-      .eq('user_id', 'me')
-      .not('sleep_score', 'is', null)
-      .order('date', { ascending: false })
-      .limit(2),
-    supabaseAdmin
-      .from('training_plan_sessions')
-      .select('date, sport, title, duration_min, hf_zone, intensity_kind, is_optional')
-      .eq('user_id', 'me')
-      .in('date', [dayBefore, date, dayAfter])
-      .order('date'),
-    supabaseAdmin
-      .from('garmin_activities')
-      .select('date, type, duration_min, avg_hr, distance_km, name')
-      .eq('user_id', 'me')
-      .gte('date', fiveDaysAgo)
-      .lte('date', date)
-      .order('date', { ascending: false })
-      .limit(8),
-    supabaseAdmin
-      .from('persons')
-      .select('lthr_run, lthr_bike, ftp_w, hf_max, hr_zones, weekly_hours')
-      .eq('id', 'me')
-      .maybeSingle(),
+  const [training, battery, sleep, plan, recent, person] = await Promise.all([
+    supabaseAdmin.from('garmin_training').select('date, acwr').eq('user_id', 'me')
+      .gte('date', addDays(heute, -3)).not('acwr', 'is', null).order('date', { ascending: false }).limit(1).maybeSingle(),
+    supabaseAdmin.from('garmin_body_battery').select('date, morning_score').eq('user_id', 'me')
+      .gte('date', gestern).not('morning_score', 'is', null).order('date', { ascending: false }).limit(1).maybeSingle(),
+    supabaseAdmin.from('garmin_sleep').select('date, sleep_score, hrv_nightly, hrv_baseline_low').eq('user_id', 'me')
+      .gte('date', gestern).not('sleep_score', 'is', null).order('date', { ascending: false }).limit(1).maybeSingle(),
+    supabaseAdmin.from('training_plan_sessions').select('date, sport, title, duration_min, hf_zone, intensity_kind, is_optional').eq('user_id', 'me')
+      .in('date', [dayBefore, date, dayAfter]).order('date'),
+    supabaseAdmin.from('garmin_activities').select('date, type, duration_min, avg_hr, distance_km').eq('user_id', 'me')
+      .gte('date', addDays(heute, -14)).order('date', { ascending: false }).limit(12),
+    supabaseAdmin.from('persons').select('lthr_run, lthr_bike, ftp_w, sick_since').eq('id', 'me').maybeSingle(),
   ])
-
-  // Datenkomprimierung für Haiku-Prompt
-  const tr = training
-  const bb = bbRows?.[0]?.morning_value ?? bbRows?.[1]?.morning_value ?? null
-  const sleep = sleepRows?.[0]
-
-  function fmtSession(s: { date: string; sport: string; title: string; duration_min: number | null; hf_zone: string | null; intensity_kind: string | null; is_optional: boolean } | null | undefined): string {
-    if (!s) return 'nichts geplant'
-    const opt = s.is_optional ? ' (optional)' : ''
-    const dur = s.duration_min ? ` ${s.duration_min}min` : ''
-    const zone = s.hf_zone ? ` ${s.hf_zone}` : ''
-    const kind = s.intensity_kind ? ` [${s.intensity_kind}]` : ''
-    return `${s.sport}${dur}${zone}${kind}${opt} — "${s.title}"`
+  const fehler = [training, battery, sleep, plan, recent, person].find((r) => r.error)?.error
+  if (fehler) {
+    console.error('[slot-check] Daten:', fehler)
+    return NextResponse.json({ error: 'Deine Trainingsdaten konnten nicht geladen werden' }, { status: 500 })
   }
 
-  const sessionsOnDate = (planSessions ?? []).filter((s) => s.date === date)
-  if (sessionsOnDate.length > 0) {
-    return NextResponse.json({
-      machbar: false,
-      ampel: 'grau',
-      einheit: null,
-      begruendung: 'An diesem Tag ist bereits eine Einheit geplant.',
-    })
+  const sessions = plan.data ?? []
+  if (sessions.some((x) => x.date === date)) {
+    return NextResponse.json({ machbar: false, ampel: 'grau', einheit: null, begruendung: 'An diesem Tag ist bereits eine Einheit geplant.' })
   }
 
-  const before = (planSessions ?? []).filter((s) => s.date === dayBefore)
-  const after = (planSessions ?? []).filter((s) => s.date === dayAfter)
-  const beforeStr = before.length ? before.map(fmtSession).join(', ') : 'frei'
-  const afterStr = after.length ? after.map(fmtSession).join(', ') : 'frei'
+  // Die Ampel folgt festen Regeln, Claude schlägt nur die passende Einheit vor.
+  const acwr = training.data ? Number(training.data.acwr) : null
+  const gruende: string[] = []
+  const erholungZaehlt = date <= addDays(heute, 1)
+  const sl = sleep.data, bb = battery.data?.morning_score ?? null
+  const schlecht: string[] = []
+  if (erholungZaehlt) {
+    if (sl?.hrv_nightly != null && sl.hrv_baseline_low != null && sl.hrv_nightly < sl.hrv_baseline_low) schlecht.push(`HRV ${sl.hrv_nightly} ms, normal sind bei dir mindestens ${sl.hrv_baseline_low}`)
+    if (sl?.sleep_score != null && sl.sleep_score < 60) schlecht.push(`Schlafwert nur ${sl.sleep_score}`)
+    if (bb !== null && bb < 40) schlecht.push(`Body Battery morgens nur ${bb}`)
+  }
+  const wenig = acwr !== null && acwr < 0.8
+  const krank = !!person.data?.sick_since
+  const ampel = krank || (acwr !== null && acwr > 1.5) ? 'rot' : schlecht.length || (acwr !== null && acwr > 1.3) ? 'gelb' : 'grün'
 
-  const recentStr = (recentActivities ?? [])
-    .map((a) => {
-      const dur = a.duration_min ? `${Math.round(a.duration_min as number)}min` : ''
-      const hr = a.avg_hr ? ` Ø${a.avg_hr}bpm` : ''
-      const km = a.distance_km ? ` ${(a.distance_km as number).toFixed(1)}km` : ''
-      return `${a.date} ${a.type}${dur}${hr}${km}`
-    })
-    .join('\n')
+  if (krank) gruende.push('Du bist als krank eingetragen. Erst gesund werden.')
+  else if (acwr === null) gruende.push('Für deine Belastung gibt es keine frischen Garmin-Werte.')
+  else if (acwr > 1.5) gruende.push('Du hast zuletzt deutlich mehr trainiert als gewohnt, das erhöht das Verletzungsrisiko.')
+  else if (acwr > 1.3) gruende.push('Du hast zuletzt etwas mehr trainiert als gewohnt.')
+  else if (wenig) gruende.push('Du hast zuletzt deutlich weniger trainiert als gewohnt. Training ist also sinnvoll, steigere dich aber langsam.')
+  else gruende.push('Deine Belastung liegt im normalen Bereich.')
+  if (schlecht.length) gruende.push(`Deine Erholung ist gerade schwach (${schlecht.join(', ')}), deshalb nur kurz und locker.`)
+  else if (!erholungZaehlt) gruende.push('Schlaf und HRV zählen erst kurz vorher, prüf am Tag selbst nochmal.')
+  else if (!sl && bb === null) gruende.push('Frische Schlafdaten fehlen.')
+  const begruendung = gruende.join(' ')
+  if (ampel === 'rot') return NextResponse.json({ machbar: false, ampel, einheit: null, begruendung })
 
-  const ctlStr = tr?.ctl ? Math.round(tr.ctl as number).toString() : '?'
-  const atlStr = tr?.atl ? Math.round(tr.atl as number).toString() : '?'
-  const acwrStr = tr?.acwr ? (tr.acwr as number).toFixed(2) : '?'
-  const acwrStatus = tr?.acwr_status ?? tr?.training_status ?? '?'
-  const sleepStr = sleep
-    ? `Score ${sleep.sleep_score}/100, ${Math.round((sleep.total_sleep_min as number) / 60 * 10) / 10}h Schlaf, ${sleep.deep_sleep_min ? `${sleep.deep_sleep_min}min Tiefschlaf` : ''}, HRV ${sleep.hrv_avg ?? '?'}ms`
-    : 'keine Daten'
+  const geplant = (tag: string) => sessions.filter((x) => x.date === tag)
+    .map((x) => [x.title, x.duration_min && `${x.duration_min} min`, x.hf_zone, x.intensity_kind, x.is_optional && 'optional'].filter(Boolean).join(', ')).join('; ') || 'nichts geplant'
+  const zuletzt = (recent.data ?? [])
+    .map((a) => [a.date, a.type, a.duration_min && `${Math.round(a.duration_min)} min`, a.avg_hr && `Puls ${a.avg_hr}`, a.distance_km && `${Number(a.distance_km).toFixed(1)} km`].filter(Boolean).join(' ')).join('\n') || 'keine'
+  const p = person.data
 
-  const prompt = `Du bist ein erfahrener Triathlon-Coach. Ich habe am ${date} einen freien Tag und überlege ob ich eine Zusatzeinheit einbaue.
+  const prompt = `Du bist Triathlon-Coach und schlägst genau eine Einheit für den ${date} vor. Heute ist der ${heute}.
+Dass trainiert wird, ist schon entschieden. Stelle das nicht infrage.
 
-TRAININGSZUSTAND (Garmin, aktuell):
-- CTL (Fitness-Level): ${ctlStr}
-- ATL (kurzfristige Ermüdung): ${atlStr}
-- ACWR (Belastungsverhältnis): ${acwrStr} → ${acwrStatus}
-- VO2max: ${tr?.vo2max ?? '?'}
+LAGE: ${begruendung}
+RAHMEN: ${ampel === 'gelb' ? 'Locker, höchstens 40 Minuten, Z1 bis Z2.' : wenig ? 'Locker bis moderat, 30 bis 60 Minuten, keine Intervalle.' : 'Locker bis moderat, höchstens 75 Minuten.'}
+TAG DAVOR (${dayBefore}): ${geplant(dayBefore)}
+TAG DANACH (${dayAfter}): ${geplant(dayAfter)}
+LETZTE 14 TAGE:
+${zuletzt}
+Schwellenpuls Laufen ${p?.lthr_run ?? 'unbekannt'}, Rad ${p?.lthr_bike ?? 'unbekannt'}, FTP ${p?.ftp_w ?? 'unbekannt'} W.
 
-ERHOLUNG:
-- Body Battery morgens: ${bb !== null ? `${bb}%` : 'keine Daten'}
-- Schlaf letzte Nacht: ${sleepStr}
-
-PLAN RUND UM DEN FREIEN TAG:
-- Gestern (${dayBefore}): ${beforeStr}
-- Heute frei (${date}): —
-- Morgen (${dayAfter}): ${afterStr}
-
-LETZTE AKTIVITÄTEN (5 Tage):
-${recentStr || 'keine'}
-
-ATHLETENPROFIL:
-- LTHR Laufen: ${person?.lthr_run ?? '?'} bpm
-- LTHR Rad: ${person?.lthr_bike ?? '?'} bpm
-- FTP: ${person?.ftp_w ?? '?'} W
-
-Entscheide ob eine Zusatzeinheit Sinn macht. Sei konservativ: lieber nein als Übertraining riskieren.
-
-Antworte NUR als JSON (kein Text davor/danach):
-{
-  "machbar": true oder false,
-  "ampel": "grün" (gut) | "gelb" (vorsicht, kurz+locker) | "rot" (besser pausieren),
-  "einheit": {
-    "sport": "swim" | "bike" | "run" | "strength",
-    "intensitaet": "locker" | "moderat",
-    "dauer_min": Zahl,
-    "zone": "Z1" | "Z1-Z2" | "Z2",
-    "titel": "kurzer Titel der Einheit",
-    "beschreibung": "2-3 Sätze: was genau tun, warum passt das, was beachten"
-  },
-  "begruendung": "1-2 Sätze warum ja/nein, welche Kennzahlen ausschlaggebend waren"
-}
-
-Wenn machbar=false: einheit kann null sein.`
-
-  let result: {
-    machbar: boolean
-    ampel: string
-    einheit: { sport: string; intensitaet: string; dauer_min: number; zone: string; titel: string; beschreibung: string } | null
-    begruendung: string
-  } | null = null
+Wähle eine Sportart, die zuletzt zu kurz kam und zu den Nachbartagen passt. Nur lockere Grundlage, Technik oder leichte Kraft. Duze, schreibe einfaches Deutsch ohne Fachkürzel.
+Antworte NUR als JSON:
+{"sport": "swim" | "bike" | "run" | "strength", "intensitaet": "locker" | "moderat", "dauer_min": Zahl, "zone": "Z1" | "Z1-Z2" | "Z2", "titel": "kurzer Titel", "beschreibung": "2 Sätze: was genau tun und warum es passt"}`
 
   try {
-    const msg = await client.messages.create({
-      model: 'claude-haiku-4-5-20251001',
-      max_tokens: 512,
-      messages: [{ role: 'user', content: prompt }],
+    const msg = await client.messages.create({ model: 'claude-haiku-4-5-20251001', max_tokens: 512, messages: [{ role: 'user', content: prompt }] })
+    const raw = msg.content[0]?.type === 'text' ? msg.content[0].text : ''
+    const einheit = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1))
+    if (!einheit.titel || !einheit.sport || !Number(einheit.dauer_min)) throw new Error('Einheit unvollständig')
+    const dauer = Math.min(Number(einheit.dauer_min), ampel === 'gelb' ? 40 : wenig ? 60 : 75)
+    return NextResponse.json({
+      machbar: true, ampel, begruendung,
+      einheit: { ...einheit, dauer_min: dauer, zone: String(einheit.zone ?? 'Z1-Z2'), intensitaet: ampel === 'gelb' ? 'locker' : String(einheit.intensitaet ?? 'locker') },
     })
-    const raw = msg.content[0].type === 'text' ? msg.content[0].text : ''
-    const jsonStr = raw.replace(/^```(?:json)?\n?/, '').replace(/\n?```$/, '').trim()
-    result = JSON.parse(jsonStr)
   } catch (e) {
     console.error('[slot-check] Claude/parse error:', e)
     return NextResponse.json({ error: 'Analyse fehlgeschlagen' }, { status: 500 })
   }
-
-  return NextResponse.json(result)
 }

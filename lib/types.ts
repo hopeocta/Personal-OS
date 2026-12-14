@@ -430,6 +430,10 @@ export type Quest = {
   erledigt_am: string | null;
 };
 
+export const BESTWERT_EINHEITEN = ['kg', 'kg pro Seite', 'Wdh', 'Sek', 'Watt'] as const
+/** Ein Eintrag im Verlauf einer Übung. Angezeigt wird der höchste. */
+export type Bestwert = { id: string; uebung: string; wert: number; einheit: (typeof BESTWERT_EINHEITEN)[number]; wdh: number | null; datum: string };
+
 export type Hobby = 'musik' | 'foto' | 'sonstiges';
 /** Hobby-Projekt mit fünf Phasen (0 bis 4, 4 = fertig). */
 export type HobbyProjekt = {

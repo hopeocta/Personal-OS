@@ -9,6 +9,7 @@
 
 | Datum | Was |
 |---|---|
+| 14.12.2026 | **Bestwerte und „Einheit checken“.** (1) Bestwerte je Übung mit Verlauf unter `/sport`, auf der Karte im Bereich Sport und auf `/m` (Migration 0027, angewendet). (2) „Einheit checken“ riet bei zu wenig Training zur Pause. Ursachen: Schlaf und Body Battery wurden mit falschen Spaltennamen abgefragt und fehlten still, der Prompt erklärte den Belastungswert nicht und verlangte „lieber nein“. Jetzt entscheidet der Code über die Ampel, Claude schlägt nur die Einheit vor. |
 | 14.12.2026 | **Sound-Bibliothek entfernt, Garmin und Kalender geschützt.** Seite `/hobbys/sounds` und `/api/musik/*` sind weg, FL Studio übernimmt das. Die Tabelle `sound_library` bleibt unbenutzt liegen. `/api/garmin/*` und `/api/calendar` verlangen jetzt den Login, der tägliche Garmin-Cron prüft weiter `CRON_SECRET`, die Backfill-Skripte senden `API_SECRET`. |
 | 14.12.2026 | **Altes Dashboard ist weg, alles im GTA-6-Stil.** (1) Oben stehen überall dieselben Tabs: Karte, Sport, Finanzen, Hobbys, Kalender, Wissen. Alte Adressen leiten weiter (`/dashboard`, `/training`, `/analyse`, `/musik`). (2) Karte: „Heute“ zeigt die Aktivitäten der letzten sieben Tage und zeichnet ihre Strecken, die Leiste unten die nächsten sieben Tage, neuer Bereich „Hobbys“. (3) `/sport` mit großer Streckenkarte, Leveln, Wochenquests und Erfolgen, dazu Training und Analyse. (4) `/hobbys` mit Projekten in fünf Phasen, Kochen mit Einkaufsliste, Sounds. Plan und Quellen in [hobbys.md](hobbys.md). (5) `/finanzen`: Zeitraum endet beim neuesten Umsatz, vorher war die Seite leer. (6) `/kalender` als Monats- und Wochenraster, `/wissen` als echte Seite mit Suche und Erfassen. (7) `/m` in denselben Farben mit Knopf zur Karte. (8) Alle fehlenden Garmin-Strecken geladen. Im Browser am PC und in Handygröße getestet, Termine ändern lokal nicht (Schlüssel fehlt). |
 | 14.12.2026 | **Karte ist die Startseite, ganze Welt, Bereich „Heute“.** (1) `/` zeigt die Karte, das alte Dashboard liegt unter `/dashboard` (Tab „Altes Dashboard“). Handys landen weiter auf `/m`, die Karte ist dort unter `/jobsuche` erreichbar. (2) „Heute“: Termine, Tagesquests, Erholung aus Garmin (`/api/heute`), Woche zusammenfassen. (3) Abdeckung um München entfernt, herausgezoomt erscheint ein Globus, 3D-Häuser nur im Raum München. Eigene Orte weltweit per Adresssuche. (4) Behoben: „Woche zusammenfassen“ fragte falsche Spalten ab und ließ Training und Plan still weg. (5) Gefunden: „Quick Capture“ auf dem alten Dashboard speichert nichts. Im Browser getestet, Bewerbungsfenster ohne Senden geprüft. |
@@ -193,6 +194,7 @@
 ### 🗺️ Karte und Bereiche → [jobsuche.md](jobsuche.md), [dashboard.md](dashboard.md)
 - `/`: Karte mit Heute, Quests, Bewerbungen, möglichen Jobs, Postfach, Persönlich, Sport, Hobbys
 - `/sport`, `/sport/plan`, `/sport/analyse`, `/finanzen`, `/kalender`, `/wissen`
+- Bestwerte je Übung (`/sport`, Karte, `/m`), „Einheit checken“ für freie Tage
 
 ### 🎛️ Hobbys `/hobbys` → [hobbys.md](hobbys.md)
 - Projekte für Musik, Foto und Anderes mit Phasen und nächstem Schritt, Wochenauswahl, Parken

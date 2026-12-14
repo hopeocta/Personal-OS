@@ -24,7 +24,7 @@ Die Tabs oben sind überall gleich (`components/gta/Rahmen.tsx`).
 | Tab | Route | Inhalt |
 |---|---|---|
 | **Karte** | `/` | Schneller Überblick über alles, siehe [jobsuche.md](jobsuche.md). Handys landen auf `/m`, dort führt „Karte“ hierher |
-| **Sport** | `/sport` | Strecken auf der Karte, Wochenquests, Level, letzte und nächste 7 Tage, Erfolge |
+| **Sport** | `/sport` | Strecken auf der Karte, Wochenquests, Bestwerte, Level, letzte und nächste 7 Tage, Erfolge |
 | | `/sport/plan` | Krafteinheiten eintragen, Trainingswoche, letzte 7 und 30 Tage, Plan, Athleten |
 | | `/sport/analyse` | Korrelationen, Monatsberichte, Analyse auf Klick |
 | **Finanzen** | `/finanzen` | Ausgaben pro Monat, Kategorien, Fixkosten, Marktsignale. Der Zeitraum endet beim neuesten Umsatz |
@@ -89,6 +89,8 @@ Nutzt `knowledge_entries` (Kategorie `Zahnmedizin`) + `daily_habits` — **keine
 | `garmin/backfill`, `garmin/backfill-sleep` | Historie nachladen (von lokalen Scripts getrieben) |
 | `sleep` (in `garmin/status`-Nähe), `nutrition`, `strength`, `habits` | Home-Karten lesen/schreiben |
 | `training/summary` | Wochen-Aggregate Training |
+| `bestwerte` | Bestwerte je Übung (Tabelle `bestwerte`), auch auf Karte und `/m` |
+| `training/slot-check` | „Einheit checken“: Ampel nach festen Regeln (krank, Belastung, HRV, Schlaf, Body Battery), Claude Haiku schlägt nur die Einheit vor |
 | `calendar` | Google iCal (ical.js), 5-Min-Cache |
 | `knowledge`, `knowledge/sources` | Wissen erfassen/browsen (Claude Haiku Kategorisierung) |
 | `hobbys[/id]`, `rezepte[/id]`, `einkauf` | Hobbys, Rezepte, Einkaufsliste |

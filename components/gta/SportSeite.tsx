@@ -6,6 +6,7 @@ import { Aktivitaeten, Erfolge, GarminAbruf, Geplant, LevelListe, StreckenWahl, 
 import { abTag, useSport, useStrecken, type SportKarte, type Zeitraum } from '@/components/jobsuche/sportDaten'
 import type { OrtTermine } from '@/components/jobsuche/woche'
 import type { JobOrt } from '@/lib/types'
+import { Bestwerte } from './Bestwerte'
 import { Seite } from './Rahmen'
 
 const KEINE_IDS = new Set<string>()
@@ -49,7 +50,10 @@ export function SportSeite({ orte }: { orte: JobOrt[] }) {
         </div>
         {sport && (
           <>
-            <Kasten farbe="#3fe0c5"><LevelListe daten={sport} /></Kasten>
+            <div className="g-stapel">
+              <Kasten farbe="#8be3a0"><Bestwerte /></Kasten>
+              <Kasten farbe="#3fe0c5"><LevelListe daten={sport} /></Kasten>
+            </div>
             <div className="g-stapel">
               <Kasten farbe="#f7a56b"><Aktivitaeten titel="Zuletzt" leer="Noch keine Aktivitäten von Garmin." liste={sport.letzte} strecken={strecken} wahl={wahl} onWahl={(id) => { setWahl(id); if (id !== null) window.scrollTo({ top: 0, behavior: 'smooth' }) }} /></Kasten>
               <Kasten farbe="#b7c0fb"><Geplant daten={sport} /></Kasten>
