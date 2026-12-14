@@ -414,6 +414,13 @@ export type JobDaten = {
   unterlagen: Unterlage[] | null; // null = Speicher gerade nicht erreichbar
 };
 
+/** Neueste Erholungswerte für den Bereich „Heute“. */
+export type HeuteDaten = {
+  schlaf: Pick<GarminSleep, 'date' | 'sleep_score' | 'hrv_nightly' | 'total_sleep_min' | 'deep_sleep_min'> | null;
+  batterie: Pick<GarminBodyBattery, 'date' | 'morning_score'> | null;
+  belastung: Pick<GarminTraining, 'date' | 'acwr'> | null;
+};
+
 export type QuestSchritt = { text: string; erledigt: boolean; url: string | null };
 /** Einmalige Aufgabe mit Schritten. Wiederkehrendes steht in recurring_tasks. */
 export type Quest = {

@@ -39,7 +39,7 @@ export function OrtFenster({ start, versteckt, onAendern, onSetzen, onFertig, on
   async function suche() {
     setLaedt('suche')
     setFehler('')
-    const r = await api<{ treffer: { lat: number; lng: number } | null }>(`/api/jobs/geocode?q=${encodeURIComponent(e.adresse ?? '')}`)
+    const r = await api<{ treffer: { lat: number; lng: number } | null }>(`/api/jobs/geocode?q=${encodeURIComponent(e.adresse ?? '')}${e.typ === 'ort' ? '&welt=1' : ''}`)
     setLaedt('')
     if (!r.ok) return setFehler(r.fehler)
     if (!r.daten.treffer) return setFehler('Adresse nicht gefunden. Setz den Punkt einfach selbst auf der Karte.')

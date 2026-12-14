@@ -17,7 +17,7 @@ Dinge mit Ort stehen auf der Karte (Praxen, Gym, Strecken, Fotos, Treffen), alle
 
 | Bisher | Künftig auf der Karte |
 |---|---|
-| Home: Briefing, Aufgaben, Schlaf | Bereich „Heute“ |
+| Home: Briefing, Aufgaben, Schlaf | Bereich „Heute“ (gebaut) |
 | Kalender | Wochenleiste (gebaut), Monatsansicht als Fenster |
 | Training, Analyse | Bereich „Sport“ mit Strecken auf der Karte, Analyse als Fenster |
 | Finanzen | Bereich „Geld“, große Zahl oben rechts |
@@ -26,7 +26,7 @@ Dinge mit Ort stehen auf der Karte (Praxen, Gym, Strecken, Fotos, Treffen), alle
 | Home: Ernährung, Schnellerfassung, Athleten-Übersicht | noch nicht festgelegt. Vorschlag: „Essen“, Plus-Knopf, „Sport“ |
 | Terminal | ausgeblendet (14.12.2026), Seite und Verbindung bleiben |
 
-Die alten Seiten bleiben erreichbar, bis ihr Inhalt umgezogen ist. Erst dann wird die Karte zur Startseite `/`.
+Die Karte ist seit 14.12.2026 die Startseite `/`. Die alten Seiten bleiben erreichbar, bis ihr Inhalt umgezogen ist, das alte Dashboard unter `/dashboard`.
 
 ## Quests, Level, Erfolge
 
@@ -56,10 +56,10 @@ Grundlage sind Suchergebnisse und App-Beschreibungen, die Apps wurden nicht gete
 ## Weltkarte und 3D
 
 - **3D-Gebäude:** gibt es schon. Ab nahem Zoom erscheinen Häuser als Silhouetten mit ungefähr echter Höhe
-- **Ganze Welt:** Die Kartendaten decken bereits die ganze Welt ab, nur eine Abdeckung blendet alles außerhalb von München aus. Sie muss weg
-- Die 3D-Häuser kämen dann weltweit mit. Nur für München einschalten ist möglich und spart am Handy Leistung
+- **Ganze Welt:** gebaut (14.12.2026)
+- 3D-Häuser erscheinen nur im Raum München, das spart am Handy Leistung
 - Einzelne Wahrzeichen als echte 3D-Modelle wären möglich, sind aber viel Aufwand für wenig Nutzen. Vorerst nicht
-- Weit herausgezoomt kann die Karte als Globus erscheinen (MapLibre ab Version 5)
+- Weit herausgezoomt erscheint die Karte als Globus
 
 ## Fotoalben und Adobe
 
@@ -91,7 +91,7 @@ Grundlage sind Suchergebnisse und App-Beschreibungen, die Apps wurden nicht gete
 | Stufe | Inhalt | Stand |
 |---|---|---|
 | 1 | Woche auf der Karte, Termine, Serien, Praxis-Infos, Bewerbungen | gebaut |
-| 2 | Karte wird Startseite: Bereich „Heute“, ganze Welt, alte Seiten umziehen | offen |
+| 2 | Karte wird Startseite: Bereich „Heute“, ganze Welt, alte Seiten umziehen | Startseite, „Heute“ und Welt gebaut, Umzug der übrigen Seiten offen |
 | 3 | Sport und Quests: Strecken, Level, Erfolge | Quest-Liste gebaut, Rest offen |
 | 4 | Rezepte und Einkaufsliste | offen |
 | 5 | Fotoalben auf der Weltkarte | offen |

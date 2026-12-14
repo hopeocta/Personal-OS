@@ -10,7 +10,9 @@ import { ImportFenster } from './ImportFenster'
 import { BewerbungFenster } from './BewerbungFenster'
 import { MailHandy } from './MailHandy'
 import { PraxisInfo } from './PraxisInfo'
+import { Erholung } from './Erholung'
 import { Quests } from './Quests'
+import { Tagesquests } from './Tagesquests'
 import { TerminFenster } from './TerminFenster'
 import { WochenLeiste } from './WochenLeiste'
 import { amTag, ausTermin, langerTag, naechsteTage, neuerTermin, ortVon, wochentag, zeitMinus, type OrtTermine, type TerminEntwurf } from './woche'
@@ -20,12 +22,12 @@ import { STATUS, api } from './daten'
 import './jobsuche.css'
 
 const TABS = [
-  ['Home', '/'], ['Karte', '/jobsuche'], ['Training', '/training'], ['Musik', '/musik'], ['Kalender', '/kalender'],
+  ['Karte', '/'], ['Altes Dashboard', '/dashboard'], ['Training', '/training'], ['Musik', '/musik'], ['Kalender', '/kalender'],
   ['Analyse', '/analyse'], ['Finanzen', '/finanzen'],
 ]
 type KatId = 'woche' | 'quests' | 'ich' | 'praxen' | 'angebote' | 'post' | 'sport'
 const KATEGORIEN: { id: KatId; titel: string; icon: IconName; farbe: string }[] = [
-  { id: 'woche', titel: 'Woche', icon: 'kalender', farbe: '#ffffff' },
+  { id: 'woche', titel: 'Heute', icon: 'kalender', farbe: '#ffffff' },
   { id: 'quests', titel: 'Quests', icon: 'stern', farbe: '#f7a56b' },
   { id: 'praxen', titel: 'Bewerbungen', icon: 'buch', farbe: '#f27ba5' },
   { id: 'angebote', titel: 'Mögliche Jobs', icon: 'sack', farbe: '#8be3a0' },
@@ -361,6 +363,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
     )
   }
   const leer = (text: string) => <p className="g-matt">{text}</p>
+  const istHeute = !tag || tag === tage[0]
   const aktiv = KATEGORIEN.find((k) => k.id === kat) ?? KATEGORIEN[0]
 
   return (
@@ -376,7 +379,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
 
       <div className="g-oben">
         <time>{uhr}</time>
-        <nav>{TABS.map(([t, href]) => <Link key={href} href={href} aria-current={href === '/jobsuche' ? 'page' : undefined}>{t}</Link>)}</nav>
+        <nav>{TABS.map(([t, href]) => <Link key={href} href={href} aria-current={href === '/' ? 'page' : undefined}>{t}</Link>)}</nav>
         <span />
       </div>
       {!handy && !fensterOffen && !infoOffen && (
@@ -390,7 +393,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
               key={k.id} type="button" title={k.titel} aria-label={k.titel} aria-pressed={k.id === kat}
               className={(k.id === 'praxen' && neuIds.size) || (k.id === 'post' && postNeu) ? 'neu' : ''}
               style={{ '--f': k.farbe } as React.CSSProperties}
-              onClick={() => { setKat(k.id); setMenue(true) }}
+              onClick={() => { setKat(k.id); setMenue(true); if (k.id === 'woche' && tage.length) setTag(tage[0]) }}
             >
               <span><Icon name={k.icon} /></span>
             </button>
@@ -398,17 +401,18 @@ export function Jobsuche({ start }: { start: JobDaten }) {
         </div>
         {menue && (
           <div className="g-innen">
-            <h1>{aktiv.titel}</h1>
+            <h1>{imTag && !istHeute ? wochentag(tag) : aktiv.titel}</h1>
             {kat === 'woche' && (
               <>
                 <div className="g-reihe"><button type="button" className="g-knopf pink" disabled={!woche?.schreibbar} onClick={() => oeffneTermin(neuerTermin(tag))}>Neuer Termin</button></div>
-                {tag && <h2>{tag === tage[0] && 'Heute, '}{langerTag(tag)}</h2>}
+                {tag && <h2>{langerTag(tag)}</h2>}
                 {wocheFehler
                   ? <div className="g-reihe"><p className="g-fehler" role="alert">{wocheFehler}</p><button type="button" className="g-knopf" onClick={() => void ladeWoche()}>Nochmal</button></div>
                   : !woche ? leer('Termine werden geladen…') : heutige.length ? heutige.map(terminZeile) : leer('Nichts geplant.')}
                 {ziele.length > 0 && !ab && <button type="button" className="g-knopf" onClick={() => bearbeite(zuhause ?? { typ: 'zuhause', name: 'Zuhause' })}>Zuhause eintragen für Wegzeiten</button>}
                 {ziele.length > 0 && ab && !wegOk && <button type="button" className="g-knopf" onClick={wegeErlauben}>Fahrzeiten anzeigen</button>}
                 {woche?.hinweis && <p className="g-matt klein">{woche.hinweis}</p>}
+                {istHeute && <><Tagesquests onMeldung={setMeldung} /><Erholung /></>}
               </>
             )}
             {kat === 'quests' && (

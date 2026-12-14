@@ -5,8 +5,8 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
 const TABS = [
-  { label: 'HOME', href: '/' },
-  { label: 'KARTE', href: '/jobsuche' },
+  { label: 'KARTE', href: '/' },
+  { label: 'ALTES DASHBOARD', href: '/dashboard' },
   { label: 'TRAINING', href: '/training' },
   { label: 'MUSIK', href: '/musik' },
   { label: 'KALENDER', href: '/kalender' },

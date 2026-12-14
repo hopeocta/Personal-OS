@@ -15,14 +15,14 @@ Plan in [konzept-karte.md](konzept-karte.md).
 - [x] Stufe 1: Woche auf der Karte, Termine, Serien, Praxis-Infos, Bewerbung an mehrere
 - [ ] Termine mit echtem Google-Schlüssel testen (anlegen, Serie ändern, löschen)
 - [ ] Stufe 2: Karte wird Startseite, Bereich „Heute“, ganze Welt. **Als Nächstes** (Wunsch 14.12.2026: erst das Dashboard fertig machen, Bewerbungen verschickt der Nutzer am Ende selbst)
-  - [ ] Bereich „Heute“: Briefing, Schlaf und Erholung, Aufgaben
+  - [x] Bereich „Heute“: Termine, Tagesquests, Erholung, Woche zusammenfassen (14.12.2026)
   - [ ] Bereich „Sport“: Trainingswoche, letzte und nächste 7 Tage, Analyse als Fenster
   - [ ] Monatskalender als Fenster
   - [ ] Bereiche „Geld“ (`/finanzen`) und „Hobbys“ (`/musik`)
   - [ ] Bereich „Mehr“: Literatur, Marktsignale, Wissen
-  - [ ] Platz für Ernährung, Schnellerfassung und Athleten-Übersicht (fehlte im Konzept)
-  - [ ] Abdeckung außerhalb Münchens entfernen
-  - [ ] Karte auf `/` legen. Handys werden dort bisher auf `/m` geleitet
+  - [ ] Platz für Ernährung, Schnellerfassung und Athleten-Übersicht (fehlte im Konzept). Schnellerfassung neu bauen: „Quick Capture“ im alten Dashboard speichert nichts
+  - [x] Ganze Welt mit Globus, 3D nur im Raum München (14.12.2026)
+  - [x] Karte auf `/` (14.12.2026), altes Dashboard unter `/dashboard`, bis alles umgezogen ist. Handys bleiben bis Stufe 6 auf `/m`
 - [x] Stufe 3, erster Teil: Quest-Liste mit Missionen und Tagesquests
 - [ ] Stufe 3, Rest: Strecken, Level, Erfolge, Quests aus echten Daten abhaken
 - [ ] Stufe 4: Rezepte und Einkaufsliste

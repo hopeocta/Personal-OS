@@ -91,6 +91,7 @@
 | `jobs/sync` | POST | Mails jetzt abrufen | ✅ jobsuche.md |
 | `jobs/unterlagen` | POST/DELETE | Bewerbungsunterlagen hochladen, löschen | ✅ jobsuche.md |
 | `jobs/vorlage` | PUT | Bewerbungsentwurf speichern | ✅ jobsuche.md |
+| `heute` | GET | Neueste Erholungswerte für „Heute“ auf der Karte | ✅ jobsuche.md |
 | `quests`, `quests/[id]` | GET/POST/PATCH/DELETE | Missionen mit Schritten auf der Karte | ✅ jobsuche.md |
 | `termine`, `termine/[id]` | GET/POST/PATCH/DELETE | Termine im Google Kalender lesen, anlegen, ändern, löschen | ✅ jobsuche.md |
 | `cron/job-mails` | GET (Cron) | **06:00 UTC** — Praxis-Mails abrufen | ✅ jobsuche.md |

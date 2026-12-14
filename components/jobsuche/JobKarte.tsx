@@ -12,17 +12,15 @@ export type Punkt = { lat: number; lng: number }
 export type Route = { art: Art; linie: GeoJSON.LineString; minuten: number; km: number } | null
 
 const MITTE: [number, number] = [11.575, 48.137]
-const GRENZE: [number, number][] = [
-  [11.02, 48.28], [11.1, 48.46], [11.36, 48.43], [11.5, 48.53], [11.86, 48.5], [12.0, 48.4], [12.18, 48.36], [12.12, 48.12],
-  [12.2, 47.99], [11.98, 47.9], [11.74, 47.95], [11.6, 47.86], [11.32, 47.8], [11.14, 47.9], [11.16, 48.05], [11.02, 48.28],
-]
+/** 3D-Häuser nur im Raum München, sonst wird es am Handy zäh. */
+const imRaumMuenchen = (p: maplibregl.LngLat) => p.lng > 11 && p.lng < 12.2 && p.lat > 47.8 && p.lat < 48.55
 const LEER: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] }
 
 const strasse = (id: string, klassen: string[], farbe: string, w: number, minzoom = 0) => ({
   id, type: 'line', source: 'o', 'source-layer': 'transportation', minzoom,
   filter: ['in', ['get', 'class'], ['literal', klassen]],
   layout: { 'line-cap': 'round', 'line-join': 'round' },
-  paint: { 'line-color': farbe, 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 8, w, 12, w * 3.2, 16, w * 14] },
+  paint: { 'line-color': farbe, 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 4, w * 0.15, 8, w, 12, w * 3.2, 16, w * 14] },
 })
 const flaeche = (id: string, layer: string, klassen: string[], farbe: string) => ({
   id, type: 'fill', source: 'o', 'source-layer': layer,
@@ -32,21 +30,23 @@ const linie = { 'line-cap': 'round', 'line-join': 'round' }
 
 const STIL = {
   version: 8,
+  projection: { type: 'globe' },
   glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
   sources: {
     o: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' },
-    nebel: { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[-60, -20], [80, -20], [80, 75], [-60, 75], [-60, -20]], GRENZE] } } },
-    rand: { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: GRENZE } } },
     route: { type: 'geojson', data: LEER },
   },
   layers: [
     { id: 'bg', type: 'background', paint: { 'background-color': '#9cc79a' } },
+    flaeche('eis', 'landcover', ['ice'], '#eef2fa'),
+    flaeche('sand', 'landcover', ['sand'], '#e3d3a0'),
     flaeche('wald', 'landcover', ['wood'], '#74b08e'),
     flaeche('park', 'landcover', ['grass'], '#92c396'),
     flaeche('stadt', 'landuse', ['residential', 'commercial', 'industrial', 'retail', 'suburb', 'neighbourhood'], '#ccd0dc'),
     { id: 'wasser', type: 'fill', source: 'o', 'source-layer': 'water', paint: { 'fill-color': '#3fa8cc' } },
-    { id: 'ufer', type: 'line', source: 'o', 'source-layer': 'water', paint: { 'line-color': '#7fd0e4', 'line-width': 3 } },
-    { id: 'fluss', type: 'line', source: 'o', 'source-layer': 'waterway', filter: ['==', ['get', 'class'], 'river'], paint: { 'line-color': '#3fa8cc', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 2.5, 14, 9] } },
+    { id: 'ufer', type: 'line', source: 'o', 'source-layer': 'water', paint: { 'line-color': '#7fd0e4', 'line-width': ['interpolate', ['linear'], ['zoom'], 2, 0.6, 9, 3] } },
+    { id: 'fluss', type: 'line', source: 'o', 'source-layer': 'waterway', filter: ['==', ['get', 'class'], 'river'], paint: { 'line-color': '#3fa8cc', 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 0.5, 8, 2.5, 14, 9] } },
+    { id: 'grenzen', type: 'line', source: 'o', 'source-layer': 'boundary', filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]], paint: { 'line-color': '#ffffff', 'line-opacity': 0.7, 'line-width': ['interpolate', ['linear'], ['zoom'], 2, 0.6, 8, 2] } },
     strasse('s1', ['minor', 'service'], '#eceef4', 0.2, 11),
     strasse('s2', ['tertiary', 'secondary'], '#f4f5f9', 0.4, 9),
     strasse('s3', ['primary', 'trunk'], '#ffffff', 0.75),
@@ -55,9 +55,8 @@ const STIL = {
     { id: 'haus', type: 'fill-extrusion', source: 'o', 'source-layer': 'building', minzoom: 12.5, paint: { 'fill-extrusion-color': '#97a8d1', 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8], 'fill-extrusion-opacity': 0.92 } },
     { id: 'route2', type: 'line', source: 'route', layout: linie, paint: { 'line-color': '#14554f', 'line-width': 9 } },
     { id: 'route1', type: 'line', source: 'route', layout: linie, paint: { 'line-color': '#3ff0dc', 'line-width': 5.5 } },
-    { id: 'nebel', type: 'fill', source: 'nebel', paint: { 'fill-color': '#24264a', 'fill-opacity': 0.96 } },
-    { id: 'nrand', type: 'line', source: 'rand', paint: { 'line-color': '#dfe3f5', 'line-width': 3, 'line-opacity': 0.8 } },
-    { id: 'orte', type: 'symbol', source: 'o', 'source-layer': 'place', filter: ['in', ['get', 'class'], ['literal', ['city', 'town', 'suburb']]], layout: { 'text-field': ['coalesce', ['get', 'name:de'], ['get', 'name']], 'text-font': ['Noto Sans Bold'], 'text-size': ['match', ['get', 'class'], 'city', 24, 'town', 15, 12] }, paint: { 'text-color': '#ffffff', 'text-halo-color': '#4b4d68', 'text-halo-width': 1.6 } },
+    { id: 'orte', type: 'symbol', source: 'o', 'source-layer': 'place', minzoom: 4, filter: ['in', ['get', 'class'], ['literal', ['city', 'town', 'suburb']]], layout: { 'text-field': ['coalesce', ['get', 'name:de'], ['get', 'name']], 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 4, ['match', ['get', 'class'], 'city', 13, 10], 9, ['match', ['get', 'class'], 'city', 24, 'town', 15, 12]] }, paint: { 'text-color': '#ffffff', 'text-halo-color': '#4b4d68', 'text-halo-width': 1.6 } },
+    { id: 'laender', type: 'symbol', source: 'o', 'source-layer': 'place', maxzoom: 6, filter: ['==', ['get', 'class'], 'country'], layout: { 'text-field': ['coalesce', ['get', 'name:de'], ['get', 'name']], 'text-font': ['Noto Sans Bold'], 'text-size': 14, 'text-max-width': 7 }, paint: { 'text-color': '#ffffff', 'text-halo-color': '#4b4d68', 'text-halo-width': 1.6 } },
   ],
 } as unknown as StyleSpecification
 
@@ -115,7 +114,7 @@ export function JobKarte({ orte, wahlId, neuIds, termine, nurTermine, dreiD, rou
     let m: maplibregl.Map
     try {
       m = new maplibregl.Map({
-        container: box.current, style: STIL, center: MITTE, zoom: 9.5, pitch: 40, maxPitch: 60,
+        container: box.current, style: STIL, center: MITTE, zoom: 9.5, minZoom: 1.6, pitch: 40, maxPitch: 60,
         attributionControl: { compact: true },
       })
     } catch (err) {
@@ -124,7 +123,12 @@ export function JobKarte({ orte, wahlId, neuIds, termine, nurTermine, dreiD, rou
       return
     }
     karte.current = m
+    const haeuser = () => {
+      const soll = imRaumMuenchen(m.getCenter()) ? 'visible' : 'none'
+      if (m.getLayer('haus') && (m.getLayoutProperty('haus', 'visibility') ?? 'visible') !== soll) m.setLayoutProperty('haus', 'visibility', soll)
+    }
     m.on('load', () => setBereit(true))
+    m.on('moveend', haeuser)
     m.on('error', (e) => console.error('[karte]', e.error))
     m.on('click', (e) => {
       if (klick.current.setzen) klick.current.onSetzen({ lat: e.lngLat.lat, lng: e.lngLat.lng })

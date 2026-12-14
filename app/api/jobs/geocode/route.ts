@@ -5,9 +5,11 @@ export async function GET(req: NextRequest) {
   const q = req.nextUrl.searchParams.get('q')?.trim().slice(0, 300)
   if (!q) return NextResponse.json({ error: 'Suchtext fehlt' }, { status: 400 })
 
+  // Praxen liegen in Deutschland, eigene Orte können überall sein.
+  const welt = req.nextUrl.searchParams.get('welt') === '1'
   const url = new URL('https://nominatim.openstreetmap.org/search')
   url.search = new URLSearchParams({
-    q, format: 'jsonv2', limit: '1', countrycodes: 'de', 'accept-language': 'de',
+    q, format: 'jsonv2', limit: '1', ...(welt ? {} : { countrycodes: 'de' }), 'accept-language': 'de',
     viewbox: '10.7,48.7,12.5,47.5', // Raum München bevorzugen
   }).toString()
 

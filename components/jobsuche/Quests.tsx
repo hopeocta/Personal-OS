@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { localDateKey } from '@/lib/dateUtils'
-import type { JobOrt, Quest, RecurringTaskStatus } from '@/lib/types'
+import type { JobOrt, Quest } from '@/lib/types'
 import { api } from './daten'
+import { Tagesquests } from './Tagesquests'
 
 type Entwurf = { id: string | null; titel: string; schritte: string; faellig: string; ort_id: string; wichtig: boolean }
 const LEER: Entwurf = { id: null, titel: '', schritte: '', faellig: '', ort_id: '', wichtig: false }
@@ -17,7 +18,6 @@ export function Quests({ orte, onOrt, onErfuellt, onMeldung }: {
   onMeldung: (text: string) => void
 }) {
   const [quests, setQuests] = useState<Quest[] | null>(null)
-  const [aufgaben, setAufgaben] = useState<RecurringTaskStatus[]>([])
   const [fehler, setFehler] = useState('')
   const [offen, setOffen] = useState<string | null>(null)
   const [entwurf, setEntwurf] = useState<Entwurf | null>(null)
@@ -25,13 +25,12 @@ export function Quests({ orte, onOrt, onErfuellt, onMeldung }: {
   const heute = localDateKey()
 
   const laden = useCallback(async () => {
-    const [q, a] = await Promise.all([api<Quest[]>('/api/quests'), api<RecurringTaskStatus[]>('/api/tasks')])
+    const q = await api<Quest[]>('/api/quests')
     if (q.ok) {
       setQuests(q.daten)
       setOffen((o) => o ?? q.daten.find((x) => !x.erledigt_am)?.id ?? null)
     }
-    if (a.ok) setAufgaben(a.daten)
-    setFehler(!q.ok ? q.fehler : !a.ok ? 'Tagesquests konnten nicht geladen werden' : '')
+    setFehler(q.ok ? '' : q.fehler)
   }, [])
   useEffect(() => {
     const id = setTimeout(() => void laden())
@@ -72,13 +71,6 @@ export function Quests({ orte, onOrt, onErfuellt, onMeldung }: {
     const r = await api(`/api/quests/${q.id}`, 'DELETE')
     if (!r.ok) return onMeldung(r.fehler)
     setQuests((l) => l && l.filter((x) => x.id !== q.id))
-  }
-  async function aufgabe(a: RecurringTaskStatus) {
-    setLaeuft(true)
-    const r = await api('/api/tasks', 'POST', { id: a.id, done: a.due })
-    setLaeuft(false)
-    if (!r.ok) return onMeldung(r.fehler)
-    await laden()
   }
 
   if (entwurf) {
@@ -137,8 +129,6 @@ export function Quests({ orte, onOrt, onErfuellt, onMeldung }: {
   }
   const gruppe = (titel: string, liste: Quest[]) => liste.length > 0 && <div><h2>{titel} <span>{liste.length}</span></h2>{liste.map(karte)}</div>
   const aktiv = quests?.filter((q) => !q.erledigt_am) ?? []
-  // Höchstens drei auf einmal, Erledigtes von heute bleibt zum Zurücknehmen stehen.
-  const tages = [...aufgaben.filter((a) => a.due).slice(0, 3), ...aufgaben.filter((a) => !a.due && a.last_done === heute)]
 
   return (
     <>
@@ -148,12 +138,7 @@ export function Quests({ orte, onOrt, onErfuellt, onMeldung }: {
       {gruppe('Hauptmissionen', aktiv.filter((q) => q.wichtig))}
       {gruppe('Nebenmissionen', aktiv.filter((q) => !q.wichtig))}
       {quests && !aktiv.length && <p className="g-matt">Keine offene Mission.</p>}
-      {tages.length > 0 && (
-        <div>
-          <h2>Tagesquests</h2>
-          {tages.map((a) => <label key={a.id} className="g-haken g-tagesquest"><input type="checkbox" checked={!a.due} disabled={laeuft} onChange={() => void aufgabe(a)} />{a.name}</label>)}
-        </div>
-      )}
+      <Tagesquests onMeldung={onMeldung} />
       {gruppe('Erfüllt', quests?.filter((q) => q.erledigt_am) ?? [])}
     </>
   )

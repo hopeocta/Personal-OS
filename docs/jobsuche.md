@@ -1,6 +1,6 @@
-# Karte (`/jobsuche`)
+# Karte (Startseite `/`, am Handy `/jobsuche`)
 
-Karte von München und Umland im GTA-6-Stil: die nächsten sieben Tage mit Terminen, Praxen, Zuhause, FitX und eigene Orte, dazu Bewerbungsstatus und Mails.
+Weltkarte im GTA-6-Stil, Startansicht München: die nächsten sieben Tage mit Terminen, Praxen, Zuhause, FitX und eigene Orte, dazu Bewerbungsstatus und Mails.
 Stand: 14.12.2026. Entwurf: `docs/entwuerfe/gta-style.html`.
 
 ## Bedienung
@@ -16,6 +16,8 @@ Stand: 14.12.2026. Entwurf: `docs/entwuerfe/gta-style.html`.
 | `X` | Menü öffnen oder schließen |
 | `Esc` | Banner und Nachrichten schließen |
 
+- **Heute:** Termine des Tages, Tagesquests, Erholungswerte (neuester Stand aus Garmin, mit Datum, falls nicht von heute) und „Woche zusammenfassen“ (Claude Haiku, nur auf Klick).
+- **Welt:** Herausgezoomt erscheint ein Globus. 3D-Häuser gibt es nur im Raum München. Eigene Orte lassen sich weltweit per Adresse suchen, Praxen nur in Deutschland.
 - **Woche:** Leiste mit den nächsten sieben Tagen. Klick auf einen Tag listet links seine Termine und hebt deren Orte hervor, alle anderen Punkte werden blass. Klick auf einen Termin öffnet ihn zum Ändern.
 - **Termine** liegen im Google Kalender, nirgends sonst. Serien: täglich, Montag bis Freitag, jede oder alle zwei Wochen, monatlich. Änderungen gelten wahlweise für einen Termin oder die ganze Serie. „Wichtig“ macht den Punkt größer. Garmin- und Trainingsplan-Einträge sowie mehrtägige Termine sind nur lesbar.
 - **Anlegen und Ändern braucht `GOOGLE_SERVICE_ACCOUNT_KEY`.** Fehlt der Schlüssel (lokal ist das so), werden Termine nur gelesen, über `GOOGLE_CALENDAR_ICAL_URL`. Die Seite zeigt dann einen Hinweis.
@@ -34,7 +36,8 @@ Stand: 14.12.2026. Entwurf: `docs/entwuerfe/gta-style.html`.
 
 | Datei | Zweck |
 |---|---|
-| `app/jobsuche/page.tsx` | Lädt die Daten aus Supabase |
+| `app/page.tsx`, `app/jobsuche/page.tsx` | Laden die Daten aus Supabase. `/` leitet Handys auf `/m` |
+| `components/jobsuche/Erholung.tsx`, `Tagesquests.tsx`, `app/api/heute` | Bereich „Heute“ |
 | `components/jobsuche/Jobsuche.tsx` | Zustand, Menü, Tastenkürzel |
 | `components/jobsuche/JobKarte.tsx` | MapLibre-Karte, Pins, Infokarte, Route |
 | `components/jobsuche/WochenLeiste.tsx`, `TerminFenster.tsx`, `woche.ts` | Wochenleiste, Termin anlegen und ändern, Zuordnung Termin → Ort |

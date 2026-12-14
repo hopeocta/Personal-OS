@@ -143,6 +143,14 @@
 .g-quest-inhalt .g-haken{align-items:flex-start}.g-quest-inhalt input:checked+span{color:var(--matt);text-decoration:line-through}
 .gta .g-quest-inhalt a.g-link{margin-left:28px;font-size:13px}
 .g-tagesquest{padding:6px 10px;min-height:40px}
+.gta .g-innen p.g-tagesquest{padding:6px 10px}
+.g-erholung{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;padding:8px 10px}
+.g-erholung>div{display:grid;gap:5px;text-align:center}
+.g-erholung>div b{font:400 40px/1 var(--geld)}.g-erholung>div small{font-size:12px;color:var(--matt)}
+.g-erholung dl{margin:0;font-size:14px;grid-column:-2}
+.g-erholung dl div{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid #ffffff17}
+.g-erholung dt{color:var(--matt)}.g-erholung dd{margin:0;font-weight:400;white-space:nowrap}
+.gta .g-rueckblick{padding:8px 10px;font-size:14.5px}
 .g-quest-form{display:grid;gap:12px;padding:4px 10px}
 
 /* Fenster zum Eingeben und Importieren */

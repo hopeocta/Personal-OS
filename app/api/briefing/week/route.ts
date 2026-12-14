@@ -29,7 +29,7 @@ export async function GET() {
         .limit(20),
       supabaseAdmin
         .from('garmin_activities')
-        .select('activity_type, duration_seconds, distance_meters, date')
+        .select('type, duration_min, distance_km, date')
         .eq('user_id', 'me')
         .gte('date', from)
         .lte('date', today)
@@ -42,7 +42,7 @@ export async function GET() {
         .not('calories', 'is', null),
       supabaseAdmin
         .from('training_plan_sessions')
-        .select('date, sport, description, duration_min')
+        .select('date, sport, title, duration_min')
         .eq('user_id', 'me')
         .gt('date', today)
         .lte('date', future)
@@ -50,15 +50,19 @@ export async function GET() {
         .limit(10),
     ])
 
+    for (const r of [notesRes, activitiesRes, nutritionRes, planRes]) {
+      if (r.error) console.error('[briefing/week] Abfrage:', r.error)
+    }
+
     const notes = (notesRes.data ?? [])
       .map((n) => `- ${n.category}: ${n.summary}`)
       .join('\n') || '—'
 
     const activities = (activitiesRes.data ?? [])
       .map((a) => {
-        const km = a.distance_meters ? ` ${(a.distance_meters / 1000).toFixed(1)} km` : ''
-        const min = a.duration_seconds ? ` ${Math.round(a.duration_seconds / 60)} min` : ''
-        return `- ${a.date} ${a.activity_type}${km}${min}`
+        const km = a.distance_km ? ` ${Number(a.distance_km).toFixed(1)} km` : ''
+        const min = a.duration_min ? ` ${a.duration_min} min` : ''
+        return `- ${a.date} ${a.type}${km}${min}`
       })
       .join('\n') || '—'
 
@@ -67,7 +71,7 @@ export async function GET() {
       .join('\n') || '—'
 
     const plan = (planRes.data ?? [])
-      .map((p) => `- ${p.date} ${p.sport}${p.description ? ` (${String(p.description).slice(0, 40)})` : ''}`)
+      .map((p) => `- ${p.date} ${p.sport}${p.title ? ` (${String(p.title).slice(0, 40)})` : ''}`)
       .join('\n') || '—'
 
     const userPrompt = `Letzte 7 Tage — Notizen:\n${notes}\n\nTraining:\n${activities}\n\nErnährung:\n${nutrition}\n\nNächste 7 Tage — geplante Einheiten:\n${plan}`
