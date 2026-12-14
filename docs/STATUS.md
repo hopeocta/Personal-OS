@@ -9,6 +9,7 @@
 
 | Datum | Was |
 |---|---|
+| 14.12.2026 | **Praxis-E-Mails ergänzt:** 10 Adressen von den Websites der Praxen gelesen (Websuche, ohne eigenen API-Schlüssel) und in `jobsuche_orte` eingetragen, jetzt 37 von 40. |
 | 14.12.2026 | **Abschluss Karte.** Gym mit Nam läuft als wöchentliche Serie im Google Kalender (samstags 9:30, FitX Lenbachplatz, im Kalender geprüft). Arbeitsweise festgehalten: erst recherchieren und planen, nicht raten. Offen: E-Mail-Adressen von 13 Praxen. |
 | 14.12.2026 | **Supermärkte auf der Karte.** Neuer Typ `markt` (Migration 0030, angewendet) mit dem Einkaufskorb aus GTA 6 („Grocery Store“). |
 | 14.12.2026 | **Telegram: Termine mit Wiederholung.** „Jeden Samstag 9:30 Gym“ legt eine Serie im Google Kalender an (täglich, werktags, wöchentlich, alle zwei Wochen, monatlich). Der Bot bestätigt sie mit 🔁. |
@@ -156,7 +157,8 @@
 - [x] **Jobsuche: Takeout-Export importiert** ✅ 39 Praxen (14.12.2026)
 - [ ] **Revolut neu verbinden** — seit 17.06.2026 kommen keine Umsätze mehr an. Schritte unten bei „Re-Auth, wenn Session abläuft“
 - [ ] **Entscheiden: Athleten-Seiten** — `/p` und `/api/p` sind weiter ohne Passwort offen (Garmin und Kalender seit 14.12.2026 geschützt)
-- [ ] **Jobsuche: E-Mail-Adressen der Praxen ergänzen** (27 von 40 vorhanden). Die 13 ohne Adresse wurden nie recherchiert: Karte → „Bewerbungen“ → „Infos für 13 Praxen holen“, kostet laut Schätzung im Dashboard etwa 0,50 bis 0,90 €, Seite dabei offen lassen
+- [ ] **Jobsuche: drei E-Mail-Adressen fehlen** (37 von 40 vorhanden): Dr. Sesselmann (Website nicht erreichbar), Mayer & Neuhaus und Dr. Rumpler (keine E-Mail auf einer eigenen Seite gefunden). Anrufen und in der Karte eintragen
+- [ ] **Gmail: Google-App auf „In production“ stellen** (beendet die 7-Tage-Grenze), danach einmal `node scripts/gmail-login.mjs`
 - [x] **Jobsuche: Zuhause eintragen** ✅ (Menüpunkt „Persönlich“)
 
 - [ ] **PR #2 mergen** → https://github.com/hopeocta/Personal-OS/pull/2 (Branch → `master`, danach deployt Vercel automatisch)
