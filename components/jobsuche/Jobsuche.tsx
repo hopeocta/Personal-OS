@@ -119,9 +119,11 @@ export function Jobsuche({ start }: { start: JobDaten }) {
   const imTag = kat === 'woche'
   const imSport = kat === 'sport'
   const handyBreit = breite <= 640
+  const [freiGewaehlt, setFrei] = useState(false)
+  const frei = freiGewaehlt && handyBreit // nur am Handy: Karte ohne Schilder und Kästen
   // Die Knöpfe zum Ausblenden gibt es nur am Handy in der Übersicht.
   const mitEbenen = handyBreit && imTag
-  const aus = useMemo(() => new Set<Ebene | null>(mitEbenen ? ausgeblendet : []), [mitEbenen, ausgeblendet])
+  const aus = useMemo(() => new Set<Ebene | null>(mitEbenen && !frei ? ausgeblendet : []), [mitEbenen, frei, ausgeblendet])
   function schalte(id: Ebene) {
     const neu = ausgeblendet.includes(id) ? ausgeblendet.filter((x) => x !== id) : [...ausgeblendet, id]
     setAusgeblendet(neu)
@@ -245,6 +247,16 @@ export function Jobsuche({ start }: { start: JobDaten }) {
     setRoute(null)
     setHandy((h) => h && orte.find((o) => o.id === id)?.typ === 'praxis')
   }, [orte])
+
+  // Erster Tipp räumt auf, der nächste holt alles zurück. Ein offener Infokasten geht zuerst zu.
+  function tippKarte() {
+    if (!handyBreit) return
+    if (!(frei && ortId)) setFrei(!frei)
+    setMenue(false)
+    setOrtId(null)
+    setRoute(null)
+    setStrecke(null)
+  }
 
   const ersetze = (o: JobOrt) =>
     setDaten((d) => ({ ...d, orte: [...d.orte.filter((x) => x.id !== o.id), o].sort((a, b) => a.name.localeCompare(b.name, 'de')) }))
@@ -399,19 +411,20 @@ export function Jobsuche({ start }: { start: JobDaten }) {
   const aktiv = KATEGORIEN.find((k) => k.id === kat) ?? KATEGORIEN[0]
 
   return (
-    <div className={`gta g-voll${menue ? ' mit-menue' : ''}`}>
+    <div className={`gta g-voll${menue ? ' mit-menue' : ''}${frei ? ' g-frei' : ''}`}>
       <JobKarte
         orte={kartenOrte} sport={sportKarte} wahlId={ortId} neuIds={neuIds} termine={jeOrt} nurTermine={imTag || imHobby} dreiD={dreiD} route={route} setzen={setzen} zentrieren={zentrieren} rahmen={rahmen}
         randOben={!handyBreit ? 66 : mitEbenen ? 60 : 0}
         randLinks={!handyBreit && menue ? 350 : 0}
-        randUnten={!handyBreit ? 0 : menue ? 400 : 110}
+        randUnten={!handyBreit ? 0 : menue ? 400 : 150}
         randRechts={breite > 1000 && (handy || fensterOffen || infoOffen) ? 470 : 0}
         onWahl={(id) => (id === ortId && ort?.typ !== 'praxis' ? (setOrtId(null), setRoute(null)) : waehle(id))}
         onSetzen={(p) => { setEntwurf((e) => e && { ...e, ...p }); setSetzen(false) }}
+        onLeer={tippKarte}
       />
 
       <Kopf />
-      {mitEbenen && !handy && !fensterOffen && !infoOffen && !setzen && (
+      {mitEbenen && !frei && !handy && !fensterOffen && !infoOffen && !setzen && (
         <div className="g-ebenen" role="group" aria-label="Auf der Karte zeigen">
           {EBENEN.map((e) => (
             <button key={e.id} type="button" aria-pressed={!ausgeblendet.includes(e.id)} style={{ '--f': e.farbe } as React.CSSProperties} onClick={() => schalte(e.id)}>
@@ -420,12 +433,12 @@ export function Jobsuche({ start }: { start: JobDaten }) {
           ))}
         </div>
       )}
-      {!handy && !fensterOffen && !infoOffen && (
+      {!frei && !handy && !fensterOffen && !infoOffen && (
         <div className="g-stand"><div>$ {jobs}</div><small>{jobs === 1 ? 'Möglicher Job' : 'Mögliche Jobs'}</small></div>
       )}
 
       <section className={`g-index${menue ? '' : ' zu'}`}>
-        <button type="button" className="g-griff" aria-expanded={menue} onClick={() => setMenue((m) => !m)}>
+        <button type="button" className="g-griff" aria-expanded={menue} onClick={() => { setFrei(false); setMenue((m) => !m) }}>
           {aktiv.titel}{imTag && woche && <small>{termine.length === 1 ? '1 Termin' : `${termine.length} Termine`}</small>}<i aria-hidden="true">{menue ? '×' : '+'}</i>
         </button>
         <div className="g-rail">
@@ -434,7 +447,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
               key={k.id} type="button" title={k.titel} aria-label={k.titel} aria-pressed={k.id === kat}
               className={(k.id === 'praxen' && neuIds.size) || (k.id === 'post' && postNeu) ? 'neu' : ''}
               style={{ '--f': k.farbe } as React.CSSProperties}
-              onClick={() => { setKat(k.id); setMenue(true); setStrecke(null) }}
+              onClick={() => { setKat(k.id); setFrei(false); setMenue(true); setStrecke(null) }}
             >
               <span><Icon name={k.icon} /></span>
             </button>
@@ -524,7 +537,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
         )}
       </section>
 
-      {!handy && !fensterOffen && !infoOffen && (
+      {!frei && !handy && !fensterOffen && !infoOffen && (
         <div className="g-tasten">
           {tasten.map((t) => <button key={t.k} type="button" className={/[ETVX]/.test(t.k) ? 'nur-gross' : undefined} disabled={t.aus} onClick={t.tun}>{t.text}<kbd>{t.k}</kbd></button>)}
         </div>

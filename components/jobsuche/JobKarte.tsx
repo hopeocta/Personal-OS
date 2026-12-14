@@ -92,7 +92,7 @@ const ZEILEN = 7
 
 const ruhig = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dreiD, route, randOben = 66, randLinks, randRechts, randUnten, setzen, zentrieren, rahmen = '', onWahl, onSetzen }: {
+export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dreiD, route, randOben = 66, randLinks, randRechts, randUnten, setzen, zentrieren, rahmen = '', onWahl, onSetzen, onLeer }: {
   orte: JobOrt[]
   /** Strecken (Heute, Sport) und entdecktes Gebiet (Sport) */
   sport: SportKarte
@@ -115,6 +115,8 @@ export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dre
   rahmen?: string
   onWahl: (id: string) => void
   onSetzen: (p: Punkt) => void
+  /** Tipp auf die freie Karte */
+  onLeer: () => void
 }) {
   const box = useRef<HTMLDivElement>(null)
   const karte = useRef<maplibregl.Map | null>(null)
@@ -122,8 +124,8 @@ export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dre
   const [fehler, setFehler] = useState(false)
   // Die Karte lebt länger als ein Render, Klicks brauchen immer die aktuellen Werte.
   const rand = { left: randLinks, right: randRechts, top: randOben, bottom: randUnten }
-  const klick = useRef({ setzen, onWahl, onSetzen, rand })
-  useEffect(() => { klick.current = { setzen, onWahl, onSetzen, rand } })
+  const klick = useRef({ setzen, onWahl, onSetzen, onLeer, rand })
+  useEffect(() => { klick.current = { setzen, onWahl, onSetzen, onLeer, rand } })
 
   useEffect(() => {
     if (!box.current) return
@@ -148,6 +150,7 @@ export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dre
     m.on('error', (e) => console.error('[karte]', e.error))
     m.on('click', (e) => {
       if (klick.current.setzen) klick.current.onSetzen({ lat: e.lngLat.lat, lng: e.lngLat.lng })
+      else klick.current.onLeer()
     })
     return () => { karte.current = null; setBereit(false); m.remove() }
   }, [])

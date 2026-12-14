@@ -42,7 +42,7 @@ export function SportSeite({ orte }: { orte: JobOrt[] }) {
         <div className="g-kartenfeld b8">
           <JobKarte
             orte={orte} sport={karte} wahlId={ort} neuIds={KEINE_IDS} termine={KEINE_TERMINE} nurTermine={false} dreiD={false} route={null} setzen={false} zentrieren={0}
-            randOben={0} randLinks={0} randRechts={0} randUnten={0} onWahl={(id) => setOrt((o) => (o === id ? null : id))} onSetzen={() => undefined}
+            randOben={0} randLinks={0} randRechts={0} randUnten={0} onWahl={(id) => setOrt((o) => (o === id ? null : id))} onSetzen={() => undefined} onLeer={() => undefined}
           />
         </div>
         <div className="g-stapel">

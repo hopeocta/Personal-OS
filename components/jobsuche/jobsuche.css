@@ -75,6 +75,7 @@
 .g-schild{position:absolute;top:calc(100% + 9px);left:50%;transform:translateX(-50%);display:grid;gap:3px;width:max-content;max-width:230px;padding:6px 9px;background:rgba(38,36,62,.92);border-top:3px solid var(--pink);font:400 12.5px/1.3 var(--text);color:#fff;text-align:left}
 .g-schild span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gta .g-griff{display:none}
+.gta.g-frei .g-schild,.gta.g-frei .g-uhr,.gta.g-frei .g-marke{display:none}.gta.g-frei .g-pin.blass{opacity:1;filter:none}
 .gta .g-popup{max-width:none!important;z-index:6;pointer-events:none}
 .gta .g-popup .maplibregl-popup-tip{display:none}
 .gta .g-popup .maplibregl-popup-content{padding:0;background:none;box-shadow:none;border-radius:0}
@@ -232,12 +233,12 @@
   .g-index:not(.zu){height:min(400px,54vh)}
   .gta .g-griff{flex:none;display:flex;align-items:baseline;gap:10px;width:100%;padding:13px 16px 9px;text-align:left;font:400 23px/1 var(--kopf);border-top:3px solid var(--pink)}
   .g-griff small{font:300 13px/1 var(--text);color:var(--matt)}.g-griff i{margin-left:auto;font:300 24px/.7 var(--text)}
-  .g-index .g-rail{display:grid;grid-template-columns:repeat(8,1fr);width:100%;padding:0 6px}.g-index.zu .g-rail{display:none}
+  .g-index .g-rail{display:grid;grid-template-columns:repeat(8,1fr);width:100%;padding:0 6px}
   .gta .g-rail button{width:auto;height:44px;border-left:0}.g-innen{margin-top:0;padding:8px 8px 18px}.gta .g-innen h1{display:none}
-  .g-tasten,.g-index:not(.zu)~.g-tasten{right:12px;bottom:calc(var(--leiste) + 92px);gap:8px}.g-index:not(.zu)~.g-tasten{display:none}
+  .g-tasten,.g-index:not(.zu)~.g-tasten{right:12px;bottom:calc(var(--leiste) + 136px);gap:8px}.g-index:not(.zu)~.g-tasten{display:none}
   .gta .g-tasten button{-webkit-text-stroke:0;background:rgba(38,36,62,.92);padding:12px 13px 10px;font-size:18px}
   .mit-menue .g-popup{display:none}.g-schild{max-width:190px;font-size:12px}.g-schild span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.g-info{width:260px}
-  .gta .maplibregl-ctrl-bottom-right,.gta .maplibregl-ctrl-bottom-left{bottom:calc(var(--leiste) + 48px)}.g-meldung{top:12px;width:max-content}.gta .g-feld select{font-size:16px}
+  .gta .maplibregl-ctrl-bottom-right,.gta .maplibregl-ctrl-bottom-left{bottom:calc(var(--leiste) + 92px)}.g-meldung{top:12px;width:max-content}.gta .g-feld select{font-size:16px}
   .g-handy{right:calc(50% - 168px);width:336px;bottom:var(--leiste);height:min(720px,calc(100dvh - var(--leiste) - 8px))}.g-fenster{right:12px;top:10px;bottom:calc(var(--leiste) + 10px)}
   .gta .g-feld input,.gta .g-feld textarea,.gta .g-tippen input,.gta .g-tippen textarea{font-size:16px}
 }
