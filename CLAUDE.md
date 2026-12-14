@@ -148,7 +148,7 @@ daily_habits         -- Manuell: Habits (inkl. ZM_* f├╝r Zahnmedizin)
 nutrition_logs       -- Manuell: Kalorien + Makros
 knowledge_entries    -- Alle Wissenseintr├ñge + Embedding (1536d) + content_hash
 telegram_pending_docs -- Durables State f├╝r mehrstufige Telegram-Uploads
-jobsuche_orte        -- Jobsuche: Praxen, FitX, Zuhause, eigene Orte, Freunde (Karte + Status)
+jobsuche_orte        -- Jobsuche: Praxen, FitX, Zuhause, eigene Orte, Freunde, Supermärkte (Karte + Status)
 jobsuche_vorlage     -- Bewerbungsentwurf (Unterlagen: Bucket documents/bewerbung)
 jobsuche_mails       -- Auto: Praxis-Mails aus Gmail (Cron /api/cron/job-mails)
 quests               -- Missionen mit Schritten (Karte, Bereich Quests)

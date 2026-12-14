@@ -489,6 +489,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
                 {zuhause ? zeile(zuhause) : <button type="button" className="g-knopf pink" onClick={() => bearbeite({ typ: 'zuhause', name: 'Zuhause' })}>Zuhause eintragen</button>}
                 {orte.filter((o) => o.typ === 'freund').map(zeile)}
                 {orte.filter((o) => o.typ === 'ort').map(zeile)}
+                {orte.filter((o) => o.typ === 'markt').map(zeile)}
                 <div className="g-reihe">
                   <button type="button" className="g-knopf" onClick={() => bearbeite({ typ: 'ort' })}>Ort hinzufügen</button>
                   <button type="button" className="g-knopf" onClick={() => bearbeite({ typ: 'freund' })}>Freund hinzufügen</button>

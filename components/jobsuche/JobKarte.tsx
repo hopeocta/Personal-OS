@@ -167,11 +167,11 @@ export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dre
       const a = aussehen(o)
       const an = o.id === wahlId
       const tt = termine.get(o.id)
-      // Zuhause, Freunde und Praxen, die sich gemeldet haben, bleiben immer farbig.
+      // Zuhause, Freunde, Supermärkte und Praxen, die sich gemeldet haben, bleiben immer farbig.
       const wach = o.typ === 'zuhause' || o.typ === 'freund' || (o.typ === 'praxis' && (o.status === 'Pending' || o.status === 'Angebot'))
-      const blass = nurTermine && termine.size > 0 && !tt && !an && !wach
+      const blass = nurTermine && termine.size > 0 && !tt && !an && !wach && o.typ !== 'markt'
       const b = document.createElement('button')
-      b.className = `g-pin${o.typ === 'praxis' ? ' rund' : o.typ === 'fitx' ? ' klein' : ''}${an ? ' an' : ''}${tt?.wichtig ? ' gross' : ''}${blass ? ' blass' : ''}`
+      b.className = `g-pin${o.typ === 'praxis' ? ' rund' : o.typ === 'fitx' || o.typ === 'markt' ? ' klein' : ''}${an ? ' an' : ''}${tt?.wichtig ? ' gross' : ''}${blass ? ' blass' : ''}`
       b.style.cssText = `--f:${a.f};--i:${a.i};z-index:${an ? 5 : tt?.bald ? 4 : tt ? 3 : blass ? 0 : wach || o.typ === 'praxis' ? 2 : 1}`
       b.innerHTML = zeichen(a)
       b.title = o.name
