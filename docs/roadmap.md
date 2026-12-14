@@ -25,6 +25,8 @@ Plan in [konzept-karte.md](konzept-karte.md).
 - [ ] Athleten-Seiten (`/p`, `/api/p`) brauchen einen eigenen Zugang, bisher offen
 - [ ] Zurückgestellt (14.12.2026, Runna wird gerade nicht gebraucht): Runna-Cron reparieren (GET statt POST, scheitert am Login)
 - [ ] Stufe 7: Arbeit und Geld
+- [x] Freunde, Supermärkte, grüne Praxen, Ebenen am Handy, Serien über Telegram (14.12.2026)
+- [ ] Idee, noch nicht entschieden: Termine mit „Nam“ im Titel auch an seinem Symbol zeigen
 
 ### 🦷 Jobsuche (`/jobsuche`) im GTA-6-Stil — in Arbeit (Stand 14.12.2026)
 
