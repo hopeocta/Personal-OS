@@ -5,9 +5,11 @@ import maplibregl, { type StyleSpecification } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { JobOrt } from '@/lib/types'
 import { aussehen, svg } from './icons'
+import type { OrtTermine } from './woche'
+import type { Art } from './wege'
 
 export type Punkt = { lat: number; lng: number }
-export type Route = { linie: GeoJSON.LineString; minuten: number; km: number } | null
+export type Route = { art: Art; linie: GeoJSON.LineString; minuten: number; km: number } | null
 
 const MITTE: [number, number] = [11.575, 48.137]
 const GRENZE: [number, number][] = [
@@ -59,7 +61,7 @@ const STIL = {
   ],
 } as unknown as StyleSpecification
 
-function infokarte(o: JobOrt, farbe: string): HTMLElement {
+function infokarte(o: JobOrt, farbe: string, termine: OrtTermine | undefined): HTMLElement {
   const el = (tag: string, text: string | null, klasse = '') => {
     const e = document.createElement(tag)
     e.className = klasse
@@ -75,26 +77,26 @@ function infokarte(o: JobOrt, farbe: string): HTMLElement {
   ic.innerHTML = svg(a.icon)
   kopf.append(ic, el('h3', o.name))
   box.append(kopf)
+  for (const z of termine?.zeilen ?? []) box.append(el('p', z, 'g-info-termin'))
   if (o.adresse) box.append(el('p', o.adresse))
-  if (o.leistungen) box.append(el('p', o.leistungen.length > 140 ? `${o.leistungen.slice(0, 140)}…` : o.leistungen))
-  if (o.typ === 'praxis') {
-    const fuss = el('div', null, 'g-info-fuss')
-    fuss.append(el('span', o.fahrtweg), el('b', o.status))
-    box.append(fuss)
-  }
   return box
 }
 
 const ruhig = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export function JobKarte({ orte, wahlId, neuIds, dreiD, route, randLinks, randRechts, setzen, zentrieren, onWahl, onSetzen }: {
+export function JobKarte({ orte, wahlId, neuIds, termine, nurTermine, dreiD, route, randLinks, randRechts, randUnten, setzen, zentrieren, onWahl, onSetzen }: {
   orte: JobOrt[]
   wahlId: string | null
   neuIds: Set<string>
+  /** Termine je Ort-ID */
+  termine: Map<string, OrtTermine>
+  /** Ein Tag ist gewählt: dessen Orte beschriften, alle anderen abdunkeln */
+  nurTermine: boolean
   dreiD: boolean
   route: Route
   randLinks: number
   randRechts: number
+  randUnten: number
   setzen: boolean
   zentrieren: number
   onWahl: (id: string) => void
@@ -131,8 +133,8 @@ export function JobKarte({ orte, wahlId, neuIds, dreiD, route, randLinks, randRe
   }, [])
 
   useEffect(() => {
-    karte.current?.easeTo({ padding: { left: randLinks, right: randRechts, top: 66, bottom: 0 }, duration: ruhig() ? 0 : 300 })
-  }, [bereit, randLinks, randRechts])
+    karte.current?.easeTo({ padding: { left: randLinks, right: randRechts, top: 66, bottom: randUnten }, duration: ruhig() ? 0 : 300 })
+  }, [bereit, randLinks, randRechts, randUnten])
 
   useEffect(() => {
     const m = karte.current
@@ -144,16 +146,19 @@ export function JobKarte({ orte, wahlId, neuIds, dreiD, route, randLinks, randRe
       if (o.lat === null || o.lng === null) continue
       const a = aussehen(o)
       const an = o.id === wahlId
+      const tt = termine.get(o.id)
+      const blass = nurTermine && termine.size > 0 && !tt && !an && o.typ !== 'zuhause'
       const b = document.createElement('button')
-      b.className = `g-pin${o.typ === 'praxis' ? ' rund' : o.typ === 'fitx' ? ' klein' : ''}${an ? ' an' : ''}`
-      b.style.cssText = `--f:${a.f};--i:${a.i};z-index:${an ? 3 : o.typ === 'praxis' ? 2 : 1}`
+      b.className = `g-pin${o.typ === 'praxis' ? ' rund' : o.typ === 'fitx' ? ' klein' : ''}${an ? ' an' : ''}${tt?.wichtig ? ' gross' : ''}${blass ? ' blass' : ''}`
+      b.style.cssText = `--f:${a.f};--i:${a.i};z-index:${an ? 4 : tt ? 3 : blass ? 0 : o.typ === 'praxis' ? 2 : 1}`
       b.innerHTML = svg(a.icon)
       b.title = o.name
       if (neuIds.has(o.id)) b.insertAdjacentHTML('beforeend', '<span class="g-marke"></span>')
-      if (an && route) {
+      const schild = an && route ? `${route.minuten} min, ${route.km} km` : nurTermine && tt ? tt.zeilen[0] : ''
+      if (schild) {
         const t = document.createElement('span')
         t.className = 'g-km'
-        t.textContent = `${route.minuten} min, ${route.km} km`
+        t.textContent = schild
         b.append(t)
       }
       b.addEventListener('click', (e) => {
@@ -164,17 +169,18 @@ export function JobKarte({ orte, wahlId, neuIds, dreiD, route, randLinks, randRe
       const marker = new maplibregl.Marker({ element: b }).setLngLat([o.lng, o.lat]).addTo(m)
       b.setAttribute('aria-label', o.name)
       entfernen.push(marker)
-      if (an && !setzen) {
+      // Praxen haben ihr eigenes Fenster (PraxisInfo).
+      if (an && !setzen && o.typ !== 'praxis') {
         entfernen.push(
           new maplibregl.Popup({ closeButton: false, closeOnClick: false, anchor: daneben ? 'left' : 'bottom', offset: daneben ? [34, 0] : [0, -34], className: 'g-popup', focusAfterOpen: false })
             .setLngLat([o.lng, o.lat])
-            .setDOMContent(infokarte(o, a.f === '#1b1a2b' ? a.i : a.f))
+            .setDOMContent(infokarte(o, a.f === '#1b1a2b' ? a.i : a.f, tt))
             .addTo(m),
         )
       }
     }
     return () => entfernen.forEach((e) => e.remove())
-  }, [bereit, orte, wahlId, neuIds, route, setzen, randLinks, randRechts])
+  }, [bereit, orte, wahlId, neuIds, termine, nurTermine, route, setzen, randLinks, randRechts])
 
   const ziel = orte.find((o) => o.id === wahlId)
   const [zLat, zLng] = [ziel?.lat ?? null, ziel?.lng ?? null]
@@ -200,7 +206,8 @@ export function JobKarte({ orte, wahlId, neuIds, dreiD, route, randLinks, randRe
     if (!route) return
     const b = new maplibregl.LngLatBounds()
     route.linie.coordinates.forEach((c) => b.extend([c[0], c[1]]))
-    m.fitBounds(b, { padding: window.innerWidth > 1000 ? { left: 70, right: 380, top: 90, bottom: 90 } : 40, duration: ruhig() ? 0 : 700 })
+    m.fitBounds(b, { padding: 50, // kommt zum Rand der Fenster dazu
+      duration: ruhig() ? 0 : 700 })
   }, [bereit, route])
 
   return (

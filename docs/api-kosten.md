@@ -182,7 +182,7 @@ Lädt die OGG-Audiodatei von Telegram herunter und schickt sie an Whisper zur Tr
 
 ### 10b. Jobsuche: Praxis recherchieren (`/api/jobs/recherche`)
 
-Nur auf Klick. Claude Sonnet 5.5 mit Websuche, im Test 4 bis 7 Cent pro Praxis (14.000 bis 29.000 Input-Tokens plus 1 Cent pro Suche).
+Nur auf Klick. Claude Sonnet 5.5 mit Websuche, im Test 4 bis 7 Cent pro Praxis (alle auf einmal per Sammel-Knopf, die Kosten stehen vorher in der Rückfrage) (14.000 bis 29.000 Input-Tokens plus 1 Cent pro Suche).
 
 ### 11. Embeddings (RAG-Index)
 **Datei:** `lib/embeddings.ts`  

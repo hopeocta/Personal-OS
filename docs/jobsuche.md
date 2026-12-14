@@ -1,6 +1,6 @@
-# Jobsuche (`/jobsuche`)
+# Karte (`/jobsuche`)
 
-Karte von München und Umland im GTA-6-Stil: Praxen, Zuhause und FitX, dazu Bewerbungsstatus und Mails.
+Karte von München und Umland im GTA-6-Stil: die nächsten sieben Tage mit Terminen, Praxen, Zuhause, FitX und eigene Orte, dazu Bewerbungsstatus und Mails.
 Stand: 14.12.2026. Entwurf: `docs/entwuerfe/gta-style.html`.
 
 ## Bedienung
@@ -10,16 +10,24 @@ Stand: 14.12.2026. Entwurf: `docs/entwuerfe/gta-style.html`.
 | `E` | Nachrichten der gewählten Praxis (Mail lesen und senden) |
 | `B` | Infos bearbeiten |
 | `R` | Route von Zuhause setzen oder entfernen |
+| `T` | Neuer Termin |
 | `V` | 2D-/3D-Ansicht |
 | `C` | Karte zentrieren |
 | `X` | Menü öffnen oder schließen |
 | `Esc` | Banner und Nachrichten schließen |
 
+- **Woche:** Leiste mit den nächsten sieben Tagen. Klick auf einen Tag listet links seine Termine und hebt deren Orte hervor, alle anderen Punkte werden blass. Klick auf einen Termin öffnet ihn zum Ändern.
+- **Termine** liegen im Google Kalender, nirgends sonst. Serien: täglich, Montag bis Freitag, jede oder alle zwei Wochen, monatlich. Änderungen gelten wahlweise für einen Termin oder die ganze Serie. „Wichtig“ macht den Punkt größer. Garmin- und Trainingsplan-Einträge sowie mehrtägige Termine sind nur lesbar.
+- **Anlegen und Ändern braucht `GOOGLE_SERVICE_ACCOUNT_KEY`.** Fehlt der Schlüssel (lokal ist das so), werden Termine nur gelesen, über `GOOGLE_CALENDAR_ICAL_URL`. Die Seite zeigt dann einen Hinweis.
+- **Praxis anklicken** öffnet alle Infos zum Lesen: Fahrzeit mit Auto und Fahrrad, Leistungen, Öffnungszeiten, Kontakt, Termine, Notizen. Die Fahrzeiten sind Durchschnittswerte ohne aktuellen Verkehr.
+- **Infos für alle Praxen:** „Infos für … Praxen holen“ unter „Bewerbungen“ recherchiert nacheinander alle Praxen ohne Infos, füllt nur leere Felder und speichert mit Quelle. Vorher zeigt eine Rückfrage Kosten und Dauer. Die Seite muss so lange offen bleiben.
+- **Unterlagen:** Lebenslauf, Approbation und Zeugnis einmal hinterlegen („Bewerbung an mehrere“ → „Anhänge“). Bei der ersten Mail an eine Praxis sind sie automatisch angehakt, bei Antworten nicht. PDF, Word, JPG oder PNG, höchstens 10 MB pro Datei und 18 MB pro Mail.
+- **Bewerbung an mehrere:** ein Entwurf, der sich selbst speichert, dazu Anhänge und angehakte Praxen. Jede Praxis bekommt eine eigene Mail, niemand sieht andere Empfänger. Gesendet wird erst nach einer zweiten Bestätigung. Der Entwurf füllt auch die erste Mail an eine einzelne Praxis vor.
 - **Status:** `Offen` → `Beworben` → `Pending` → `Absage` / `Angebot`. Eine Antwort der Praxis setzt automatisch `Pending`, eine versendete Mail setzt `Offen` auf `Beworben`.
 - **Praxen anlegen:** von Hand („Neue Praxis“) oder per Google-Takeout-Datei („Google Maps Import“, ZIP/JSON/CSV/KML). Die Datei wird im Browser gelesen, gespeichert werden nur die angehakten Orte. Bereits importierte Orte werden übersprungen. Fehlen Koordinaten in der Datei, berechnet `lib/takeout.ts` sie aus der S2-Zelle im Google-Link, ohne fremden Dienst. Erst wenn auch das nicht geht, fragt der Import OpenStreetMap. Ein Zuhause wird erkannt, aber nie automatisch angehakt.
 - **Mails:** täglicher Cron um 06:00 UTC, dazu Abruf bei offener Seite (höchstens alle 10 Minuten) und per Knopf. Gesendet wird nur per Klick.
 - **„Postfach“** zeigt alle Praxis-Mails, die jemand an dich geschrieben hat: ein Eintrag pro Praxis, neueste oben, Punkt = ungelesen. Absender ohne angelegte Praxis sind mit „unbekannt“ markiert. Eine bekannte Praxis wird über ihre eingetragene E-Mail-Adresse erkannt. Eigene Bewerbungen an noch nicht angelegte Praxen stehen unter „Bewerbungen“ → „Gesendet, Praxis fehlt noch“.
-- **„Infos recherchieren“** (im Fenster einer Praxis): Claude sucht Website, E-Mail, Telefon, Ansprechpartner, Adresse und Leistungen. Es füllt nur leere Felder und speichert nichts, du prüfst und klickst „Speichern“. Kosten etwa 4 bis 7 Cent pro Klick (Sonnet 5.5 mit Websuche).
+- **„Infos recherchieren“** (im Fenster einer Praxis): Claude sucht Website, E-Mail, Telefon, Ansprechpartner, Adresse, Leistungen und Öffnungszeiten. Es füllt nur leere Felder und speichert nichts, du prüfst und klickst „Speichern“. Kosten etwa 4 bis 7 Cent pro Klick (Sonnet 5.5 mit Websuche).
 
 ## Dateien
 
@@ -28,12 +36,19 @@ Stand: 14.12.2026. Entwurf: `docs/entwuerfe/gta-style.html`.
 | `app/jobsuche/page.tsx` | Lädt die Daten aus Supabase |
 | `components/jobsuche/Jobsuche.tsx` | Zustand, Menü, Tastenkürzel |
 | `components/jobsuche/JobKarte.tsx` | MapLibre-Karte, Pins, Infokarte, Route |
+| `components/jobsuche/WochenLeiste.tsx`, `TerminFenster.tsx`, `woche.ts` | Wochenleiste, Termin anlegen und ändern, Zuordnung Termin → Ort |
+| `components/jobsuche/PraxisInfo.tsx` | Alle Infos einer Praxis zum Lesen |
+| `components/jobsuche/wege.ts` | Fahrzeiten und Routen (Auto, Fahrrad) |
+| `components/jobsuche/BewerbungFenster.tsx`, `Unterlagen.tsx` | Bewerbung an mehrere, hinterlegte Dateien |
 | `components/jobsuche/OrtFenster.tsx` | Ort anlegen, bearbeiten, löschen |
 | `components/jobsuche/ImportFenster.tsx` | Takeout-Import |
 | `components/jobsuche/MailHandy.tsx` | Mailverlauf und Versand |
 | `components/jobsuche/icons.tsx`, `daten.ts`, `jobsuche.css` | Icons, API-Helfer, Stil (alles unter `.gta` / `g-*`) |
 | `lib/takeout.ts` | Liest Takeout-Exporte |
 | `lib/jobsuche.ts`, `lib/gmail.ts` | Server: Daten laden und prüfen, Gmail-Abruf und Versand |
+| `lib/mailFormat.ts` | Baut die E-Mail (Umlaute, Absätze, Anhänge) |
+| `lib/unterlagen.ts` | Dateien im privaten Bucket `documents` unter `bewerbung/` |
+| `lib/termine.ts`, `app/api/termine/**` | Termine lesen, anlegen, ändern, löschen |
 | `app/api/jobs/**`, `app/api/cron/job-mails` | API und Cron |
 
 Die Seite hat eine eigene Kopfzeile statt `TopRail`. Neue Tabs müssen deshalb in `TopRail.tsx` **und** `Jobsuche.tsx` eingetragen werden.
@@ -46,7 +61,8 @@ Die Seite hat eine eigene Kopfzeile statt `TopRail`. Neue Tabs müssen deshalb i
 | Google Fonts | Abruf der Schriften | beim Öffnen der Seite |
 | OpenStreetMap (Adresssuche) | Adresse oder Name des Ortes | Klick auf „Adresse suchen“, beim Import nur für Orte ohne Standort und ohne berechenbare Lage (nie für Zuhause) |
 | Anthropic (Claude mit Websuche) | Name, Adresse, Website und Koordinaten der Praxis | Klick auf „Infos recherchieren“ |
-| router.project-osrm.org | Koordinaten von Zuhause und Praxis | Route setzen, nach einmaliger Zustimmung |
+| routing.openstreetmap.de | Koordinaten von Zuhause und Ziel, keine Namen | Route, Praxis öffnen oder Tag mit Terminen öffnen, nach einmaliger Zustimmung |
+| Google Kalender | Titel, Zeit, Notiz und Ort des Termins (bei Zuhause nur das Wort) | Termin speichern |
 
 ## Einrichtung
 

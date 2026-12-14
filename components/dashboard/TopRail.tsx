@@ -12,7 +12,6 @@ const TABS = [
   { label: 'KALENDER', href: '/kalender' },
   { label: 'ANALYSE', href: '/analyse' },
   { label: 'FINANZEN', href: '/finanzen' },
-  { label: 'TERMINAL', href: '/terminal' },
 ]
 
 export function TopRail() {

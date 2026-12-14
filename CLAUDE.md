@@ -145,6 +145,7 @@ music_projects       -- FL Studio Projekte
 sound_library        -- Sample-Metadata (kein Audio in Supabase)
 telegram_pending_docs -- Durables State f├╝r mehrstufige Telegram-Uploads
 jobsuche_orte        -- Jobsuche: Praxen, FitX, Zuhause (Karte + Status)
+jobsuche_vorlage     -- Bewerbungsentwurf (Unterlagen: Bucket documents/bewerbung)
 jobsuche_mails       -- Auto: Praxis-Mails aus Gmail (Cron /api/cron/job-mails)
 gmail_auth           -- Gmail-Zugang, nur ueber scripts/gmail-login.mjs befuellt
 ```
@@ -199,6 +200,8 @@ TELEGRAM_BOT_TOKEN
 TELEGRAM_WEBHOOK_SECRET
 TELEGRAM_USER_ID
 GOOGLE_CALENDAR_ICAL_URL
+GOOGLE_SERVICE_ACCOUNT_KEY # Termine schreiben (Telegram, Karte), lokal nicht gesetzt
+GOOGLE_CALENDAR_ID        # optional, sonst aus der iCal-URL
 GARMIN_EMAIL
 GARMIN_PASSWORD
 OBSIDIAN_API_URL          # http://localhost:27123

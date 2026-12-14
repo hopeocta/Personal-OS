@@ -1,9 +1,10 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import type { GmailStatus, JobMail, JobOrt, JobStatus } from '@/lib/types'
+import type { GmailStatus, JobMail, JobOrt, JobStatus, JobVorlage, Unterlage } from '@/lib/types'
 import { aussehen, BRIEF, Kachel } from './icons'
 import { STATUS, api } from './daten'
+import { Unterlagen } from './Unterlagen'
 
 const zeit = (iso: string) => new Date(iso).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
 
@@ -16,11 +17,13 @@ function alsBase64(datei: File): Promise<string> {
   })
 }
 
-export function MailHandy({ praxis, mails, praxen, gmail, onStatus, onBearbeiten, onAnlegen, onNeuLaden, onZu }: {
+export function MailHandy({ praxis, mails, praxen, gmail, vorlage, unterlagen, onStatus, onBearbeiten, onAnlegen, onNeuLaden, onZu }: {
   praxis: JobOrt | null
   mails: JobMail[]
   praxen: JobOrt[]
   gmail: GmailStatus
+  vorlage: JobVorlage
+  unterlagen: Unterlage[] | null
   onStatus: (s: JobStatus) => void
   onBearbeiten: () => void
   onAnlegen: (m: JobMail) => void
@@ -31,9 +34,11 @@ export function MailHandy({ praxis, mails, praxen, gmail, onStatus, onBearbeiten
   const letzte = mails.at(-1)
   const an = praxis?.email ?? eingang?.von_email ?? letzte?.an_email?.split(', ')[0] ?? ''
   const [betreff, setBetreff] = useState(
-    letzte?.betreff ? `Re: ${letzte.betreff.replace(/^(re|aw):\s*/i, '')}` : 'Bewerbung als Assistenzzahnarzt',
+    letzte?.betreff ? `Re: ${letzte.betreff.replace(/^(re|aw):\s*/i, '')}` : vorlage.betreff,
   )
-  const [text, setText] = useState('')
+  const [text, setText] = useState(letzte ? '' : vorlage.text)
+  // Beim ersten Kontakt sind alle Unterlagen angehakt, bei Antworten keine.
+  const [hinterlegt, setHinterlegt] = useState(() => (letzte ? [] : (unterlagen ?? []).map((u) => u.name)))
   const [dateien, setDateien] = useState<File[]>([])
   const [laedt, setLaedt] = useState(false)
   const [fehler, setFehler] = useState('')
@@ -46,10 +51,11 @@ export function MailHandy({ praxis, mails, praxen, gmail, onStatus, onBearbeiten
     if (dateien.reduce((s, d) => s + d.size, 0) > 2_900_000) return setFehler('Anhänge sind zusammen größer als 2,9 MB')
     setLaedt(true)
     const anhaenge = await Promise.all(dateien.map(async (d) => ({ name: d.name, typ: d.type, base64: await alsBase64(d) })))
-    const r = await api('/api/jobs/mail', 'POST', { an, betreff, text, anhaenge, praxis_id: praxis?.id ?? null, antwort_auf: letzte?.id ?? null })
+    const r = await api('/api/jobs/mail', 'POST', { an, betreff, text, anhaenge, unterlagen: hinterlegt, praxis_id: praxis?.id ?? null, antwort_auf: letzte?.id ?? null })
     if (!r.ok) { setLaedt(false); return setFehler(r.fehler) }
     setText('')
     setDateien([])
+    setHinterlegt([])
     await onNeuLaden()
     setLaedt(false)
   }
@@ -116,9 +122,10 @@ export function MailHandy({ praxis, mails, praxen, gmail, onStatus, onBearbeiten
       ) : (
         <form className="g-tippen" onSubmit={senden}>
           <input aria-label="Betreff" value={betreff} onChange={(e) => setBetreff(e.target.value)} required />
-          <textarea aria-label="Nachricht" placeholder="E-Mail schreiben" value={text} onChange={(e) => setText(e.target.value)} required />
+          <textarea aria-label="Nachricht" className={letzte ? '' : 'lang'} placeholder="E-Mail schreiben" value={text} onChange={(e) => setText(e.target.value)} required />
+          <Unterlagen liste={unterlagen} gewaehlt={hinterlegt} onGewaehlt={setHinterlegt} onNeuLaden={onNeuLaden} />
           <label className="g-anhang">
-            {dateien.length ? dateien.map((d) => d.name).join(', ') : 'Lebenslauf anhängen'}
+            {dateien.length ? dateien.map((d) => d.name).join(', ') : 'Andere Datei anhängen'}
             <input type="file" multiple onChange={(e) => setDateien([...(e.target.files ?? [])])} />
           </label>
           {fehler && <p className="g-fehler" role="alert">{fehler}</p>}

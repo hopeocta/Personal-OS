@@ -58,7 +58,7 @@ export function OrtFenster({ start, versteckt, onAendern, onSetzen, onFertig, on
     if (!gefunden.length) return setFehler('Nichts Sicheres gefunden. Trag die Daten von Hand ein.')
     // Nur leere Felder füllen, eigene Eingaben bleiben stehen.
     const neu = gefunden.filter(([key]) => !e[key as keyof typeof felder]?.trim())
-    onAendern({ ...e, ...Object.fromEntries(neu) })
+    onAendern({ ...e, ...Object.fromEntries(neu), quelle, recherchiert_am: new Date().toISOString() })
     setFund({ text: `${neu.length} Felder ausgefüllt${felder.email || e.email ? '' : ', keine E-Mail gefunden'}. Prüf sie kurz und klick dann auf „Speichern“.`, quelle })
   }
 
@@ -91,7 +91,7 @@ export function OrtFenster({ start, versteckt, onAendern, onSetzen, onFertig, on
   return (
     <form className="g-fenster" aria-busy={laedt !== ''} onSubmit={speichern} style={versteckt ? { display: 'none' } : undefined} aria-label="Ort bearbeiten">
       <header>
-        <h2>{e.id ? e.name || 'Bearbeiten' : praxis ? 'Neue Praxis' : e.typ === 'zuhause' ? 'Zuhause' : 'Neues FitX'}</h2>
+        <h2>{e.id ? e.name || 'Bearbeiten' : praxis ? 'Neue Praxis' : e.typ === 'zuhause' ? 'Zuhause' : e.typ === 'ort' ? 'Neuer Ort' : 'Neues FitX'}</h2>
         <button type="button" className="g-zu" onClick={onZu} aria-label="Fenster schließen">×</button>
       </header>
       <fieldset className="g-fenster-inhalt" disabled={laedt === 'recherche'}>
@@ -131,7 +131,7 @@ export function OrtFenster({ start, versteckt, onAendern, onSetzen, onFertig, on
               {feld('telefon', 'Telefon', { type: 'tel' })}
               {feld('ansprechpartner', 'Ansprechpartner')}
               {feld('website', 'Website')}
-              {feld('fahrtweg', 'Fahrtweg', { placeholder: 'z. B. 35 min mit der S-Bahn' })}
+              {feld('fahrtweg', 'Fahrtweg (Notiz)', { placeholder: 'z. B. 35 min mit der S-Bahn' })}
               <label className="g-feld">
                 Interview
                 <input type="datetime-local" value={lokal(e.interview_am)} onChange={(ev) => onAendern({ ...e, interview_am: ev.target.value ? new Date(ev.target.value).toISOString() : null })} />
@@ -140,6 +140,10 @@ export function OrtFenster({ start, versteckt, onAendern, onSetzen, onFertig, on
             <label className="g-feld">
               Leistungen
               <textarea rows={3} value={e.leistungen ?? ''} onChange={(ev) => onAendern({ ...e, leistungen: ev.target.value })} placeholder="Implantologie, Kinderzahnheilkunde, Prothetik" />
+            </label>
+            <label className="g-feld">
+              Öffnungszeiten
+              <textarea rows={3} value={e.oeffnungszeiten ?? ''} onChange={(ev) => onAendern({ ...e, oeffnungszeiten: ev.target.value })} placeholder="Mo bis Do 8:00-18:00" />
             </label>
             <label className="g-feld">
               Notizen

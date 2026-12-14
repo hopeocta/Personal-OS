@@ -2,21 +2,29 @@
 
 import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { JobDaten, JobMail, JobOrt, JobStatus } from '@/lib/types'
+import { localDateKey } from '@/lib/dateUtils'
+import type { JobDaten, JobMail, JobOrt, JobRecherche, JobStatus, Termin, TerminWoche } from '@/lib/types'
 import { JobKarte, type Route } from './JobKarte'
 import { OrtFenster, type Entwurf } from './OrtFenster'
 import { ImportFenster } from './ImportFenster'
+import { BewerbungFenster } from './BewerbungFenster'
 import { MailHandy } from './MailHandy'
+import { PraxisInfo } from './PraxisInfo'
+import { TerminFenster } from './TerminFenster'
+import { WochenLeiste } from './WochenLeiste'
+import { amTag, ausTermin, langerTag, naechsteTage, neuerTermin, ortVon, wochentag, zeitMinus, type OrtTermine, type TerminEntwurf } from './woche'
+import { frageWeg, holeRoute, useWege, wegErlaubt, wegKey, type Art } from './wege'
 import { aussehen, BRIEF, Icon, Kachel, type IconName } from './icons'
 import { STATUS, api } from './daten'
 import './jobsuche.css'
 
 const TABS = [
   ['Home', '/'], ['Karte', '/jobsuche'], ['Training', '/training'], ['Musik', '/musik'], ['Kalender', '/kalender'],
-  ['Analyse', '/analyse'], ['Finanzen', '/finanzen'], ['Terminal', '/terminal'],
+  ['Analyse', '/analyse'], ['Finanzen', '/finanzen'],
 ]
-type KatId = 'ich' | 'praxen' | 'angebote' | 'post' | 'sport'
+type KatId = 'woche' | 'ich' | 'praxen' | 'angebote' | 'post' | 'sport'
 const KATEGORIEN: { id: KatId; titel: string; icon: IconName; farbe: string }[] = [
+  { id: 'woche', titel: 'Woche', icon: 'kalender', farbe: '#ffffff' },
   { id: 'praxen', titel: 'Bewerbungen', icon: 'buch', farbe: '#f27ba5' },
   { id: 'angebote', titel: 'Mögliche Jobs', icon: 'sack', farbe: '#8be3a0' },
   { id: 'post', titel: 'Postfach', icon: 'brief', farbe: '#f3c14b' },
@@ -28,7 +36,7 @@ const istJob = (o: JobOrt) => o.typ === 'praxis' && (o.status === 'Pending' || o
 
 export function Jobsuche({ start }: { start: JobDaten }) {
   const [daten, setDaten] = useState(start)
-  const [kat, setKat] = useState<KatId>('praxen')
+  const [kat, setKat] = useState<KatId>('woche')
   const [menue, setMenue] = useState(true)
   const [ortId, setOrtId] = useState<string | null>(null)
   const [thread, setThread] = useState<string | null>(null)
@@ -45,8 +53,18 @@ export function Jobsuche({ start }: { start: JobDaten }) {
   const [holt, setHolt] = useState(false)
   const [uhr, setUhr] = useState('')
   const [breite, setBreite] = useState(1400)
+  const [tage, setTage] = useState<string[]>([])
+  const [tag, setTag] = useState('')
+  const [woche, setWoche] = useState<TerminWoche | null>(null)
+  const [wocheFehler, setWocheFehler] = useState('')
+  const [termin, setTermin] = useState<TerminEntwurf | null>(null)
+  const [wegOk, setWegOk] = useState(false)
+  const [vorlage, setVorlage] = useState(start.vorlage)
+  const [bewerbung, setBewerbung] = useState(false)
+  const [sammel, setSammel] = useState<{ fertig: number; von: number } | null>(null)
+  const sammelStopp = useRef(false)
 
-  const { orte, mails, gmail } = daten
+  const { orte, mails, gmail, unterlagen } = daten
   const ort = orte.find((o) => o.id === ortId) ?? null
   const zuhause = orte.find((o) => o.typ === 'zuhause') ?? null
   const praxen = useMemo(() => orte.filter((o) => o.typ === 'praxis'), [orte])
@@ -74,6 +92,46 @@ export function Jobsuche({ start }: { start: JobDaten }) {
     () => mails.filter((m) => (thread ? m.thread_id === thread : ortId !== null && m.praxis_id === ortId)),
     [mails, thread, ortId],
   )
+
+  const ladeWoche = useCallback(async () => {
+    const neu = naechsteTage(localDateKey())
+    setTage(neu)
+    setTag((t) => (neu.includes(t) ? t : neu[0]))
+    const r = await api<TerminWoche>(`/api/termine?von=${neu[0]}&bis=${neu[6]}`)
+    setWocheFehler(r.ok ? '' : r.fehler)
+    if (r.ok) setWoche(r.daten)
+  }, [])
+  useEffect(() => {
+    const sichtbar = () => { if (!document.hidden) void ladeWoche() }
+    const id = setTimeout(() => { setWegOk(wegErlaubt()); sichtbar() })
+    document.addEventListener('visibilitychange', sichtbar)
+    return () => { clearTimeout(id); document.removeEventListener('visibilitychange', sichtbar) }
+  }, [ladeWoche])
+
+  const imTag = kat === 'woche'
+  const termine = useMemo(() => woche?.termine ?? [], [woche])
+  const heutige = useMemo(() => (tag ? amTag(termine, tag) : []), [termine, tag])
+  // Im Bereich Woche zählt der gewählte Tag, sonst alle sieben Tage.
+  const jeOrt = useMemo(() => {
+    const karte = new Map<string, OrtTermine>()
+    for (const t of imTag ? heutige : termine) {
+      const o = ortVon(t, orte)
+      if (!o) continue
+      const e = karte.get(o.id) ?? { zeilen: [], wichtig: false }
+      e.zeilen.push([!imTag && wochentag(t.tag), t.von, t.titel].filter(Boolean).join(' '))
+      e.wichtig ||= t.wichtig
+      karte.set(o.id, e)
+    }
+    return karte
+  }, [imTag, heutige, termine, orte])
+
+  // Wegzeiten ab Zuhause, erst nach Zustimmung.
+  const ab = zuhause && zuhause.lat !== null && zuhause.lng !== null ? `${zuhause.lng},${zuhause.lat}` : ''
+  const zielVon = (o: JobOrt | null) => (o && o.typ !== 'zuhause' && o.lat !== null && o.lng !== null ? `${o.lng},${o.lat}` : '')
+  const ziele = [...new Set(heutige.filter((t) => t.von).map((t) => zielVon(ortVon(t, orte))).filter(Boolean))]
+  const praxisZiel = ort?.typ === 'praxis' ? [zielVon(ort)].filter(Boolean) : []
+  const wege = useWege(wegOk, ab, [...new Set([...(imTag ? ziele : []), ...praxisZiel])], praxisZiel, setMeldung)
+  const wegeErlauben = () => { if (frageWeg()) setWegOk(true) }
 
   const laden = useCallback(async () => {
     const r = await api<JobDaten>('/api/jobs')
@@ -145,9 +203,15 @@ export function Jobsuche({ start }: { start: JobDaten }) {
   const ersetze = (o: JobOrt) =>
     setDaten((d) => ({ ...d, orte: [...d.orte.filter((x) => x.id !== o.id), o].sort((a, b) => a.name.localeCompare(b.name, 'de')) }))
 
-  function bearbeite(e: Entwurf, mail: JobMail | null = null) {
+  function schliesse() {
     setHandy(false)
     setImportOffen(false)
+    setEntwurf(null)
+    setTermin(null)
+    setBewerbung(false)
+  }
+  function bearbeite(e: Entwurf, mail: JobMail | null = null) {
+    schliesse()
     setQuelle(mail)
     setEntwurf(e)
   }
@@ -161,35 +225,74 @@ export function Jobsuche({ start }: { start: JobDaten }) {
     if (s === 'Absage') setBanner({ text: 'Abgelehnt', farbe: '#ef6a6a', unten: 'Weiter zur nächsten Praxis' })
   }
 
-  async function routeUmschalten() {
-    if (route) return setRoute(null)
-    if (!zuhause || zuhause.lat === null) {
+  async function routeUmschalten(art: Art) {
+    if (route?.art === art) return setRoute(null)
+    if (!ab) {
       setMeldung('Trag zuerst dein Zuhause ein')
       return bearbeite(zuhause ?? { typ: 'zuhause', name: 'Zuhause' })
     }
-    if (!ort || ort.lat === null) return setMeldung('Dieser Ort hat noch keinen Punkt auf der Karte')
-    const SCHLUESSEL = 'jobsuche-route-ok'
-    if (!localStorage.getItem(SCHLUESSEL)) {
-      if (!window.confirm('Für die Route gehen die Koordinaten von deinem Zuhause und der Praxis an den Dienst router.project-osrm.org. Einverstanden?')) return
-      localStorage.setItem(SCHLUESSEL, '1')
-    }
+    const ziel = zielVon(ort)
+    if (!ziel) return setMeldung('Dieser Ort hat noch keinen Punkt auf der Karte')
+    if (!frageWeg()) return
+    setWegOk(true)
     try {
-      const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${zuhause.lng},${zuhause.lat};${ort.lng},${ort.lat}?overview=full&geometries=geojson`)
-      if (!r.ok) throw new Error(`OSRM ${r.status}`)
-      const [weg] = (await r.json()).routes
-      setRoute({ linie: weg.geometry, minuten: Math.round(weg.duration / 60), km: Math.round(weg.distance / 1000) })
+      setRoute(await holeRoute(art, ab, ziel))
     } catch (err) {
       console.error('[route]', err)
       setMeldung('Route gerade nicht verfügbar')
     }
   }
 
-  const fensterOffen = !!entwurf || importOffen
+  // Sammel-Recherche: eine Praxis nach der anderen, füllt nur leere Felder und speichert mit Quelle.
+  const ohneInfos = praxen.filter((p) => !p.recherchiert_am && !p.leistungen)
+  async function rechercheAlle() {
+    const n = ohneInfos.length
+    const euro = (cent: number) => ((n * cent) / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    if (!window.confirm(`Claude sucht zu ${n} Praxen Leistungen, Öffnungszeiten und Kontaktdaten. Das kostet etwa ${euro(4)} bis ${euro(7)} € und dauert rund ${Math.ceil(n / 6)} Minuten. Lass die Seite so lange offen. Starten?`)) return
+    sammelStopp.current = false
+    let fehler = 0
+    let fertig = 0
+    for (const p of ohneInfos) {
+      if (sammelStopp.current) break
+      setSammel({ fertig, von: n })
+      const r = await api<JobRecherche>('/api/jobs/recherche', 'POST', { name: p.name, adresse: p.adresse, website: p.website, lat: p.lat, lng: p.lng })
+      if (r.ok) {
+        const { quelle: seite, ...felder } = r.daten
+        const neu = Object.fromEntries(Object.entries(felder).filter(([key, wert]) => wert && !p[key as keyof typeof felder]?.trim()))
+        const s = await api<JobOrt>(`/api/jobs/${p.id}`, 'PATCH', { ...neu, quelle: seite, recherchiert_am: new Date().toISOString() })
+        if (s.ok) ersetze(s.daten)
+        else fehler++
+      } else fehler++
+      fertig++
+      // Geht am Anfang alles schief, liegt es nicht an der Praxis.
+      if (fehler === 3 && fertig === 3) break
+    }
+    setSammel(null)
+    setMeldung(`${fertig - fehler} Praxen recherchiert${fehler ? `, ${fehler} ohne Erfolg` : ''}`)
+  }
+
+  function oeffneTermin(e: TerminEntwurf) {
+    schliesse()
+    setTermin(e)
+  }
+  function waehleTag(t: string) {
+    setTag(t)
+    setKat('woche')
+    setOrtId(null)
+    setThread(null)
+    setRoute(null)
+    setHandy(false)
+    setZentrieren((z) => z + 1)
+  }
+
+  const fensterOffen = !!entwurf || importOffen || !!termin || bewerbung
+  const infoOffen = ort?.typ === 'praxis' && !handy && !fensterOffen && !setzen
   const kannMail = ort?.typ === 'praxis' || !!thread
   const tasten: { k: string; text: string; aus?: boolean; tun: () => void }[] = [
     { k: 'E', text: 'Nachrichten', aus: !kannMail, tun: () => setHandy(true) },
     { k: 'B', text: 'Infos bearbeiten', aus: !ort, tun: () => ort && bearbeite(ort) },
-    { k: 'R', text: route ? 'Route entfernen' : 'Route setzen', aus: !ort || ort.typ === 'zuhause', tun: () => void routeUmschalten() },
+    { k: 'R', text: route ? 'Route entfernen' : 'Route setzen', aus: !ort || ort.typ === 'zuhause', tun: () => void routeUmschalten(route?.art ?? 'car') },
+    { k: 'T', text: 'Neuer Termin', aus: !woche?.schreibbar, tun: () => oeffneTermin(neuerTermin(tag, ort)) },
     { k: 'V', text: dreiD ? '2D-Ansicht' : '3D-Ansicht', tun: () => setDreiD((d) => !d) },
     { k: 'C', text: 'Zentrieren', tun: () => setZentrieren((z) => z + 1) },
     { k: 'X', text: menue ? 'Menü schließen' : 'Menü öffnen', tun: () => setMenue((m) => !m) },
@@ -233,15 +336,38 @@ export function Jobsuche({ start }: { start: JobDaten }) {
       </button>
     )
   }
+  const terminZeile = (t: Termin) => {
+    const o = ortVon(t, orte)
+    const ziel = zielVon(o)
+    const min = ab && ziel && t.von && t.tag === tag ? wege[wegKey('car', ab, ziel)]?.minuten : undefined
+    const klick = () => {
+      if (o) waehle(o.id)
+      if (t.aenderbar && woche?.schreibbar) oeffneTermin(ausTermin(t, o))
+      else if (!o) setMeldung(t.quelle === 'google' ? 'Dieser Termin lässt sich hier nur ansehen' : `Kommt aus ${t.quelle === 'garmin' ? 'Garmin' : 'deinem Trainingsplan'} und wird dort geändert`)
+    }
+    return (
+      <button key={t.id} type="button" className={`g-zeile g-termin${o && o.id === ortId ? ' an' : ''}`} onClick={klick}>
+        <time>{t.von === null ? 'ganztags' : t.tag === tag ? t.von : 'läuft'}</time>
+        {t.wichtig && <span className="g-punkt" title="Wichtig" />}
+        <span className="name">
+          {t.titel}
+          {(o ?? t.ort) && <small>{o?.name ?? t.ort}</small>}
+          {min !== undefined && t.von && <small className="g-weg">Losfahren {zeitMinus(t.von, min)}, {min} min mit dem Auto</small>}
+        </span>
+        {o && <Kachel a={aussehen(o)} />}
+      </button>
+    )
+  }
   const leer = (text: string) => <p className="g-matt">{text}</p>
   const aktiv = KATEGORIEN.find((k) => k.id === kat) ?? KATEGORIEN[0]
 
   return (
-    <div className="gta">
+    <div className={`gta${menue ? ' mit-menue' : ''}`}>
       <JobKarte
-        orte={orte} wahlId={ortId} neuIds={neuIds} dreiD={dreiD} route={route} setzen={setzen} zentrieren={zentrieren}
+        orte={orte} wahlId={ortId} neuIds={neuIds} termine={jeOrt} nurTermine={imTag} dreiD={dreiD} route={route} setzen={setzen} zentrieren={zentrieren}
         randLinks={breite > 640 && menue ? 350 : 0}
-        randRechts={breite > 1000 && (handy || fensterOffen) ? 380 : 0}
+        randUnten={breite > 640 ? 108 : 0}
+        randRechts={breite > 1000 && (handy || fensterOffen || infoOffen) ? 470 : 0}
         onWahl={waehle}
         onSetzen={(p) => { setEntwurf((e) => e && { ...e, ...p }); setSetzen(false) }}
       />
@@ -251,7 +377,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
         <nav>{TABS.map(([t, href]) => <Link key={href} href={href} aria-current={href === '/jobsuche' ? 'page' : undefined}>{t}</Link>)}</nav>
         <span />
       </div>
-      {!handy && !fensterOffen && (
+      {!handy && !fensterOffen && !infoOffen && (
         <div className="g-stand"><div>$ {jobs}</div><small>{jobs === 1 ? 'Möglicher Job' : 'Mögliche Jobs'}</small></div>
       )}
 
@@ -271,11 +397,27 @@ export function Jobsuche({ start }: { start: JobDaten }) {
         {menue && (
           <div className="g-innen">
             <h1>{aktiv.titel}</h1>
+            {kat === 'woche' && (
+              <>
+                <div className="g-reihe"><button type="button" className="g-knopf pink" disabled={!woche?.schreibbar} onClick={() => oeffneTermin(neuerTermin(tag))}>Neuer Termin</button></div>
+                {tag && <h2>{tag === tage[0] && 'Heute, '}{langerTag(tag)}</h2>}
+                {wocheFehler
+                  ? <div className="g-reihe"><p className="g-fehler" role="alert">{wocheFehler}</p><button type="button" className="g-knopf" onClick={() => void ladeWoche()}>Nochmal</button></div>
+                  : !woche ? leer('Termine werden geladen…') : heutige.length ? heutige.map(terminZeile) : leer('Nichts geplant.')}
+                {ziele.length > 0 && !ab && <button type="button" className="g-knopf" onClick={() => bearbeite(zuhause ?? { typ: 'zuhause', name: 'Zuhause' })}>Zuhause eintragen für Wegzeiten</button>}
+                {ziele.length > 0 && ab && !wegOk && <button type="button" className="g-knopf" onClick={wegeErlauben}>Fahrzeiten anzeigen</button>}
+                {woche?.hinweis && <p className="g-matt klein">{woche.hinweis}</p>}
+              </>
+            )}
             {kat === 'praxen' && (
               <>
                 <div className="g-reihe">
                   <button type="button" className="g-knopf pink" onClick={() => bearbeite({ typ: 'praxis', status: 'Offen' })}>Neue Praxis</button>
-                  <button type="button" className="g-knopf" onClick={() => { setEntwurf(null); setHandy(false); setImportOffen(true) }}>Google Maps Import</button>
+                  <button type="button" className="g-knopf" onClick={() => { schliesse(); setImportOffen(true) }}>Google Maps Import</button>
+                  <button type="button" className="g-knopf" onClick={() => { schliesse(); setBewerbung(true) }}>Bewerbung an mehrere</button>
+                  {sammel
+                    ? <button type="button" className="g-knopf" onClick={() => { sammelStopp.current = true }}>Recherche {sammel.fertig} von {sammel.von}, anhalten</button>
+                    : ohneInfos.length > 0 && <button type="button" className="g-knopf" onClick={() => void rechercheAlle()}>Infos für {ohneInfos.length} Praxen holen</button>}
                 </div>
                 {!praxen.length && leer('Noch keine Praxen. Importiere deine markierten Orte oder leg die erste von Hand an.')}
                 {gesendet.length > 0 && <div><h2>Gesendet, Praxis fehlt noch <span>{gesendet.length}</span></h2>{gesendet.map((m) => mailZeile(m))}</div>}
@@ -289,14 +431,20 @@ export function Jobsuche({ start }: { start: JobDaten }) {
             {kat === 'post' && (post.length
               ? post.map((p) => mailZeile(p.mail, p.neu))
               : leer('Hier landen alle Mails, die dir Praxen schreiben.'))}
-            {kat === 'ich' && (zuhause ? zeile(zuhause) : <button type="button" className="g-knopf pink" onClick={() => bearbeite({ typ: 'zuhause', name: 'Zuhause' })}>Zuhause eintragen</button>)}
+            {kat === 'ich' && (
+              <>
+                {zuhause ? zeile(zuhause) : <button type="button" className="g-knopf pink" onClick={() => bearbeite({ typ: 'zuhause', name: 'Zuhause' })}>Zuhause eintragen</button>}
+                {orte.filter((o) => o.typ === 'ort').map(zeile)}
+                <div className="g-reihe"><button type="button" className="g-knopf" onClick={() => bearbeite({ typ: 'ort' })}>Ort hinzufügen</button></div>
+              </>
+            )}
             {kat === 'sport' && (
               <>
                 {orte.filter((o) => o.typ === 'fitx').map(zeile)}
                 <div className="g-reihe"><button type="button" className="g-knopf" onClick={() => bearbeite({ typ: 'fitx', name: 'FitX ' })}>FitX hinzufügen</button></div>
               </>
             )}
-            <div className="g-post">
+            {(kat === 'praxen' || kat === 'angebote' || kat === 'post') && <div className="g-post">
               {gmail ? (
                 <>
                   <p>{gmail.email}<br /><small>{gmail.fehler ?? (gmail.letzter_sync ? `Abgerufen ${new Date(gmail.letzter_sync).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : 'Noch nicht abgerufen')}</small></p>
@@ -306,12 +454,14 @@ export function Jobsuche({ start }: { start: JobDaten }) {
               ) : (
                 <><p>Gmail ist noch nicht verbunden. Starte im Projektordner:</p><code>node scripts/gmail-login.mjs</code></>
               )}
-            </div>
+            </div>}
           </div>
         )}
       </section>
 
-      {!handy && !fensterOffen && (
+      <WochenLeiste tage={tage} termine={termine} tag={imTag ? tag : null} laedt={!woche && !wocheFehler} onTag={waehleTag} />
+
+      {!handy && !fensterOffen && !infoOffen && (
         <div className="g-tasten">
           {tasten.map((t) => <button key={t.k} type="button" disabled={t.aus} onClick={t.tun}>{t.text}<kbd>{t.k}</kbd></button>)}
         </div>
@@ -320,9 +470,38 @@ export function Jobsuche({ start }: { start: JobDaten }) {
       {handy && kannMail && (
         <MailHandy
           key={thread ?? ortId}
-          praxis={thread ? null : ort} mails={verlauf} praxen={praxen} gmail={gmail}
+          praxis={thread ? null : ort} mails={verlauf} praxen={praxen} gmail={gmail} vorlage={vorlage} unterlagen={unterlagen}
           onStatus={status} onBearbeiten={() => ort && bearbeite(ort)} onNeuLaden={laden} onZu={() => setHandy(false)}
           onAnlegen={(m) => bearbeite({ typ: 'praxis', status: m.richtung === 'ein' ? 'Pending' : 'Beworben', name: m.richtung === 'ein' ? m.von_name ?? '' : '', email: m.richtung === 'ein' ? m.von_email : m.an_email?.split(', ')[0] ?? null }, m)}
+        />
+      )}
+      {infoOffen && ort && (
+        <PraxisInfo
+          praxis={ort} termine={jeOrt.get(ort.id)?.zeilen ?? []} mails={verlauf.length} route={route}
+          wege={{ car: wege[wegKey('car', ab, zielVon(ort))], bike: wege[wegKey('bike', ab, zielVon(ort))] }}
+          hatZuhause={!!ab} wegOk={wegOk} onWegErlauben={wegeErlauben} onZuhause={() => bearbeite(zuhause ?? { typ: 'zuhause', name: 'Zuhause' })}
+          onRoute={(art) => void routeUmschalten(art)} onStatus={status} onMail={() => setHandy(true)} onBearbeiten={() => bearbeite(ort)}
+          onZu={() => { setOrtId(null); setRoute(null) }}
+        />
+      )}
+      {bewerbung && (
+        <BewerbungFenster
+          praxen={praxen} gmail={gmail} vorlage={vorlage} unterlagen={unterlagen}
+          onVorlage={setVorlage} onBearbeiten={bearbeite} onNeuLaden={laden} onZu={() => setBewerbung(false)}
+        />
+      )}
+      {termin && !entwurf && (
+        <TerminFenster
+          key={termin.id ?? 'neu'} entwurf={termin} orte={orte} onAendern={setTermin}
+          onNeuerOrt={() => setEntwurf({ typ: 'ort' })}
+          onZu={() => setTermin(null)}
+          onFertig={(text, am) => {
+            setTermin(null)
+            const drin = am !== null && tage.includes(am)
+            if (drin) { setTag(am); setKat('woche') }
+            setMeldung(am === null || drin ? text : `${text}. Er liegt nicht in den nächsten sieben Tagen.`)
+            void ladeWoche()
+          }}
         />
       )}
       {entwurf && (
@@ -333,6 +512,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
             ersetze(o)
             setEntwurf(null)
             waehle(o.id)
+            setTermin((t) => t && { ...t, ortId: o.id, ort: o.adresse ? `${o.name}, ${o.adresse}` : o.name })
             if (quelle) {
               const r = await api(`/api/jobs/mail/${encodeURIComponent(quelle.id)}`, 'PATCH', { praxis_id: o.id })
               if (!r.ok) setMeldung(r.fehler)

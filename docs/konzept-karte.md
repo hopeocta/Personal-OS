@@ -1,99 +1,110 @@
-# Konzept: Die Karte als Hauptfenster
+# Konzept: Dein Leben als Karte
 
-Stand: 14.12.2026. **Vorschlag, noch nichts davon gebaut** (außer: Tab heißt „Karte“, Jobsuche läuft).
+Stand: 14.12.2026. Gebaut: Jobsuche, Woche auf der Karte, Praxis-Infos, Bewerbung an mehrere (siehe [jobsuche.md](jobsuche.md)).
+Alles Weitere hier ist **Planung**.
 
 ## Leitidee
 
-Die Karte ist der Hintergrund, alles andere liegt als Fenster darüber. Auf die Karte kommt nur, was einen Ort hat
-(Arbeit, Gym, Treffen, Praxen, Fotospots). Rezepte, Geld und Musik haben keinen Ort und öffnen sich als Fenster links.
+Die Karte ist die Startseite und der Ausgangspunkt für alles. Das alte Dashboard geht darin auf, alles im GTA-Stil.
+Dinge mit Ort stehen auf der Karte (Praxen, Gym, Strecken, Fotos, Treffen), alles andere öffnet sich als Fenster darüber.
 
-Drei Regeln, damit es leicht bleibt:
 1. **Ein Blick:** Was steht heute an, wo, wann muss ich los?
 2. **Zwei Klicks:** Jede häufige Aktion braucht höchstens zwei Klicks.
-3. **Eine Quelle:** Jede Information wird einmal eingetragen. Termine leben im Google Kalender, das OS zeigt und ändert sie.
+3. **Eine Quelle:** Jede Information wird einmal eingetragen. Termine leben im Google Kalender.
+4. **Das Spiel zählt selbst:** Quests haken sich aus echten Daten ab. Kein zusätzliches Eintragen für Punkte.
 
-## Was andere gut machen
+## Was aus dem alten Dashboard wird
 
-| Vorbild | Idee | Übernahme |
+| Bisher | Künftig auf der Karte |
+|---|---|
+| Home: Briefing, Aufgaben, Schlaf | Bereich „Heute“ |
+| Kalender | Wochenleiste (gebaut), Monatsansicht als Fenster |
+| Training, Analyse | Bereich „Sport“ mit Strecken auf der Karte, Analyse als Fenster |
+| Finanzen | Bereich „Geld“, große Zahl oben rechts |
+| Musik | Bereich „Hobbys“ |
+| Literatur, Marktsignale, Wissen | unter „Mehr“ |
+| Terminal | ausgeblendet (14.12.2026), Seite und Verbindung bleiben |
+
+Die alten Seiten bleiben erreichbar, bis ihr Inhalt umgezogen ist. Erst dann wird die Karte zur Startseite `/`.
+
+## Quests, Level, Erfolge
+
+| Baustein | Beispiel | Woher die Daten kommen |
 |---|---|---|
-| CalendarMap, Google Maps | Termine als Punkte auf der Karte | Termine mit Ort erscheinen für den gewählten Tag |
-| Apple Kalender | Wegzeit und „Zeit zum Losgehen“ | Wegzeit ab Zuhause am Termin |
-| Structured | Der Tag als eine senkrechte Zeitleiste | Ansicht „Heute“ am Handy |
-| Sunsama | Kurze geführte Planung | Sonntags die Woche in zwei Minuten prüfen |
-| Mealie, Tandoor | Rezepte direkt auf die Einkaufsliste, Mengen zusammengezählt | Mehrfachauswahl mit Portionen |
-| Orange Slice, Enveloop | Gehalt am Zahltag in Töpfe verteilen, „frei verfügbar“ zeigen | Geld-Fenster |
+| **Tagesquest** (höchstens 3) | „Gym um 19 Uhr“, „Etwas Neues kochen“ | Kalender, Trainingsplan, Aufgaben |
+| **Wochenquest** | „2 Krafteinheiten“, „3 Praxen anschreiben“ | Garmin, gesendete Bewerbungen |
+| **Hauptmission** | „Job finden“, „Triathlon“ mit Etappen | Bewerbungsstatus, Trainingsplan |
+| **Fähigkeiten mit Level** | Ausdauer, Kraft, Kochen, Fotografie, Musik, Karriere | Summe der erledigten Dinge |
+| **Erfolge** | „100 km geschwommen“, „10 Gerichte gekocht“, „Erste Zusage“ | einmalig, mit Banner wie bei „Job klar“ |
 
-Grundlage sind Suchergebnisse und App-Beschreibungen, die Apps wurden nicht selbst getestet.
+**Sport:** Strecken der letzten sieben Tage als Linien auf der Karte, letzter Gym-Besuch am Studio.
+Dazu „Gebiete aufdecken“: Wo du gelaufen oder gefahren bist, färbt sich die Karte.
+Bei schlechter Erholung (HRV, Schlaf) ist Ruhe die Quest, damit das Spiel nicht zum Übertraining treibt.
 
-## Aufbau am PC
+**Bewusst weggelassen:** Strafen, Ranglisten, Streaks, die bei einem freien Tag auf null fallen, und Punkte fürs bloße Öffnen der App.
 
-- **Links:** sechs Bereiche: Heute, Woche, Arbeit, Essen, Geld, Freizeit
-- **Mitte:** Karte mit den Orten des gewählten Tages
-- **Unten:** Leiste mit den nächsten sieben Tagen. Klick auf einen Tag zeigt dessen Orte
-- **Oben rechts:** eine Zahl, die zum Bereich passt (mögliche Jobs, frei verfügbares Geld)
-- Analyse, Terminal und Wissen bleiben erreichbar, aber unter „Mehr“
+### Woher die Ideen stammen
+- [LifeUp](https://www.androidauthority.com/best-life-rpg-apps-1037041/): eigene Fähigkeiten und Belohnungen statt fester Regeln
+- Habitica: Alltagsaufgaben als Quests
+- [Stride](https://apps.apple.com/us/app/stride-walking-running-game/id1526274172) und [Tiles](https://apps.apple.com/us/app/-/id6753957721): Karte durch Bewegung aufdecken
+- [Preprint der Lancaster University](https://eprints.lancs.ac.uk/236648/1/manuscript.pdf): negative Effekte einer Wettbewerbs-App fielen bei einer Variante zum Selbst-Erkunden geringer aus
+- [GTA 6](https://allthings.how/gta-6-activities-and-minigames-everything-you-can-do-in-leonida/): Fitness und Freizeit als Aktivitäten in der Welt (Presseberichte)
 
-## Aufbau am Handy (`/m`)
+Grundlage sind Suchergebnisse und App-Beschreibungen, die Apps wurden nicht getestet und die Studie nur in der Zusammenfassung der Suche gesehen.
 
-Vier Tabs und ein Plus: **Heute, Karte, (+), Einkauf, Mehr**.
-- **Heute:** Zeitleiste mit Terminen, Sport, Aufgaben. Schlaf klein darüber
-- **Karte:** gleiche Karte, Infos als Blatt von unten
-- **Plus:** Termin, Essen, Notiz, Einkauf, auch per Sprache (Spracheingabe gibt es schon)
-- **Einkauf:** Liste zum Abhaken im Laden
-- **Mehr:** Hermes, Geld, Training, Literatur, Marktsignale
+## Weltkarte und 3D
 
-Die lange Startseite wird damit kurz. Es geht nichts verloren, es zieht nur nach „Mehr“ um.
+- **3D-Gebäude:** gibt es schon. Ab nahem Zoom erscheinen Häuser als Silhouetten mit ungefähr echter Höhe
+- **Ganze Welt:** Die Kartendaten decken bereits die ganze Welt ab, nur eine Abdeckung blendet alles außerhalb von München aus. Sie muss weg
+- Die 3D-Häuser kämen dann weltweit mit. Nur für München einschalten ist möglich und spart am Handy Leistung
+- Einzelne Wahrzeichen als echte 3D-Modelle wären möglich, sind aber viel Aufwand für wenig Nutzen. Vorerst nicht
+- Weit herausgezoomt kann die Karte als Globus erscheinen (MapLibre ab Version 5)
 
-## Bereiche
+## Fotoalben und Adobe
 
-### Woche und Termine
-- Termine anlegen, ändern und löschen, dazu Serien („Gym, jeden Samstag 9 Uhr, FitX …“)
-- Jeder Termin kann einen gespeicherten Ort haben. „Wichtig“ macht den Punkt auf der Karte größer
-- Speicherort ist der Google Kalender, dadurch kommen Erinnerungen am iPhone ohne eigene Technik
-- Vorhanden: Termine lesen (iCal) und anlegen (`createCalendarEvent`). Fehlt: Serien, Ändern, Löschen, Ort
+- Ein Album ist ein Punkt auf der Karte („Rom 2025“), ein Klick öffnet die Bilder. Nah herangezoomt sitzen Fotos an ihrem Aufnahmeort
+- **Automatische Verbindung zu Lightroom: voraussichtlich nein.** Die Schnittstelle ist laut [Adobe](https://developer.adobe.com/lightroom/lightroom-api-docs/getting-started/authenticate-customers) nur für registrierte Partner, für private Projekte ist die Freigabe unklar
+- **Stattdessen:** Album in Lightroom als JPG mit Ortsdaten exportieren, im Dashboard hineinziehen. Der Standort wird aus dem Bild gelesen. Bilder ohne Standort setzt man per Klick auf die Karte
+- Gespeichert werden nur verkleinerte Bilder in einem privaten Speicher, Originale bleiben in Lightroom
+- Photoshop braucht keine Anbindung. Fotografie zählt als Fähigkeit: Album angelegt, Fotospot besucht
+
+## Weitere Bereiche
 
 ### Essen
-- Rezepte mit Zutaten, Mengen, Portionen und Schlagworten
-- Mehrere Rezepte anklicken, Portionen einstellen, „Auf die Einkaufsliste“
-- Gleiche Zutaten werden per Code addiert, sortiert nach Supermarkt-Bereich. Keine KI, keine Kosten
-- Liste kommt per Telegram aufs Handy und steht im Tab „Einkauf“ zum Abhaken
-- Vorhanden: Einkaufsliste per Telegram (`knowledge_entries`, `source='einkauf'`), sie wird weiterverwendet
-- Optional: Rezept aus Link oder Foto einlesen (Claude Haiku, nur auf Klick)
+- Rezepte mit Zutaten, Mengen, Portionen. Mehrere anklicken, Portionen einstellen, „Auf die Einkaufsliste“
+- Gleiche Zutaten werden per Code addiert, keine KI, keine Kosten. Die Liste kommt per Telegram und steht am Handy zum Abhaken
+- Vorhanden: Einkaufsliste per Telegram (`knowledge_entries`, `source='einkauf'`)
 
 ### Arbeit
-- Heute: Jobsuche. Mit einer Zusage wird aus der Praxis dein Arbeitsplatz
-- Arbeitszeiten als Serie oder Dienstplan, Wegzeit, Stunden pro Woche, Urlaubstage
+- Mit einer Zusage wird aus der Praxis dein Arbeitsplatz: Arbeitszeiten als Serie, Wegzeit, Stunden, Urlaubstage
 
 ### Geld
-- Am Zahltag das Gehalt auf selbst festgelegte Töpfe verteilen (z.B. Miete, Sparen, Freizeit)
-- Eine große Zahl: frei verfügbar bis Monatsende
-- Ausgaben kommen aus der vorhandenen Revolut-Anbindung. Das OS überweist nichts
-- Einschränkung: Die Bankverbindung muss etwa alle 90 Tage erneuert werden
+- Am Zahltag das Gehalt auf selbst festgelegte Töpfe verteilen, dazu eine große Zahl: frei verfügbar bis Monatsende
+- Ausgaben kommen aus der Revolut-Anbindung (Anmeldung etwa alle 90 Tage erneuern). Das OS überweist nichts
 
-### Freizeit
-- Sport: letzter Gym-Besuch, Garmin-Strecken der letzten sieben Tage, geplante Einheiten
-- Fotografie: Fotospots auf der Karte mit Notiz und bester Tageszeit
-- Musik: aktuelle Projekte als Fenster (vorhanden)
+### Handy (`/m`)
+- Vier Tabs und ein Plus: **Heute, Karte, (+), Einkauf, Mehr**. Heute ist eine Zeitleiste mit Terminen und Quests
 
 ## Reihenfolge
 
-| Stufe | Inhalt | Warum an dieser Stelle |
+| Stufe | Inhalt | Stand |
 |---|---|---|
-| 1 | Woche auf der Karte, Serien, Orte an Terminen | Arbeit, Sport und Treffen bauen darauf auf |
-| 2 | Rezepte und Einkaufsliste | Unabhängig, sofort im Alltag nützlich |
-| 3 | Handy: neue Tabs, Heute als Zeitleiste, Karte | Braucht Stufe 1 und 2 als Inhalt |
-| 4 | Sport und Fotospots auf der Karte | Daten sind größtenteils da |
-| 5 | Arbeit und Geld | Erst sinnvoll mit Job und Gehalt |
+| 1 | Woche auf der Karte, Termine, Serien, Praxis-Infos, Bewerbungen | gebaut |
+| 2 | Karte wird Startseite: Bereich „Heute“, ganze Welt, alte Seiten umziehen | offen |
+| 3 | Sport und Quests: Strecken, Level, Erfolge | offen |
+| 4 | Rezepte und Einkaufsliste | offen |
+| 5 | Fotoalben auf der Weltkarte | offen |
+| 6 | Handy im neuen Stil | offen |
+| 7 | Arbeit und Geld | sinnvoll mit Job und Gehalt |
 
-Nach jeder Stufe: testen und eine Woche benutzen, dann entscheiden, ob die nächste noch passt.
+Nach jeder Stufe: testen, benutzen, dann entscheiden, ob die nächste noch passt.
 
 ## Laufende Kosten
 
-Stufen 1 bis 5 brauchen im Betrieb keine KI. Kosten entstehen nur auf Klick: Praxis-Recherche (4 bis 7 Cent)
-und später eventuell Rezept-Import (geschätzt unter 1 Cent). Alles andere nutzt vorhandene Dienste.
+Alle Stufen laufen ohne KI. Kosten entstehen nur auf Klick: Praxis-Recherche (4 bis 7 Cent pro Praxis), später eventuell Rezept-Import.
 
 ## Offene Entscheidungen
 
-- [ ] Mit welcher Stufe anfangen?
-- [ ] In welchem FitX samstags um 9 Uhr?
-- [ ] Soll die Handy-Version den dunklen GTA-Stil der Karte bekommen oder hell bleiben?
+- [ ] Welches FitX ist dein Stammstudio?
+- [ ] Welche Fähigkeiten sollen ein Level haben?
+- [ ] Handy ebenfalls dunkel im GTA-Stil? („alles im GTA-Stil“ spricht dafür)

@@ -89,6 +89,9 @@
 | `jobs/mail`, `jobs/mail/[id]` | POST/PATCH | Mail senden, gelesen markieren, zuordnen | ✅ jobsuche.md |
 | `jobs/recherche` | POST | Kontaktdaten und Leistungen einer Praxis suchen (Sonnet + Websuche, nur auf Klick) | ✅ jobsuche.md |
 | `jobs/sync` | POST | Mails jetzt abrufen | ✅ jobsuche.md |
+| `jobs/unterlagen` | POST/DELETE | Bewerbungsunterlagen hochladen, löschen | ✅ jobsuche.md |
+| `jobs/vorlage` | PUT | Bewerbungsentwurf speichern | ✅ jobsuche.md |
+| `termine`, `termine/[id]` | GET/POST/PATCH/DELETE | Termine im Google Kalender lesen, anlegen, ändern, löschen | ✅ jobsuche.md |
 | `cron/job-mails` | GET (Cron) | **06:00 UTC** — Praxis-Mails abrufen | ✅ jobsuche.md |
 
 ### Telegram & Briefings
@@ -162,6 +165,9 @@
 | `imageToDocPdf.ts` | Foto → sauberes Dokument-PDF (sharp + pdf-lib) | 🟡 ingestion.md |
 | `obsidian.ts` / `obsidianPaths.ts` | Logbuch-Schreiber (`appendToDailyLog`) / zentrale Vault-Pfade | ✅ obsidian.md |
 | `calendar.ts` | iCal lesen (`ical.js`) + `isExamEvent`/`isTrainingEvent` | 🟡 |
+| `termine.ts` | Termine für die Karte: Google-API, sonst iCal, dazu Garmin und Trainingsplan | ✅ jobsuche.md |
+| `trainingEvents.ts` | Geplante Einheiten als Kalendereinträge (Kalender und Karte) | ✅ |
+| `mailFormat.ts`, `unterlagen.ts` | E-Mail bauen, Bewerbungsunterlagen | ✅ jobsuche.md |
 | `googleCalendar.ts` | Google-Calendar-Event **erstellen** (Service-Account, Telegram „Kalender") | ⚠️ |
 | `garminClient.ts` / `garminWellness.ts` | Garmin-Connect-Login + Wellness-Datenabruf | ✅ garmin-sync.md |
 | `telegramSend.ts` | Telegram-`sendMessage`-Helfer | 🟡 |

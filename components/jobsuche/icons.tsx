@@ -11,6 +11,8 @@ export const ICON = {
   sack: '<path fill-rule="evenodd" d="M8 1.500h8L14.500 6h-5zM9 7.500h6c4 3 6 6.500 6 9.500 0 3.500-3 5.500-9 5.500S3 20.500 3 17c0-3 2-6.500 6-9.500zm2.200 2v1.300c-1.500.3-2.400 1.200-2.400 2.500 0 1.700 1.400 2.200 2.800 2.500 1 .2 1.500.4 1.500.9s-.5.8-1.200.8c-.9 0-1.400-.4-1.500-1.100H8.600c.1 1.500 1 2.400 2.600 2.700v1.300h1.600v-1.300c1.500-.2 2.500-1.100 2.500-2.600 0-1.700-1.400-2.200-2.800-2.500-1-.2-1.500-.4-1.500-.9 0-.4.400-.7 1.100-.7s1.200.3 1.300 1h1.700c-.1-1.400-.9-2.300-2.300-2.600V9.500z"/>',
   kreuz: '<path d="m5 2.500 7 7 7-7L21.500 5l-7 7 7 7-2.500 2.500-7-7-7 7L2.500 19l7-7-7-7z"/>',
   brief: '<path d="M1.5 4.500h21L12 13zM1.500 7.500 12 16l10.500-8.500v12h-21z"/>',
+  nadel: '<path fill-rule="evenodd" d="M12 1.500c4.400 0 7.500 3.200 7.500 7.300 0 5-5 9.700-7.500 13.700C9.500 18.500 4.500 13.800 4.500 8.800c0-4.100 3.100-7.300 7.500-7.300zm0 4.300a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>',
+  kalender: '<path fill-rule="evenodd" d="M6 1.500h3V4h6V1.500h3V4h3.500v18h-19V4H6zM5.500 10v9h13v-9z"/>',
   plus: '<path d="M9.500 2h5v7.500H22v5h-7.500V22h-5v-7.500H2v-5h7.500z"/>',
 } as const
 export type IconName = keyof typeof ICON
@@ -32,6 +34,7 @@ export const BRIEF: Aussehen = { f: '#f3c14b', i: TINTE, icon: 'brief' }
 export function aussehen(o: Pick<JobOrt, 'typ' | 'status'>): Aussehen {
   if (o.typ === 'zuhause') return { f: '#3fe0c5', i: TINTE, icon: 'haus' }
   if (o.typ === 'fitx') return { f: '#b7c0fb', i: TINTE, icon: 'hantel' }
+  if (o.typ === 'ort') return { f: '#f7a56b', i: TINTE, icon: 'nadel' }
   return STATUS_LOOK[o.status]
 }
 

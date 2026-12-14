@@ -1,6 +1,6 @@
 import { google } from 'googleapis'
 
-function getAuth() {
+export function getAuth() {
   const keyJson = process.env.GOOGLE_SERVICE_ACCOUNT_KEY
   if (!keyJson) throw new Error('GOOGLE_SERVICE_ACCOUNT_KEY ist nicht gesetzt')
   return new google.auth.GoogleAuth({

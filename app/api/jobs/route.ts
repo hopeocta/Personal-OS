@@ -27,7 +27,8 @@ export async function POST(req: NextRequest) {
     zeilen.push({
       typ: 'praxis', status: 'Offen', adresse: null, lat: null, lng: null, website: null, email: null,
       telefon: null, ansprechpartner: null, fahrtweg: null, leistungen: null, notizen: null,
-      interview_am: null, google_url: null, ...felder,
+      interview_am: null, google_url: null,
+      oeffnungszeiten: null, quelle: null, recherchiert_am: null, ...felder,
     })
   }
 

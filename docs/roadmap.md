@@ -9,9 +9,17 @@ Stand: 14.12.2026
 
 ## 🔜 Offen
 
-### 🗺️ Karte als Hauptfenster: Konzept liegt vor, wartet auf Entscheidung (14.12.2026)
+### 🗺️ Karte als Startseite, alles im GTA-Stil (Stand 14.12.2026)
 
-Vorschlag mit fünf Stufen in [konzept-karte.md](konzept-karte.md): Woche auf der Karte, Rezepte + Einkaufsliste, Handy, Sport/Fotospots, Arbeit + Geld.
+Plan in [konzept-karte.md](konzept-karte.md).
+- [x] Stufe 1: Woche auf der Karte, Termine, Serien, Praxis-Infos, Bewerbung an mehrere
+- [ ] Termine mit echtem Google-Schlüssel testen (anlegen, Serie ändern, löschen)
+- [ ] Stufe 2: Karte wird Startseite, Bereich „Heute“, ganze Welt
+- [ ] Stufe 3: Sport und Quests (Strecken, Level, Erfolge)
+- [ ] Stufe 4: Rezepte und Einkaufsliste
+- [ ] Stufe 5: Fotoalben auf der Weltkarte (Export aus Lightroom)
+- [ ] Stufe 6: Handy im neuen Stil
+- [ ] Stufe 7: Arbeit und Geld
 
 ### 🦷 Jobsuche (`/jobsuche`) im GTA-6-Stil — in Arbeit (Stand 14.12.2026)
 
@@ -34,7 +42,8 @@ Freigegebener Entwurf: `docs/entwuerfe/gta-style.html` (Beispieldaten).
 - [x] Seite gebaut und lokal im Browser getestet, Tab JOBSUCHE ergänzt (14.12.2026), Doku in `docs/jobsuche.md`
 - [x] Gmail verbunden, Mail-Abruf mit echten Mails getestet (14.12.2026)
 - [x] Takeout-Import: 39 Praxen importiert (14.12.2026)
-- [ ] Mit echten Daten testen: Mail-Versand, Route
+- [x] Route und Fahrzeiten getestet (14.12.2026)
+- [ ] Mit echten Daten testen: Mail-Versand mit Anhang
 - [ ] **Training auf der Karte (Wunsch 14.12.2026):** letzter Fitnessbesuch sichtbar, dazu die Garmin-Aktivitäten der letzten 7 Tage (rollierend), mit Auswahl, welche angezeigt werden
   - Quelle: `garmin_activities` mit `user_id='me'`. Fitness = `strength_training`. Seite liest nur aus Supabase
   - Strecke einer Aktivität: bestehende Route `/api/garmin/activity-route/[id]` prüfen

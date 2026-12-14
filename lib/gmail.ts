@@ -1,5 +1,7 @@
 import 'server-only'
 import { google, gmail_v1 } from 'googleapis'
+import { Readable } from 'node:stream'
+import { baueMail, type Anhang } from '@/lib/mailFormat'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
 
 // Bei diesen Anbietern zählt nur die genaue Adresse, nicht die Domain.
@@ -222,11 +224,6 @@ export async function syncMails(): Promise<{ neu: number }> {
   }
 }
 
-export type Anhang = { name: string; typ: string; base64: string }
-
-const b64 = (s: string) => Buffer.from(s, 'utf8').toString('base64')
-const inZeilen = (s: string) => s.replace(/(.{76})/g, '$1\r\n')
-
 export async function sendeMail(p: {
   an: string
   betreff: string
@@ -247,35 +244,15 @@ export async function sendeMail(p: {
     referenz = String(data?.rfc_message_id ?? '').replace(/[\r\n]/g, '')
   }
 
-  const grenze = `pos-${crypto.randomUUID()}`
-  const zeilen = [
-    `To: ${p.an}`,
-    `Subject: =?UTF-8?B?${b64(p.betreff)}?=`,
-    ...(referenz ? [`In-Reply-To: ${referenz}`, `References: ${referenz}`] : []),
-    'MIME-Version: 1.0',
-    `Content-Type: multipart/mixed; boundary="${grenze}"`,
-    '',
-    `--${grenze}`,
-    'Content-Type: text/plain; charset=UTF-8',
-    'Content-Transfer-Encoding: base64',
-    '',
-    inZeilen(b64(p.text)),
-    ...p.anhaenge.flatMap((a) => [
-      `--${grenze}`,
-      `Content-Type: ${a.typ}`,
-      'Content-Transfer-Encoding: base64',
-      `Content-Disposition: attachment; filename*=UTF-8''${encodeURIComponent(a.name)}`,
-      '',
-      inZeilen(a.base64),
-    ]),
-    `--${grenze}--`,
-  ]
+  const roh = baueMail({ an: p.an, betreff: p.betreff, text: p.text, referenz, anhaenge: p.anhaenge })
 
   let id: string
   try {
     const { data } = await gmail.users.messages.send({
       userId: 'me',
-      requestBody: { raw: Buffer.from(zeilen.join('\r\n')).toString('base64url'), threadId },
+      requestBody: { threadId },
+      // Als Datei-Upload, denn im Feld `raw` sind nur wenige MB erlaubt.
+      media: { mimeType: 'message/rfc822', body: Readable.from([roh]) },
     })
     id = data.id ?? ''
   } catch (err) {

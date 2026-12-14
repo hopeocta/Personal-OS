@@ -78,13 +78,57 @@
 .g-info-kopf .g-ic{width:34px;height:34px}
 .gta .g-info h3{font-size:24px;line-height:1;text-wrap:balance}
 .gta .g-info p{margin-bottom:5px}
-.g-info-fuss{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-top:9px;font:400 17px/1 var(--kopf)}
-.g-info-fuss b{font-weight:400;color:var(--f)}
 
-.g-tasten{position:absolute;right:24px;bottom:48px;display:grid;gap:11px;justify-items:end;z-index:3}
+.g-tasten{position:absolute;right:24px;bottom:146px;display:grid;gap:11px;justify-items:end;z-index:3}
 .gta .g-tasten button{display:flex;align-items:center;gap:10px;font:400 20px/1 var(--kopf);-webkit-text-stroke:4px #222c;paint-order:stroke fill}
 .g-tasten kbd{-webkit-text-stroke:0;min-width:24px;height:24px;border-radius:50%;background:#fff;color:var(--tinte);display:grid;place-items:center;font:500 12px/1 var(--text)}
 .gta .g-tasten button:not(:disabled):hover{color:var(--pink)}
+
+/* Praxis lesen, Unterlagen, Bewerbung an mehrere */
+.g-praxis>header h2{flex:1;min-width:0;overflow-wrap:anywhere}
+.gta .g-fenster h3{font-size:20px;line-height:1;margin-bottom:8px}
+.g-praxis dl{margin:0;display:grid;gap:12px}
+.g-praxis dt{font-size:13px;color:var(--matt)}
+.g-praxis dd{margin:1px 0 0;white-space:pre-line;overflow-wrap:anywhere;font-weight:400}
+.gta .g-weg-knopf{display:grid;gap:3px;text-align:left;padding:11px 12px;background:#ffffff1f}
+.gta .g-weg-knopf:hover{background:#ffffff38}
+.gta .g-weg-knopf[aria-pressed=true]{background:var(--tuerkis);color:var(--tinte)}
+.g-weg-knopf b{font:400 27px/1 var(--kopf)}.g-weg-knopf span{font-size:14px;font-weight:400}.g-weg-knopf small{font-size:12px;opacity:.85}
+.g-hinweis{background:#f3c14b26;padding:10px 12px}
+.g-unterlagen{display:grid;gap:6px}
+.g-unterlagen>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.g-unterlagen .g-haken{min-width:0;overflow-wrap:anywhere}.g-unterlagen .g-haken span{min-width:0}.g-unterlagen small{opacity:.75}
+.gta .g-unterlagen .g-link{font-size:13px;flex:none}
+.g-anhang.dunkel{background:#ffffff24;border-radius:0;padding:10px 12px;font-size:14px}
+.g-ohne summary{cursor:pointer;padding:10px 0;color:var(--matt)}
+.g-fuss-text{padding:0 18px}.g-fuss-text p{padding:10px 0 0}
+.gta .g-tippen textarea.lang{height:min(220px,24vh)}
+
+.g-tippen .g-unterlagen{max-height:96px;overflow:auto;gap:2px}
+
+/* Woche: Leiste unten, Termine links, Punkte auf der Karte */
+.g-woche{position:absolute;left:0;right:0;bottom:0;height:108px;background:var(--glas);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));z-index:4}
+.mit-menue .g-woche{left:350px}
+.gta .g-woche button{position:relative;display:flex;flex-direction:column;gap:5px;text-align:left;padding:10px 11px 8px;border-top:3px solid transparent;border-left:1px solid #ffffff17;min-width:0;overflow:hidden}
+.gta .g-woche button:hover{background:#ffffff1c}
+.gta .g-woche button[aria-pressed=true]{border-top-color:var(--pink);background:#ffffff2b}
+.g-woche :focus-visible{outline-offset:-3px!important}
+.g-woche b{font:400 20px/1 var(--kopf)}.g-woche i{font-style:normal;color:var(--matt)}
+.g-woche-liste{display:grid;gap:1px}
+.g-woche small{font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e4e3ee}
+.g-woche small.wichtig{color:var(--gelb)}.g-woche em{font-style:normal;font-weight:500}
+.g-woche-zahl{display:none}
+.g-termin time{flex:none;width:62px;font:400 19px/1 var(--kopf)}
+.g-termin .g-weg{color:var(--tuerkis);opacity:1}.g-termin.an .g-weg{color:inherit}
+.gta .g-pin.gross{width:48px;height:48px;border-width:4px;border-radius:13px;padding:6px;box-shadow:0 0 0 3px var(--gelb)}
+.gta .g-pin.rund.gross{border-radius:50%}
+.gta .g-pin.blass{filter:grayscale(.8) opacity(.45)}
+.gta .g-info p.g-info-termin{color:var(--gelb);font-weight:400}
+.gta .maplibregl-ctrl-bottom-right,.gta .maplibregl-ctrl-bottom-left{bottom:108px}
+.g-haken{display:flex;align-items:center;gap:10px;min-height:28px;cursor:pointer}
+.g-haken input{width:18px;height:18px;accent-color:var(--pink);flex:none}
+.gta .g-feld select{background:#3b3959;border:1px solid #ffffff38;padding:9px 10px;color:#fff;font-size:15px;width:100%;min-width:0;border-radius:0}
+.gta .g-feld input:disabled{opacity:.5}
 
 /* Fenster zum Eingeben und Importieren */
 .g-fenster{position:absolute;right:20px;top:82px;bottom:20px;width:min(440px,calc(100vw - 24px));background:var(--glas2);border-top:3px solid var(--pink);z-index:6;display:flex;flex-direction:column}
@@ -134,7 +178,7 @@
 .gta .g-leer{margin:auto;text-align:center;color:#5f5c72;max-width:24ch}
 .g-tippen{display:grid;gap:8px;padding:10px 12px 14px;background:#fff;font-weight:400;font-size:13.5px}
 .g-tippen code{background:#e2dfea}
-.gta .g-tippen input:not([type=file]),.gta .g-tippen textarea{border:1px solid #bdb8cb;border-radius:12px;padding:8px 11px;font-size:14px;background:#fff;width:100%}
+.gta .g-tippen input:not([type=file],[type=checkbox]),.gta .g-tippen textarea{border:1px solid #bdb8cb;border-radius:12px;padding:8px 11px;font-size:14px;background:#fff;width:100%}
 .g-tippen textarea{height:96px;resize:none}
 .g-anhang{position:relative;overflow:hidden;font-size:13px;background:#e2dfea;border-radius:10px;padding:7px 11px;cursor:pointer;text-overflow:ellipsis;white-space:nowrap}
 .g-anhang input{position:absolute;inset:0;opacity:0;cursor:pointer}
@@ -155,7 +199,12 @@
   .g-index:not(.zu){width:100%;top:auto;height:48vh}
   .g-index:not(.zu) .g-rail{padding-top:50px}.g-innen{margin-top:48px}.gta .g-innen h1{top:13px}
   .g-index:not(.zu)~.g-tasten{bottom:calc(48vh + 12px);right:12px;gap:7px}.gta .g-tasten button{font-size:17px}
-  .gta .g-popup{display:none}.g-stand{right:14px;top:78px}
+  .gta .g-popup{display:none}.g-stand{right:14px;top:130px}
+  .g-woche,.mit-menue .g-woche{left:0;top:66px;bottom:auto;height:54px}
+  .gta .g-woche button{align-items:center;padding:8px 2px;border-left:0}.g-woche b{font-size:17px;text-align:center}.g-woche-liste{display:none}
+  .g-woche-zahl{display:block;min-width:7px;height:7px;border-radius:50%;background:var(--tuerkis);font-size:0}.g-woche-zahl.wichtig{background:var(--gelb)}
+  .g-index.zu{top:132px}.g-tasten{bottom:40px}.gta .g-rail button{height:42px}
+  .gta .maplibregl-ctrl-bottom-right,.gta .maplibregl-ctrl-bottom-left{bottom:0}.gta .g-feld select{font-size:16px}
   .g-handy{right:calc(50% - 168px);width:336px}.g-fenster{right:12px;top:74px;bottom:12px}
   .gta .g-feld input,.gta .g-feld textarea,.gta .g-tippen input,.gta .g-tippen textarea{font-size:16px}
 }

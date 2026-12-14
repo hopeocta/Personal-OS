@@ -240,6 +240,32 @@ export type CalendarEvent = {
   sport?: string;    // run | bike | swim | strength | brick (für Farbcodierung)
 };
 
+// Karte: Termine aus dem Google Kalender, Garmin und dem Trainingsplan
+export type Wiederholung = '' | 'taeglich' | 'werktags' | 'woechentlich' | 'zweiwoechentlich' | 'monatlich';
+
+export type Termin = {
+  id: string;
+  titel: string;
+  tag: string;            // erster Tag, JJJJ-MM-TT in Berliner Zeit
+  bisTag: string;         // letzter Tag, eingeschlossen
+  von: string | null;     // HH:MM, null = ganztägig
+  bis: string | null;
+  ort: string | null;     // Text aus dem Kalender
+  ortId: string | null;   // jobsuche_orte.id
+  wichtig: boolean;
+  notiz: string | null;
+  quelle: 'google' | 'garmin' | 'training';
+  aenderbar: boolean;
+  serieId: string | null; // gesetzt, wenn der Termin Teil einer Serie ist
+};
+
+export type TerminEingabe = Pick<Termin, 'titel' | 'tag' | 'von' | 'bis' | 'ort' | 'ortId' | 'wichtig' | 'notiz'> & {
+  wiederholung: Wiederholung;
+  serieBis: string | null;
+};
+
+export type TerminWoche = { termine: Termin[]; schreibbar: boolean; hinweis: string | null };
+
 // Finanzen — Revolut-Import
 export type RevolutTransaction = {
   id: string;
@@ -328,7 +354,7 @@ export type MarktSignal = {
   review_date: string | null;
 };
 
-export type JobOrtTyp = 'praxis' | 'fitx' | 'zuhause';
+export type JobOrtTyp = 'praxis' | 'fitx' | 'zuhause' | 'ort';
 export type JobStatus = 'Offen' | 'Beworben' | 'Pending' | 'Angebot' | 'Absage';
 
 export type JobOrt = {
@@ -348,6 +374,9 @@ export type JobOrt = {
   notizen: string | null;
   interview_am: string | null;
   google_url: string | null;
+  oeffnungszeiten: string | null;
+  quelle: string | null;           // Seite, von der die recherchierten Infos stammen
+  recherchiert_am: string | null;
 };
 
 export type JobMail = {
@@ -371,8 +400,16 @@ export type GmailStatus = {
 } | null;
 
 /** Ergebnis der Web-Recherche zu einer Praxis. */
-export type JobRecherche = Pick<JobOrt, 'website' | 'email' | 'telefon' | 'ansprechpartner' | 'adresse' | 'leistungen'> & {
-  quelle: string | null;
-};
+export type JobRecherche = Pick<JobOrt, 'website' | 'email' | 'telefon' | 'ansprechpartner' | 'adresse' | 'leistungen' | 'oeffnungszeiten' | 'quelle'>;
 
-export type JobDaten = { orte: JobOrt[]; mails: JobMail[]; gmail: GmailStatus };
+/** Hinterlegte Bewerbungsunterlage (Lebenslauf, Approbation, Zeugnis). */
+export type Unterlage = { name: string; groesse: number };
+export type JobVorlage = { betreff: string; text: string };
+
+export type JobDaten = {
+  orte: JobOrt[];
+  mails: JobMail[];
+  gmail: GmailStatus;
+  vorlage: JobVorlage;
+  unterlagen: Unterlage[] | null; // null = Speicher gerade nicht erreichbar
+};

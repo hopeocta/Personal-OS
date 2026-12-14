@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { sendeMail, type Anhang } from '@/lib/gmail'
+import { sendeMail } from '@/lib/gmail'
+import type { Anhang } from '@/lib/mailFormat'
+import { holeUnterlagen, pruefeName } from '@/lib/unterlagen'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
 
-export const maxDuration = 30
+export const maxDuration = 60
 
 const MAX_ANHANG = 4_000_000 // base64-Zeichen, Vercel erlaubt 4,5 MB pro Anfrage
+const MAX_GESAMT = 24_000_000 // base64-Zeichen (18 MB Dateien), Gmail nimmt höchstens 25 MB pro Mail
 
 /** Verschickt eine echte E-Mail. Nur durch Klick auf „Senden" ausgelöst. */
 export async function POST(req: NextRequest) {
@@ -29,9 +32,20 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Anhänge sind zusammen größer als 3 MB' }, { status: 413 })
   }
 
+  const namen: string[] = []
+  for (const n of Array.isArray(b.unterlagen) ? b.unterlagen : []) {
+    const name = pruefeName(n)
+    if (!name) return NextResponse.json({ error: 'Unbekannte Unterlage' }, { status: 400 })
+    namen.push(name)
+  }
+
   try {
+    const alle = [...(await holeUnterlagen(namen)), ...anhaenge]
+    if (alle.reduce((s, a) => s + a.base64.length, 0) > MAX_GESAMT) {
+      return NextResponse.json({ error: 'Alle Anhänge zusammen sind größer als 18 MB' }, { status: 413 })
+    }
     await sendeMail({
-      an, betreff, text, anhaenge,
+      an, betreff, text, anhaenge: alle,
       praxisId: typeof b.praxis_id === 'string' ? b.praxis_id : null,
       antwortAuf: typeof b.antwort_auf === 'string' ? b.antwort_auf : null,
     })
