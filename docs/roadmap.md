@@ -29,6 +29,13 @@ Leistungsangebot, Fahrtweg, Termine + Bewerbungsversand — alles an einem Ort s
 - [ ] **Phase 3 — Calendar:** Interview-Datum-Feld → automatisches Event via bestehende `createCalendarEvent()`.
 - [ ] **Phase 4 — Gmail-Versand:** Google-Cloud-OAuth-Setup (Consent-Screen, Client-ID/Secret, Refresh-Token — manueller Schritt durch Nutzer) + Route zum Senden mit Anhang + Button „Bewerbung senden" im Dashboard.
 
+**Google-Cloud-Setup für Phase 4 (Stand 14.12.2026, Phasen 1–3 brauchen es nicht):**
+- [x] Google-Cloud-Projekt vorhanden (Testzeitraum, kein Upgrade nötig)
+- [ ] Gmail-API aktivieren (APIs & Dienste → Bibliothek → Gmail API → Aktivieren)
+- [ ] Google Auth Platform: App `Personal OS`, Zielgruppe „Extern", danach „App veröffentlichen" (im Status „Test" läuft der Refresh-Token nach 7 Tagen ab)
+- [ ] Clients → Client erstellen → Typ „Desktop-App"; JSON außerhalb des Repos speichern, nie committen
+- [ ] Login-Skript für den Refresh-Token bauen (Scope `gmail.send`), Werte in `.env.local` + Vercel eintragen
+
 **Offen bis Baustart:** Obsidian-Pfad zum Lebenslauf/Anschreiben-Anhang.
 
 ### ⏭️ Direkt für die nächste Session
