@@ -261,7 +261,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
                 <button key={m.thread_id} type="button" className={`g-zeile${m.thread_id === thread ? ' an' : ''}`} onClick={() => { setOrtId(null); setRoute(null); setThread(m.thread_id); setHandy(true) }}>
                   <Kachel a={BRIEF} />
                   {!m.gelesen && <span className="g-punkt" />}
-                  <span className="name">{m.von_name ?? m.von_email}<small>{m.betreff}</small></span>
+                  <span className="name">{m.richtung === 'aus' ? `An: ${m.an_email ?? 'unbekannt'}` : m.von_name ?? m.von_email}<small>{m.betreff}</small></span>
                 </button>
               ))
               : leer('Hier landen Mails, die nach einer Praxis aussehen, aber noch keiner zugeordnet sind.'))}
@@ -298,7 +298,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
           key={thread ?? ortId}
           praxis={thread ? null : ort} mails={verlauf} praxen={praxen} gmail={gmail}
           onStatus={status} onBearbeiten={() => ort && bearbeite(ort)} onNeuLaden={laden} onZu={() => setHandy(false)}
-          onAnlegen={(m) => bearbeite({ typ: 'praxis', status: 'Pending', name: m.von_name ?? '', email: m.richtung === 'ein' ? m.von_email : m.an_email }, m)}
+          onAnlegen={(m) => bearbeite({ typ: 'praxis', status: m.richtung === 'ein' ? 'Pending' : 'Beworben', name: m.richtung === 'ein' ? m.von_name ?? '' : '', email: m.richtung === 'ein' ? m.von_email : m.an_email?.split(', ')[0] ?? null }, m)}
         />
       )}
       {entwurf && (

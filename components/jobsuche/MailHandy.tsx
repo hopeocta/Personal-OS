@@ -29,7 +29,7 @@ export function MailHandy({ praxis, mails, praxen, gmail, onStatus, onBearbeiten
 }) {
   const eingang = mails.filter((m) => m.richtung === 'ein').at(-1)
   const letzte = mails.at(-1)
-  const an = praxis?.email ?? eingang?.von_email ?? ''
+  const an = praxis?.email ?? eingang?.von_email ?? letzte?.an_email?.split(', ')[0] ?? ''
   const [betreff, setBetreff] = useState(
     letzte?.betreff ? `Re: ${letzte.betreff.replace(/^(re|aw):\s*/i, '')}` : 'Bewerbung als Assistenzzahnarzt',
   )
@@ -67,7 +67,7 @@ export function MailHandy({ praxis, mails, praxen, gmail, onStatus, onBearbeiten
       <div className="g-handy-kopf">
         <Kachel a={praxis ? aussehen(praxis) : BRIEF} />
         <div>
-          <h3>{praxis?.name ?? eingang?.von_name ?? eingang?.von_email ?? 'Unbekannt'}</h3>
+          <h3>{praxis?.name ?? eingang?.von_name ?? (an || 'Unbekannt')}</h3>
           <small>{an || 'Keine E-Mail-Adresse'}</small>
         </div>
         <button type="button" className="g-zu" onClick={onZu} aria-label="Handy weglegen">×</button>

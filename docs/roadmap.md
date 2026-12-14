@@ -28,7 +28,8 @@ Freigegebener Entwurf: `docs/entwuerfe/gta-style.html` (Beispieldaten).
 
 **Nächste Session:**
 - [x] Seite gebaut und lokal im Browser getestet, Tab JOBSUCHE ergänzt (14.12.2026), Doku in `docs/jobsuche.md`
-- [ ] Mit echten Daten testen: Takeout-Import, Mail-Abruf und Versand, Route
+- [x] Gmail verbunden, Mail-Abruf mit echten Mails getestet (14.12.2026)
+- [ ] Mit echten Daten testen: Takeout-Import, Mail-Versand, Route
 - [ ] **Training auf der Karte (Wunsch 14.12.2026):** letzter Fitnessbesuch sichtbar, dazu die Garmin-Aktivitäten der letzten 7 Tage (rollierend), mit Auswahl, welche angezeigt werden
   - Quelle: `garmin_activities` mit `user_id='me'`. Fitness = `strength_training`. Seite liest nur aus Supabase
   - Strecke einer Aktivität: bestehende Route `/api/garmin/activity-route/[id]` prüfen
