@@ -38,7 +38,7 @@ Freigegebener Entwurf: `docs/entwuerfe/gta-style.html` (Beispieldaten).
 
 **Danach:**
 - [x] Button „Infos recherchieren“ (14.12.2026)
-- [ ] Interview → Google Calendar
+- [ ] Interview → Google Calendar (zurückgestellt, bis es Interview-Termine gibt)
 - [ ] Restliches Dashboard im GTA-Stil
 
 **Konten (geklärt 14.12.2026):** Bewerbungen laufen komplett über das private Gmail-Konto des Nutzers (senden und empfangen, dort liegt auch das Angebot), **nicht** über hopeocta. Nur Google Maps / Takeout kommt von hopeocta. Bei `gmail-login.mjs` das private Konto auswählen.

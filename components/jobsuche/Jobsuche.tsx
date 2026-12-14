@@ -19,7 +19,7 @@ type KatId = 'ich' | 'praxen' | 'angebote' | 'post' | 'sport'
 const KATEGORIEN: { id: KatId; titel: string; icon: IconName; farbe: string }[] = [
   { id: 'praxen', titel: 'Bewerbungen', icon: 'buch', farbe: '#f27ba5' },
   { id: 'angebote', titel: 'Mögliche Jobs', icon: 'sack', farbe: '#8be3a0' },
-  { id: 'post', titel: 'Neue Praxen', icon: 'brief', farbe: '#f3c14b' },
+  { id: 'post', titel: 'Postfach', icon: 'brief', farbe: '#f3c14b' },
   { id: 'ich', titel: 'Persönlich', icon: 'pfeil', farbe: '#3fe0c5' },
   { id: 'sport', titel: 'Sport', icon: 'hantel', farbe: '#b7c0fb' },
 ]
@@ -51,17 +51,24 @@ export function Jobsuche({ start }: { start: JobDaten }) {
   const zuhause = orte.find((o) => o.typ === 'zuhause') ?? null
   const praxen = useMemo(() => orte.filter((o) => o.typ === 'praxis'), [orte])
   const neuIds = useMemo(() => new Set(mails.flatMap((m) => (!m.gelesen && m.praxis_id ? [m.praxis_id] : []))), [mails])
-  const offenePost = useMemo(() => {
-    const proThread = new Map<string, JobMail>()
-    for (const m of mails) if (!m.praxis_id) proThread.set(m.thread_id, m)
-    return [...proThread.values()].reverse()
-  }, [mails])
-  // „Neue Praxen“ heißt: jemand hat dir geschrieben. Reine eigene Bewerbungen stehen unter „Bewerbungen“.
+  // Postfach: je Praxis (oder je Thread, solange keine zugeordnet ist) die letzte eingegangene Mail, neueste oben.
+  // Reine eigene Bewerbungen ohne Praxis stehen unter „Bewerbungen“.
   const [post, gesendet] = useMemo(() => {
-    const mitAntwort = new Set(mails.filter((m) => m.richtung === 'ein').map((m) => m.thread_id))
-    return [offenePost.filter((m) => mitAntwort.has(m.thread_id)), offenePost.filter((m) => !mitAntwort.has(m.thread_id))]
-  }, [mails, offenePost])
-  const postNeu = post.some((m) => !m.gelesen)
+    const eingang = new Map<string, { mail: JobMail; neu: boolean }>()
+    const mitAntwort = new Set<string>()
+    const nurAus = new Map<string, JobMail>()
+    for (const m of mails) {
+      if (m.richtung === 'ein') {
+        const key = m.praxis_id ?? m.thread_id
+        const neu = !m.gelesen || !!eingang.get(key)?.neu
+        eingang.delete(key)
+        eingang.set(key, { mail: m, neu })
+        mitAntwort.add(m.thread_id)
+      } else if (!m.praxis_id) nurAus.set(m.thread_id, m)
+    }
+    return [[...eingang.values()].reverse(), [...nurAus.values()].filter((m) => !mitAntwort.has(m.thread_id)).reverse()]
+  }, [mails])
+  const postNeu = post.some((p) => p.neu)
   const jobs = praxen.filter(istJob).length
   const verlauf = useMemo(
     () => mails.filter((m) => (thread ? m.thread_id === thread : ortId !== null && m.praxis_id === ortId)),
@@ -209,13 +216,23 @@ export function Jobsuche({ start }: { start: JobDaten }) {
       {o.lat === null && <small>ohne Punkt</small>}
     </button>
   )
-  const mailZeile = (m: JobMail) => (
-    <button key={m.thread_id} type="button" className={`g-zeile${m.thread_id === thread ? ' an' : ''}`} onClick={() => { setOrtId(null); setRoute(null); setThread(m.thread_id); setHandy(true) }}>
-      <Kachel a={BRIEF} />
-      {!m.gelesen && <span className="g-punkt" />}
-      <span className="name">{m.richtung === 'aus' ? `An: ${m.an_email ?? 'unbekannt'}` : m.von_name ?? m.von_email}<small>{m.betreff}</small></span>
-    </button>
-  )
+  const mailZeile = (m: JobMail, neu = false) => {
+    const praxis = praxen.find((p) => p.id === m.praxis_id)
+    const oeffnen = () => {
+      setRoute(null)
+      setOrtId(praxis?.id ?? null)
+      setThread(praxis ? null : m.thread_id)
+      setHandy(true)
+    }
+    return (
+      <button key={m.id} type="button" className={`g-zeile${(praxis ? praxis.id === ortId : m.thread_id === thread) ? ' an' : ''}`} onClick={oeffnen}>
+        <Kachel a={praxis ? aussehen(praxis) : BRIEF} />
+        {neu && <span className="g-punkt" title="Neue Mail" />}
+        <span className="name">{praxis?.name ?? (m.richtung === 'aus' ? `An: ${m.an_email ?? 'unbekannt'}` : m.von_name ?? m.von_email)}<small>{m.betreff}</small></span>
+        {!praxis && m.richtung === 'ein' && <small>unbekannt</small>}
+      </button>
+    )
+  }
   const leer = (text: string) => <p className="g-matt">{text}</p>
   const aktiv = KATEGORIEN.find((k) => k.id === kat) ?? KATEGORIEN[0]
 
@@ -261,7 +278,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
                   <button type="button" className="g-knopf" onClick={() => { setEntwurf(null); setHandy(false); setImportOffen(true) }}>Google Maps Import</button>
                 </div>
                 {!praxen.length && leer('Noch keine Praxen. Importiere deine markierten Orte oder leg die erste von Hand an.')}
-                {gesendet.length > 0 && <div><h2>Gesendet, Praxis fehlt noch <span>{gesendet.length}</span></h2>{gesendet.map(mailZeile)}</div>}
+                {gesendet.length > 0 && <div><h2>Gesendet, Praxis fehlt noch <span>{gesendet.length}</span></h2>{gesendet.map((m) => mailZeile(m))}</div>}
                 {STATUS.map((s) => {
                   const l = praxen.filter((p) => p.status === s)
                   return l.length > 0 && <div key={s}><h2>{s} <span>{l.length}</span></h2>{l.map(zeile)}</div>
@@ -270,8 +287,8 @@ export function Jobsuche({ start }: { start: JobDaten }) {
             )}
             {kat === 'angebote' && (jobs ? praxen.filter(istJob).map(zeile) : leer('Sobald eine Praxis antwortet, taucht sie hier auf.'))}
             {kat === 'post' && (post.length
-              ? post.map(mailZeile)
-              : leer('Hier landen Mails, die nach einer Praxis aussehen, aber noch keiner zugeordnet sind.'))}
+              ? post.map((p) => mailZeile(p.mail, p.neu))
+              : leer('Hier landen alle Mails, die dir Praxen schreiben.'))}
             {kat === 'ich' && (zuhause ? zeile(zuhause) : <button type="button" className="g-knopf pink" onClick={() => bearbeite({ typ: 'zuhause', name: 'Zuhause' })}>Zuhause eintragen</button>)}
             {kat === 'sport' && (
               <>
