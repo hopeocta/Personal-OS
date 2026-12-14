@@ -13,6 +13,7 @@ export const ICON = {
   brief: '<path d="M1.5 4.500h21L12 13zM1.500 7.500 12 16l10.500-8.500v12h-21z"/>',
   nadel: '<path fill-rule="evenodd" d="M12 1.500c4.400 0 7.500 3.200 7.500 7.300 0 5-5 9.700-7.500 13.700C9.500 18.500 4.500 13.800 4.500 8.800c0-4.100 3.100-7.300 7.500-7.300zm0 4.300a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>',
   kalender: '<path fill-rule="evenodd" d="M6 1.500h3V4h6V1.500h3V4h3.500v18h-19V4H6zM5.500 10v9h13v-9z"/>',
+  stern: '<path d="m12 1.500 3.200 6.900 7.300.9-5.400 5.100 1.400 7.400L12 18.100l-6.500 3.700 1.400-7.400L1.500 9.300l7.300-.9z"/>',
   plus: '<path d="M9.500 2h5v7.500H22v5h-7.500V22h-5v-7.500H2v-5h7.500z"/>',
 } as const
 export type IconName = keyof typeof ICON

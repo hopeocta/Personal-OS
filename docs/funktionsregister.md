@@ -91,6 +91,7 @@
 | `jobs/sync` | POST | Mails jetzt abrufen | ✅ jobsuche.md |
 | `jobs/unterlagen` | POST/DELETE | Bewerbungsunterlagen hochladen, löschen | ✅ jobsuche.md |
 | `jobs/vorlage` | PUT | Bewerbungsentwurf speichern | ✅ jobsuche.md |
+| `quests`, `quests/[id]` | GET/POST/PATCH/DELETE | Missionen mit Schritten auf der Karte | ✅ jobsuche.md |
 | `termine`, `termine/[id]` | GET/POST/PATCH/DELETE | Termine im Google Kalender lesen, anlegen, ändern, löschen | ✅ jobsuche.md |
 | `cron/job-mails` | GET (Cron) | **06:00 UTC** — Praxis-Mails abrufen | ✅ jobsuche.md |
 
@@ -165,6 +166,7 @@
 | `imageToDocPdf.ts` | Foto → sauberes Dokument-PDF (sharp + pdf-lib) | 🟡 ingestion.md |
 | `obsidian.ts` / `obsidianPaths.ts` | Logbuch-Schreiber (`appendToDailyLog`) / zentrale Vault-Pfade | ✅ obsidian.md |
 | `calendar.ts` | iCal lesen (`ical.js`) + `isExamEvent`/`isTrainingEvent` | 🟡 |
+| `quests.ts` | Prüft Quest-Eingaben | ✅ jobsuche.md |
 | `termine.ts` | Termine für die Karte: Google-API, sonst iCal, dazu Garmin und Trainingsplan | ✅ jobsuche.md |
 | `trainingEvents.ts` | Geplante Einheiten als Kalendereinträge (Kalender und Karte) | ✅ |
 | `mailFormat.ts`, `unterlagen.ts` | E-Mail bauen, Bewerbungsunterlagen | ✅ jobsuche.md |

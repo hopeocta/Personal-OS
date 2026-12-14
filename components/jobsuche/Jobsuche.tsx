@@ -10,6 +10,7 @@ import { ImportFenster } from './ImportFenster'
 import { BewerbungFenster } from './BewerbungFenster'
 import { MailHandy } from './MailHandy'
 import { PraxisInfo } from './PraxisInfo'
+import { Quests } from './Quests'
 import { TerminFenster } from './TerminFenster'
 import { WochenLeiste } from './WochenLeiste'
 import { amTag, ausTermin, langerTag, naechsteTage, neuerTermin, ortVon, wochentag, zeitMinus, type OrtTermine, type TerminEntwurf } from './woche'
@@ -22,9 +23,10 @@ const TABS = [
   ['Home', '/'], ['Karte', '/jobsuche'], ['Training', '/training'], ['Musik', '/musik'], ['Kalender', '/kalender'],
   ['Analyse', '/analyse'], ['Finanzen', '/finanzen'],
 ]
-type KatId = 'woche' | 'ich' | 'praxen' | 'angebote' | 'post' | 'sport'
+type KatId = 'woche' | 'quests' | 'ich' | 'praxen' | 'angebote' | 'post' | 'sport'
 const KATEGORIEN: { id: KatId; titel: string; icon: IconName; farbe: string }[] = [
   { id: 'woche', titel: 'Woche', icon: 'kalender', farbe: '#ffffff' },
+  { id: 'quests', titel: 'Quests', icon: 'stern', farbe: '#f7a56b' },
   { id: 'praxen', titel: 'Bewerbungen', icon: 'buch', farbe: '#f27ba5' },
   { id: 'angebote', titel: 'Mögliche Jobs', icon: 'sack', farbe: '#8be3a0' },
   { id: 'post', titel: 'Postfach', icon: 'brief', farbe: '#f3c14b' },
@@ -408,6 +410,9 @@ export function Jobsuche({ start }: { start: JobDaten }) {
                 {ziele.length > 0 && ab && !wegOk && <button type="button" className="g-knopf" onClick={wegeErlauben}>Fahrzeiten anzeigen</button>}
                 {woche?.hinweis && <p className="g-matt klein">{woche.hinweis}</p>}
               </>
+            )}
+            {kat === 'quests' && (
+              <Quests orte={orte} onOrt={waehle} onMeldung={setMeldung} onErfuellt={(titel) => setBanner({ text: 'Mission erfüllt', farbe: '#f3c14b', unten: titel })} />
             )}
             {kat === 'praxen' && (
               <>

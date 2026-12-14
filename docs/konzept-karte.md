@@ -91,7 +91,7 @@ Grundlage sind Suchergebnisse und App-Beschreibungen, die Apps wurden nicht gete
 |---|---|---|
 | 1 | Woche auf der Karte, Termine, Serien, Praxis-Infos, Bewerbungen | gebaut |
 | 2 | Karte wird Startseite: Bereich „Heute“, ganze Welt, alte Seiten umziehen | offen |
-| 3 | Sport und Quests: Strecken, Level, Erfolge | offen |
+| 3 | Sport und Quests: Strecken, Level, Erfolge | Quest-Liste gebaut, Rest offen |
 | 4 | Rezepte und Einkaufsliste | offen |
 | 5 | Fotoalben auf der Weltkarte | offen |
 | 6 | Handy im neuen Stil | offen |

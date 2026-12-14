@@ -413,3 +413,16 @@ export type JobDaten = {
   vorlage: JobVorlage;
   unterlagen: Unterlage[] | null; // null = Speicher gerade nicht erreichbar
 };
+
+export type QuestSchritt = { text: string; erledigt: boolean; url: string | null };
+/** Einmalige Aufgabe mit Schritten. Wiederkehrendes steht in recurring_tasks. */
+export type Quest = {
+  id: string;
+  titel: string;
+  notiz: string | null;
+  schritte: QuestSchritt[];
+  ort_id: string | null; // Ort auf der Karte
+  faellig: string | null; // YYYY-MM-DD
+  wichtig: boolean; // Hauptmission
+  erledigt_am: string | null;
+};

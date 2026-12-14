@@ -15,7 +15,8 @@ Plan in [konzept-karte.md](konzept-karte.md).
 - [x] Stufe 1: Woche auf der Karte, Termine, Serien, Praxis-Infos, Bewerbung an mehrere
 - [ ] Termine mit echtem Google-Schlüssel testen (anlegen, Serie ändern, löschen)
 - [ ] Stufe 2: Karte wird Startseite, Bereich „Heute“, ganze Welt
-- [ ] Stufe 3: Sport und Quests (Strecken, Level, Erfolge)
+- [x] Stufe 3, erster Teil: Quest-Liste mit Missionen und Tagesquests
+- [ ] Stufe 3, Rest: Strecken, Level, Erfolge, Quests aus echten Daten abhaken
 - [ ] Stufe 4: Rezepte und Einkaufsliste
 - [ ] Stufe 5: Fotoalben auf der Weltkarte (Export aus Lightroom)
 - [ ] Stufe 6: Handy im neuen Stil
