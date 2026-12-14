@@ -19,7 +19,7 @@ export const ICON = {
   blase: '<path d="M2 3h20v14H12l-6 5v-5H2z"/>',
   kacheln: '<path d="M2.500 2.500h8v8h-8zM13.500 2.500h8v8h-8zM2.500 13.500h8v8h-8zM13.500 13.500h8v8h-8z"/>',
   person: '<path d="M12 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM2.5 22c0-5 4-8 9.500-8s9.500 3 9.500 8z"/>',
-  wagen: '<path d="M1 2.500h4.500l1 4H23L20 16H7.500L3.800 5H1zM9.500 17.500a2.300 2.300 0 1 1 0 4.600 2.300 2.300 0 0 1 0-4.600zM18 17.500a2.300 2.300 0 1 1 0 4.600 2.300 2.300 0 0 1 0-4.600z"/>',
+  korb: '<path fill-rule="evenodd" d="M12 1 20.6 9.6H23L20 23H4L1 9.6h2.400zM12 4.600l-5 5h10zM6.600 12.300l.7 8.200H9l-.3-8.200zM10.900 12.300v8.200h2.200v-8.200zM15.300 12.300l-.3 8.200h1.700l.7-8.200z"/>',
   plus: '<path d="M9.500 2h5v7.500H22v5h-7.500V22h-5v-7.500H2v-5h7.500z"/>',
 } as const
 export type IconName = keyof typeof ICON
@@ -50,7 +50,7 @@ export function aussehen(o: Pick<JobOrt, 'typ' | 'status' | 'name'>): Aussehen {
   if (o.typ === 'zuhause') return { f: '#3fe0c5', i: TINTE, icon: 'haus' }
   if (o.typ === 'fitx') return { f: '#b7c0fb', i: TINTE, icon: 'hantel' }
   if (o.typ === 'ort') return { f: '#f7a56b', i: TINTE, icon: 'nadel' }
-  if (o.typ === 'markt') return { f: '#f3c14b', i: TINTE, icon: 'wagen' }
+  if (o.typ === 'markt') return { f: '#e8e8f8', i: TINTE, icon: 'korb' }
   if (o.typ === 'freund') return { f: '#f27ba5', i: TINTE, icon: 'nadel', buchstaben: initialen(o.name) }
   return STATUS_LOOK[o.status]
 }
