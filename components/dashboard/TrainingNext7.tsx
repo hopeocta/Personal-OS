@@ -13,17 +13,17 @@ type SportStyle = { spine: string; bg: string; fg: string; icon: string }
 function styleFor(s: TrainingPlanSession): SportStyle {
   if (s.sport === 'run') {
     const t = s.session_type ?? ''
-    if (t === 'long') return { spine: '#7E5A86', bg: '#EAE0EE', fg: '#46304D', icon: '🏃' }
-    if (t === 'tempo') return { spine: '#D49A2F', bg: '#F5E8CC', fg: '#7A5610', icon: '🏃' }
-    if (t === 'intervals' || t === 'quality') return { spine: '#C2602F', bg: '#F3E0D2', fg: '#7C3D17', icon: '🏃' }
-    if (t === 'timetrial') return { spine: '#B23B3B', bg: '#F3D8D8', fg: '#7A2020', icon: '🏃' }
-    return { spine: '#6B8E3D', bg: '#E6EDD6', fg: '#3B5417', icon: '🏃' }
+    if (t === 'long') return { spine: '#b7c0fb', bg: 'rgba(183,192,251,.2)', fg: '#b7c0fb', icon: '🏃' }
+    if (t === 'tempo') return { spine: '#f3c14b', bg: 'rgba(243,193,75,.18)', fg: '#f3c14b', icon: '🏃' }
+    if (t === 'intervals' || t === 'quality') return { spine: '#f7a56b', bg: 'rgba(242,123,165,.2)', fg: '#f7a56b', icon: '🏃' }
+    if (t === 'timetrial') return { spine: '#ff8f8f', bg: 'rgba(239,106,106,.22)', fg: '#ff8f8f', icon: '🏃' }
+    return { spine: '#8be3a0', bg: 'rgba(139,227,160,.18)', fg: '#8be3a0', icon: '🏃' }
   }
-  if (s.sport === 'bike') return { spine: '#3E7C8C', bg: '#DBE9EE', fg: '#1E4350', icon: '🚴' }
-  if (s.sport === 'swim') return { spine: '#4FA6A0', bg: '#DCEFEC', fg: '#1F4E4A', icon: '🏊' }
-  if (s.sport === 'strength') return { spine: '#C0623B', bg: '#F3E0D5', fg: '#7C3D1F', icon: '🏋' }
-  if (s.sport === 'brick') return { spine: '#C0623B', bg: '#F3E0D5', fg: '#7C3D1F', icon: '⚡' }
-  return { spine: '#A89B8C', bg: '#EDE6D6', fg: '#7C6F5A', icon: '😴' }
+  if (s.sport === 'bike') return { spine: '#7fd0e4', bg: 'rgba(63,224,197,.18)', fg: '#7fd0e4', icon: '🚴' }
+  if (s.sport === 'swim') return { spine: '#3fe0c5', bg: 'rgba(63,224,197,.18)', fg: '#3fe0c5', icon: '🏊' }
+  if (s.sport === 'strength') return { spine: '#f27ba5', bg: 'rgba(242,123,165,.2)', fg: '#f27ba5', icon: '🏋' }
+  if (s.sport === 'brick') return { spine: '#f27ba5', bg: 'rgba(242,123,165,.2)', fg: '#f27ba5', icon: '⚡' }
+  return { spine: '#c5c4d6', bg: 'rgba(255,255,255,.14)', fg: '#c5c4d6', icon: '😴' }
 }
 
 function pillText(s: TrainingPlanSession): string {
@@ -102,7 +102,7 @@ type SlotCheckResult = {
   einheit: { sport: string; intensitaet: string; dauer_min: number; zone: string; titel: string; beschreibung: string } | null
   begruendung: string
 }
-const AMPEL_COL: Record<string, string> = { grün: '#5bbd72', gelb: '#d4a017', rot: '#c0623b', grau: '#aaa' }
+const AMPEL_COL: Record<string, string> = { grün: '#8be3a0', gelb: '#f3c14b', rot: '#ff8f8f', grau: '#c5c4d6' }
 const SPORT_EMOJI: Record<string, string> = { swim: '🏊', bike: '🚴', run: '🏃', strength: '🏋' }
 
 export function TrainingNext7() {
@@ -196,7 +196,7 @@ export function TrainingNext7() {
           disabled={refreshing}
           title="Runna-Läufe neu laden (Google Calendar)"
           style={{
-            border: '1px solid var(--line)', borderRadius: 6, background: 'transparent',
+            border: '1px solid var(--line)', borderRadius: 0, background: 'transparent',
             cursor: refreshing ? 'default' : 'pointer', padding: '2px 8px',
             fontFamily: 'var(--font-mono)', fontSize: '0.58rem', letterSpacing: '0.06em',
             color: refreshing ? 'var(--ink-3)' : 'var(--accent)', textTransform: 'uppercase',
@@ -250,17 +250,17 @@ export function TrainingNext7() {
                       style={{
                         background: 'var(--card)',
                         border: '1px solid var(--line)',
-                        borderRadius: '11px',
+                        borderRadius: 0,
                         overflow: 'hidden',
                         marginBottom: '0.4rem',
                         cursor: 'pointer',
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', padding: '0.6rem 0.75rem' }}>
-                        <div style={{ width: 5, alignSelf: 'stretch', borderRadius: 3, background: st.spine, flex: '0 0 5px' }} />
+                        <div style={{ width: 5, alignSelf: 'stretch', borderRadius: 0, background: st.spine, flex: '0 0 5px' }} />
                         <div
                           style={{
-                            width: 30, height: 30, borderRadius: 8, flex: '0 0 30px',
+                            width: 30, height: 30, borderRadius: 0, flex: '0 0 30px',
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
                             fontSize: '0.95rem', background: st.bg,
                           }}
@@ -276,7 +276,7 @@ export function TrainingNext7() {
                         <span
                           style={{
                             fontFamily: 'var(--font-mono)', fontSize: '0.6rem', letterSpacing: '0.04em',
-                            textTransform: 'uppercase', padding: '0.18rem 0.5rem', borderRadius: 20,
+                            textTransform: 'uppercase', padding: '0.18rem 0.5rem', borderRadius: 0,
                             background: st.bg, color: st.fg, whiteSpace: 'nowrap',
                           }}
                         >
@@ -288,9 +288,9 @@ export function TrainingNext7() {
                             aria-label={isDone ? 'Als offen markieren' : 'Als erledigt markieren'}
                             style={{
                               width: 22, height: 22, borderRadius: '50%', flex: '0 0 22px', cursor: 'pointer',
-                              border: `1.5px solid ${isDone ? '#6B8E3D' : 'var(--line-strong)'}`,
-                              background: isDone ? '#6B8E3D' : 'transparent',
-                              color: '#fff', fontSize: '0.7rem', lineHeight: 1,
+                              border: `1.5px solid ${isDone ? '#8be3a0' : 'var(--line-strong)'}`,
+                              background: isDone ? '#8be3a0' : 'transparent',
+                              color: '#1b1a2b', fontSize: '0.7rem', lineHeight: 1,
                               display: 'flex', alignItems: 'center', justifyContent: 'center',
                               transition: 'all .18s ease',
                             }}
@@ -344,7 +344,7 @@ function DesktopSlotCheck({ date, result, onCheck }: {
         onClick={onCheck}
         style={{
           display: 'inline-flex', alignItems: 'center', gap: 5,
-          border: '1px dashed var(--line-strong)', borderRadius: 8,
+          border: '1px dashed var(--line-strong)', borderRadius: 0,
           padding: '4px 10px', cursor: 'pointer', background: 'transparent',
           fontFamily: 'var(--font-mono)', fontSize: '0.58rem', letterSpacing: '0.06em',
           color: 'var(--ink-3)', textTransform: 'uppercase',
@@ -364,16 +364,16 @@ function DesktopSlotCheck({ date, result, onCheck }: {
     return <div style={{ fontSize: '0.7rem', color: 'var(--danger)', paddingLeft: '0.25rem' }}>Fehler — nochmal versuchen</div>
   }
 
-  const col = AMPEL_COL[result.ampel] ?? '#aaa'
+  const col = AMPEL_COL[result.ampel] ?? '#c5c4d6'
   const e = result.einheit
   return (
     <div style={{
-      border: `1.5px solid ${col}`, borderRadius: 11,
+      border: `1.5px solid ${col}`, borderRadius: 0,
       background: `${col}10`, overflow: 'hidden', marginBottom: '0.4rem',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', padding: '0.55rem 0.75rem' }}>
-        <div style={{ width: 5, alignSelf: 'stretch', borderRadius: 3, background: col, flex: '0 0 5px' }} />
-        <div style={{ width: 30, height: 30, borderRadius: 8, flex: '0 0 30px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.95rem', background: `${col}25` }}>
+        <div style={{ width: 5, alignSelf: 'stretch', borderRadius: 0, background: col, flex: '0 0 5px' }} />
+        <div style={{ width: 30, height: 30, borderRadius: 0, flex: '0 0 30px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.95rem', background: `${col}25` }}>
           {e ? (SPORT_EMOJI[e.sport] ?? '•') : (result.ampel === 'rot' ? '🛑' : '—')}
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -388,7 +388,7 @@ function DesktopSlotCheck({ date, result, onCheck }: {
         </div>
         <span style={{
           fontFamily: 'var(--font-mono)', fontSize: '0.6rem', letterSpacing: '0.04em',
-          textTransform: 'uppercase', padding: '0.18rem 0.5rem', borderRadius: 20,
+          textTransform: 'uppercase', padding: '0.18rem 0.5rem', borderRadius: 0,
           background: `${col}25`, color: col, whiteSpace: 'nowrap', fontWeight: 700,
         }}>
           {result.ampel}

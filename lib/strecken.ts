@@ -36,19 +36,22 @@ export function vereinfache(punkte: Punkt[], meter = 8): Punkt[] {
   return punkte.filter((_, i) => behalten.has(i)).map(([lng, lat]) => [Math.round(lng * 1e5) / 1e5, Math.round(lat * 1e5) / 1e5])
 }
 
-async function gespeicherte(): Promise<Map<number, Punkt[] | null>> {
+/** Gespeicherte Strecken, auf Wunsch nur zu bestimmten Aktivitäten (höchstens ein paar hundert). */
+async function gespeicherte(nur?: number[]): Promise<Map<number, Punkt[] | null>> {
   const alle = new Map<number, Punkt[] | null>()
+  if (nur && !nur.length) return alle
   for (let von = 0; ; von += 1000) {
-    const { data, error } = await supabaseAdmin
-      .from('garmin_strecken').select('activity_id, linie').eq('user_id', 'me').order('activity_id').range(von, von + 999)
+    const anfrage = supabaseAdmin.from('garmin_strecken').select('activity_id, linie').eq('user_id', 'me')
+    const { data, error } = await (nur ? anfrage.in('activity_id', nur) : anfrage).order('activity_id').range(von, von + 999)
     if (error) throw new Error(error.message)
     for (const z of data) alle.set(Number(z.activity_id), z.linie as Punkt[] | null)
     if (data.length < 1000) return alle
   }
 }
 
-export async function ladeStrecken(): Promise<StreckenAntwort> {
-  const [aktivitaeten, da] = await Promise.all([alleAktivitaeten(), gespeicherte()])
+export async function ladeStrecken(ab = ''): Promise<StreckenAntwort> {
+  const aktivitaeten = (await alleAktivitaeten()).filter((a) => a.date >= ab)
+  const da = await gespeicherte(ab ? aktivitaeten.flatMap((a) => (a.activity_id === null ? [] : [Number(a.activity_id)])) : undefined)
   const strecken: SportStrecke[] = []
   let fehlend = 0
   for (const a of aktivitaeten) {

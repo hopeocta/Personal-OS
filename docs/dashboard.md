@@ -1,7 +1,7 @@
 # Dashboard (Web-App)
 
 Die Next.js-App auf Vercel. **Eine URL, alles drin.** Passwort-geschützt (eine Person).
-Dark Mode, Glassmorphism-Karten, monospace-Zahlen.
+Durchgehend im Stil der GTA-6-Karte. Farben und Schriften stehen in `app/globals.css`, die Bausteine (`g-*`) in `components/jobsuche/jobsuche.css` und `components/gta/gta.css`.
 
 > **Architektur-Regel:** Seiten lesen nur aus Supabase. Kein Claude-Call beim Laden.
 > Claude läuft nur auf Knopfdruck (Analyse, Terminal-Chat, Wissen speichern).
@@ -17,35 +17,22 @@ Dark Mode, Glassmorphism-Karten, monospace-Zahlen.
 
 ---
 
-## Seiten (Navigation oben im TopRail)
+## Seiten
 
-| Route | Seite | Inhalt |
+Die Tabs oben sind überall gleich (`components/gta/Rahmen.tsx`).
+
+| Tab | Route | Inhalt |
 |---|---|---|
-| `/` | **Home** | Schlaf, Aufgaben (wiederkehrend), Ernährung, Training-Woche, Kraft-Logger, Quick Capture, Musik-Snapshot, Kalender |
-| `/training` | **Training** | Wochen-Übersicht (Plan vs. Garmin), Kraft-Logger, Triathlon-Historie |
-| `/musik` | **Musik** | Projekt-Tracker + Sound-Library |
-| `/zahnmedizin` | **Zahnmedizin** | Lernfortschritt, klinische Skills, Prüfungen, Recherche |
-| `/kalender` | **Kalender** | Google-Calendar-Wochenansicht |
-| `/wissen` | *(Redirect)* | → `/terminal?mode=search` |
-| `/terminal` | **Terminal** | Chat · RAG-Suche · Erfassen (ersetzt Wissen) |
-| `/analyse` | **Analyse** | Korrelations-Analyse (Sonnet) + Einkaufsliste |
+| **Karte** | `/` | Schneller Überblick über alles, siehe [jobsuche.md](jobsuche.md). Handys landen auf `/m`, dort führt „Karte“ hierher |
+| **Sport** | `/sport` | Strecken auf der Karte, Wochenquests, Level, letzte und nächste 7 Tage, Erfolge |
+| | `/sport/plan` | Krafteinheiten eintragen, Trainingswoche, letzte 7 und 30 Tage, Plan, Athleten |
+| | `/sport/analyse` | Korrelationen, Monatsberichte, Analyse auf Klick |
+| **Finanzen** | `/finanzen` | Ausgaben pro Monat, Kategorien, Fixkosten, Marktsignale. Der Zeitraum endet beim neuesten Umsatz |
+| **Hobbys** | `/hobbys` | Projekte, Kochen, Sounds, siehe [hobbys.md](hobbys.md) |
+| **Kalender** | `/kalender` | Monat oder Woche, Termine anlegen und ändern (braucht `GOOGLE_SERVICE_ACCOUNT_KEY`) |
+| **Wissen** | `/wissen` | Textsuche, Notiz erfassen (mit festem Fach, ohne Claude), Literatur der letzten Woche. Automatische Berichte sind ausgeblendet, bis man sie anhakt |
 
----
-
-## Home-Karten (`components/dashboard/`)
-
-| Karte | Datei | Funktion |
-|---|---|---|
-| **SleepCard** | `SleepCard.tsx` | Schlaf-Score (farbcodiert), HRV, Schlafstunden, Body Battery. Zeigt Vortag, falls heute noch nicht gesynct. |
-| **TasksCard** | `TasksCard.tsx` | Wiederkehrende Aufgaben (`recurring_tasks`), fälligkeits-basiert. Abhaken setzt `last_done`=heute → Aufgabe wird erst nach `interval_days` wieder fällig. Zeigt „heute" / „in Nd". (ersetzt die alte HabitsCard) |
-| **NutritionCard** | `NutritionCard.tsx` | Kalorien + Makro-Balken (Protein/Carbs/Fett), Inline-Bearbeitung, Notizfeld. |
-| **TrainingWeekLive** | `TrainingWeekLive.tsx` | Wochenplan (Kalender) vs. Realität (Garmin). |
-| **StrengthLogger** | `StrengthLogger.tsx` | LEICHT/MITTEL/SCHWER (1–3), Typ, Notizen → `strength_sessions`. |
-| **QuickCapture** | `QuickCapture.tsx` | Textfeld + Typ-Buttons → Wissens-Erfassung. |
-| **MusikSnapshot** | `MusikSnapshot.tsx` | 3 neueste FL-Studio-Projekte mit Status-Badge. |
-| **CalendarCard / CalendarView** | `CalendarCard.tsx` | Wochenansicht, heutige Events, NOW-Marker. |
-| **TriathlonHistory** | `TriathlonHistory.tsx` | Letzte 30 Tage Aktivitäten, Filter Schwimmen/Rad/Lauf. |
-| **TopRail / Shell / Panel** | — | Navigation, 3-Spalten-Layout, Glassmorphism-Wrapper. |
+Übernommene Karten aus `components/dashboard/` stehen in einem Rahmen mit der Klasse `g-alt`, der sie um 20 % vergrößert.
 
 ---
 

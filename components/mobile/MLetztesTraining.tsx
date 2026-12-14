@@ -54,9 +54,9 @@ function RouteMap({ points }: { points: Array<{ lat: number; lon: number }> }) {
   const d = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${toX(p.lon).toFixed(1)},${toY(p.lat).toFixed(1)}`).join(' ')
   const start = points[0], end = points[points.length - 1]
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', borderRadius: 10, background: '#17120d', display: 'block', marginTop: 4 }}>
+    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', borderRadius: 10, background: '#1b1a2b', display: 'block', marginTop: 4 }}>
       <path d={d} fill="none" stroke="var(--accent)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" opacity="0.92" />
-      <circle cx={toX(start.lon)} cy={toY(start.lat)} r="4.5" fill="#5bbd72" />
+      <circle cx={toX(start.lon)} cy={toY(start.lat)} r="4.5" fill="#8be3a0" />
       <circle cx={toX(end.lon)} cy={toY(end.lat)} r="4.5" fill="var(--accent)" />
     </svg>
   )

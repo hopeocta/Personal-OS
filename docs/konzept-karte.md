@@ -1,12 +1,12 @@
 # Konzept: Dein Leben als Karte
 
-Stand: 14.12.2026. Gebaut: Jobsuche, Woche auf der Karte, Praxis-Infos, Bewerbung an mehrere (siehe [jobsuche.md](jobsuche.md)).
+Stand: 14.12.2026. Gebaut sind die Stufen 1 bis 4 (siehe Tabelle unter „Reihenfolge“, Bedienung in [jobsuche.md](jobsuche.md) und [hobbys.md](hobbys.md)).
 Alles Weitere hier ist **Planung**.
 
 ## Leitidee
 
 Die Karte ist die Startseite und der Ausgangspunkt für alles. Das alte Dashboard geht darin auf, alles im GTA-Stil.
-Dinge mit Ort stehen auf der Karte (Praxen, Gym, Strecken, Fotos, Treffen), alles andere öffnet sich als Fenster darüber.
+Dinge mit Ort stehen auf der Karte (Praxen, Gym, Strecken, Fotos, Treffen). Die Karte gibt den schnellen Überblick, die Tabs oben zeigen jeden Bereich größer und genauer (Wunsch 14.12.2026).
 
 1. **Ein Blick:** Was steht heute an, wo, wann muss ich los?
 2. **Zwei Klicks:** Jede häufige Aktion braucht höchstens zwei Klicks.
@@ -15,18 +15,19 @@ Dinge mit Ort stehen auf der Karte (Praxen, Gym, Strecken, Fotos, Treffen), alle
 
 ## Was aus dem alten Dashboard wird
 
-| Bisher | Künftig auf der Karte |
+| Früher | Jetzt |
 |---|---|
-| Home: Briefing, Aufgaben, Schlaf | Bereich „Heute“ (gebaut) |
-| Kalender | Wochenleiste (gebaut), Monatsansicht als Fenster |
-| Training, Analyse | Bereich „Sport“ mit Strecken auf der Karte, Analyse als Fenster |
-| Finanzen | Bereich „Geld“, große Zahl oben rechts |
-| Musik | Bereich „Hobbys“ |
-| Literatur, Marktsignale, Wissen | unter „Mehr“ |
-| Home: Ernährung, Schnellerfassung, Athleten-Übersicht | noch nicht festgelegt. Vorschlag: „Essen“, Plus-Knopf, „Sport“ |
-| Terminal | ausgeblendet (14.12.2026), Seite und Verbindung bleiben |
+| Home: Briefing, Aufgaben, Schlaf | Karte, Bereich „Heute“ |
+| Kalender | Wochenleiste auf der Karte, Monat und Woche unter `/kalender` |
+| Training, Analyse | Karte, Bereich „Sport“, und `/sport` mit „Training“ und „Analyse“ |
+| Finanzen, Marktsignale | `/finanzen` |
+| Musik | Karte, Bereich „Hobbys“, und `/hobbys` |
+| Ernährung, Einkaufsliste | `/hobbys/kochen` |
+| Literatur, Wissen, Schnellerfassung | `/wissen` |
+| Athleten-Übersicht | `/sport/plan` |
+| Terminal | ausgeblendet, Seite und Verbindung bleiben |
 
-Die Karte ist seit 14.12.2026 die Startseite `/`. Die alten Seiten bleiben erreichbar, bis ihr Inhalt umgezogen ist, das alte Dashboard unter `/dashboard`.
+Das alte Dashboard ist seit 14.12.2026 entfernt. Alte Adressen leiten weiter (`next.config.ts`).
 
 ## Quests, Level, Erfolge
 
@@ -91,11 +92,11 @@ Grundlage sind Suchergebnisse und App-Beschreibungen, die Apps wurden nicht gete
 | Stufe | Inhalt | Stand |
 |---|---|---|
 | 1 | Woche auf der Karte, Termine, Serien, Praxis-Infos, Bewerbungen | gebaut |
-| 2 | Karte wird Startseite: Bereich „Heute“, ganze Welt, alte Seiten umziehen | Startseite, „Heute“ und Welt gebaut, Umzug der übrigen Seiten offen |
-| 3 | Sport und Quests: Strecken, Level, Erfolge | Quest-Liste gebaut, Rest offen |
-| 4 | Rezepte und Einkaufsliste | offen |
+| 2 | Karte wird Startseite, altes Dashboard verschwindet | gebaut |
+| 3 | Sport und Quests: Strecken, Level, Erfolge | gebaut |
+| 4 | Rezepte, Einkaufsliste, Hobby-Projekte | gebaut |
 | 5 | Fotoalben auf der Weltkarte | offen |
-| 6 | Handy im neuen Stil | offen |
+| 6 | Handy im neuen Stil | Farben umgestellt, Aufbau offen |
 | 7 | Arbeit und Geld | sinnvoll mit Job und Gehalt |
 
 Nach jeder Stufe: testen, benutzen, dann entscheiden, ob die nächste noch passt.
@@ -108,4 +109,4 @@ Alle Stufen laufen ohne KI. Kosten entstehen nur auf Klick: Praxis-Recherche (4 
 
 - [ ] Welches FitX ist dein Stammstudio?
 - [ ] Welche Fähigkeiten sollen ein Level haben?
-- [ ] Handy ebenfalls dunkel im GTA-Stil? („alles im GTA-Stil“ spricht dafür)
+- [x] Handy ebenfalls dunkel im GTA-Stil (14.12.2026)

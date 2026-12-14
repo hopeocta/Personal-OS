@@ -145,7 +145,7 @@ export default function MobileHermes() {
             width: 38,
             height: 38,
             borderRadius: '50%',
-            background: '#F0E2D8',
+            background: 'rgba(242,123,165,.2)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -193,7 +193,7 @@ export default function MobileHermes() {
           rows={1}
           style={{
             flex: 1,
-            background: '#FFFDF8',
+            background: 'rgba(255,255,255,.1)',
             border: '1px solid var(--line)',
             borderRadius: 20,
             padding: '10px 14px',
@@ -217,8 +217,8 @@ export default function MobileHermes() {
             borderRadius: '50%',
             flexShrink: 0,
             border: `1px solid ${recording ? 'var(--danger)' : 'var(--line-strong)'}`,
-            background: recording ? 'var(--danger)' : '#FFFDF8',
-            color: recording ? '#fff' : 'var(--ink-3)',
+            background: recording ? 'var(--danger)' : 'rgba(255,255,255,.1)',
+            color: recording ? '#1b1a2b' : 'var(--ink-3)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -227,7 +227,7 @@ export default function MobileHermes() {
         >
           {recording ? (
             <svg width="14" height="14" viewBox="0 0 16 16">
-              <rect x="3" y="3" width="10" height="10" rx="2" fill="#fff" />
+              <rect x="3" y="3" width="10" height="10" rx="2" fill="#1b1a2b" />
             </svg>
           ) : (
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
@@ -247,7 +247,7 @@ export default function MobileHermes() {
             flexShrink: 0,
             border: 'none',
             background: 'var(--accent)',
-            color: '#fff',
+            color: '#1b1a2b',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -281,7 +281,7 @@ export default function MobileHermes() {
               alignSelf: 'flex-end',
               maxWidth: '85%',
               background: 'var(--accent)',
-              color: '#FBF3EC',
+              color: '#1b1a2b',
               borderRadius: '14px 14px 4px 14px',
               padding: '8px 12px',
               fontSize: '0.85rem',
@@ -324,7 +324,7 @@ export default function MobileHermes() {
                             display: 'flex',
                             alignItems: 'center',
                             gap: 8,
-                            background: '#FFFDF8',
+                            background: 'rgba(255,255,255,.1)',
                             border: `1px solid ${state === 'done' ? 'var(--ok)' : 'var(--line-strong)'}`,
                             borderRadius: 10,
                             padding: '7px 10px',

@@ -89,9 +89,9 @@ function infokarte(o: JobOrt, farbe: string, termine: OrtTermine | undefined): H
 
 const ruhig = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dreiD, route, randLinks, randRechts, randUnten, setzen, zentrieren, onWahl, onSetzen }: {
+export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dreiD, route, randOben = 66, randLinks, randRechts, randUnten, setzen, zentrieren, onWahl, onSetzen }: {
   orte: JobOrt[]
-  /** Strecken und entdecktes Gebiet, nur im Bereich Sport */
+  /** Strecken (Heute, Sport) und entdecktes Gebiet (Sport) */
   sport: SportKarte
   wahlId: string | null
   neuIds: Set<string>
@@ -101,6 +101,8 @@ export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dre
   nurTermine: boolean
   dreiD: boolean
   route: Route
+  /** Höhe der Kopfleiste, die über der Karte liegt */
+  randOben?: number
   randLinks: number
   randRechts: number
   randUnten: number
@@ -145,8 +147,8 @@ export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dre
   }, [])
 
   useEffect(() => {
-    karte.current?.easeTo({ padding: { left: randLinks, right: randRechts, top: 66, bottom: randUnten }, duration: ruhig() ? 0 : 300 })
-  }, [bereit, randLinks, randRechts, randUnten])
+    karte.current?.easeTo({ padding: { left: randLinks, right: randRechts, top: randOben, bottom: randUnten }, duration: ruhig() ? 0 : 300 })
+  }, [bereit, randOben, randLinks, randRechts, randUnten])
 
   useEffect(() => {
     const m = karte.current

@@ -15,7 +15,7 @@ export function TerminFenster({ entwurf: e, orte, onAendern, onNeuerOrt, onFerti
   entwurf: TerminEntwurf
   orte: JobOrt[]
   onAendern: (e: TerminEntwurf) => void
-  onNeuerOrt: () => void
+  onNeuerOrt?: () => void // nur auf der Karte
   onFertig: (text: string, tag: string | null) => void
   onZu: () => void
 }) {
@@ -100,7 +100,7 @@ export function TerminFenster({ entwurf: e, orte, onAendern, onNeuerOrt, onFerti
             })}
           </select>
         </label>
-        <div className="g-reihe"><button type="button" className="g-knopf" onClick={onNeuerOrt}>Neuer Ort</button></div>
+        {onNeuerOrt && <div className="g-reihe"><button type="button" className="g-knopf" onClick={onNeuerOrt}>Neuer Ort</button></div>}
         {!e.id && (
           <div className="g-zwei">
             <label className="g-feld">

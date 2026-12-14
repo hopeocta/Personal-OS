@@ -93,7 +93,7 @@ export function MTraining() {
                 key={s}
                 style={{
                   fontFamily: 'var(--font-mono)',
-                  background: '#FFFDF8',
+                  background: 'rgba(255,255,255,.1)',
                   border: '1px solid var(--line)',
                   borderRadius: 20,
                   padding: '3px 9px',

@@ -27,7 +27,7 @@ type Props = { today: string }
 const inputStyle: React.CSSProperties = {
   background: 'var(--line)',
   border: '1px solid var(--line)',
-  borderRadius: '6px',
+  borderRadius: 0,
   color: 'var(--ink-1)',
   fontSize: '0.75rem',
   padding: '0.5rem 0.625rem',
@@ -112,13 +112,13 @@ export function StrengthLogger({ today }: Props) {
                 onClick={() => setIntensity(value)}
                 style={{
                   padding: '0.625rem',
-                  borderRadius: '8px',
+                  borderRadius: 0,
                   border: `1px solid ${isActive ? INTENSITY_COLORS[value] : 'var(--line-strong)'}`,
                   background: isActive
                     ? `${INTENSITY_COLORS[value]}22`
                     : 'var(--line)',
                   color: isActive ? INTENSITY_COLORS[value] : 'var(--ink-1)',
-                  fontFamily: 'ui-monospace, monospace',
+                  fontFamily: 'var(--font-mono)',
                   fontSize: '0.7rem',
                   fontWeight: 600,
                   letterSpacing: '0.08em',
@@ -171,11 +171,11 @@ export function StrengthLogger({ today }: Props) {
         disabled={saving}
         style={{
           background: saved ? 'var(--ok)' : 'var(--accent)',
-          color: 'white',
+          color: '#1b1a2b',
           border: 'none',
-          borderRadius: '6px',
+          borderRadius: 0,
           padding: '0.5rem 1rem',
-          fontFamily: 'ui-monospace, monospace',
+          fontFamily: 'var(--font-mono)',
           fontSize: '0.75rem',
           fontWeight: 600,
           letterSpacing: '0.05em',
@@ -202,7 +202,7 @@ export function StrengthLogger({ today }: Props) {
               fontSize: '0.65rem',
               color: 'var(--ink-3)',
               marginBottom: '0.5rem',
-              fontFamily: 'ui-monospace, monospace',
+              fontFamily: 'var(--font-mono)',
               letterSpacing: '0.08em',
             }}
           >
@@ -223,7 +223,7 @@ export function StrengthLogger({ today }: Props) {
               <span>{fmtDate(s.date)} — {s.session_type ?? 'Training'}</span>
               <span
                 style={{
-                  fontFamily: 'ui-monospace, monospace',
+                  fontFamily: 'var(--font-mono)',
                   fontSize: '0.65rem',
                   color: INTENSITY_COLORS[s.intensity],
                 }}

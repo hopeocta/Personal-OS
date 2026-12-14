@@ -1,69 +1,64 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Space+Mono:wght@400;700&family=Inter:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Bowlby+One&family=Lexend:wght@300;400;500;600&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /*
-  Personal OS Theme — Anthropic (warmes Papier/Clay, Serif) + Runna (Sport-Farben) + Retro.
-  Variablennamen bleiben rückwärtskompatibel (--ink-0..4, --accent, --ok/warn/danger),
-  sind aber auf die helle, warme Palette neu gemappt, damit bestehende Komponenten kippen.
-  --ink-0 = stärkstes (dunkles) Text-Ink, --ink-3 = gedämpft, --ink-4 = Papier-Hintergrund.
+  Farben und Schriften im Stil der GTA-6-Karte, gültig für das ganze OS.
+  --ink-0 ist der hellste Text, --ink-3 der gedämpfte, --ink-4 der Hintergrund.
+  Die Bausteine der Bereiche (g-*) stehen in components/jobsuche/jobsuche.css und components/gta/gta.css.
 */
 :root {
-  --paper: #F2EEE3;
-  --card: #FBF8F0;
-  --line: #E6DECC;
-  --line-strong: #CBB89B;
+  --paper: #24264a;
+  --card: #2c2a46;
+  --line: rgba(255, 255, 255, 0.12);
+  --line-strong: rgba(255, 255, 255, 0.28);
 
-  --ink-0: #2E251C;
-  --ink-1: #4A3F30;
-  --ink-2: #6B5E4A;
-  --ink-3: #9A8C76;
-  --ink-4: #F2EEE3;
+  --ink-0: #ffffff;
+  --ink-1: #e9e8f2;
+  --ink-2: #c5c4d6;
+  --ink-3: #a5a3bd;
+  --ink-4: #24264a;
 
-  --accent: #C0623B;
-  --ok: #6B8E3D;
-  --warn: #C8861E;
-  --danger: #B23B3B;
+  --accent: #f27ba5;
+  --ok: #8be3a0;
+  --warn: #f3c14b;
+  --danger: #ff8f8f;
 
-  /* Sport-Farbcodes (Runna-inspiriert, retro-gedämpft) */
-  --sport-run: #6B8E3D;
-  --sport-tempo: #D49A2F;
-  --sport-intervals: #C2602F;
-  --sport-long: #7E5A86;
-  --sport-timetrial: #B23B3B;
-  --sport-bike: #3E7C8C;
-  --sport-swim: #4FA6A0;
-  --sport-strength: #C0623B;
-  --sport-rest: #A89B8C;
+  --sport-run: #f27ba5;
+  --sport-tempo: #f3c14b;
+  --sport-intervals: #ff8f8f;
+  --sport-long: #d9a5f5;
+  --sport-timetrial: #ef6a6a;
+  --sport-bike: #f7a56b;
+  --sport-swim: #3ff0dc;
+  --sport-strength: #b7c0fb;
+  --sport-rest: #a5a3bd;
 
-  --font-serif: 'Fraunces', Georgia, serif;
-  --font-sans: 'Inter', system-ui, sans-serif;
-  --font-mono: 'Space Mono', ui-monospace, monospace;
+  --color-text-primary: var(--ink-0);
+  --color-text-secondary: var(--ink-2);
+  --color-background-primary: var(--card);
+  --color-background-secondary: rgba(255, 255, 255, 0.08);
+  --color-border-secondary: var(--line-strong);
+  --color-border-tertiary: var(--line);
 
-  --radius: 14px;
-  --radius-sm: 9px;
+  --font-serif: 'Bebas Neue', 'Arial Narrow', sans-serif;
+  --font-sans: 'Lexend', system-ui, sans-serif;
+  --font-mono: 'Lexend', system-ui, sans-serif;
 
-  /* Easing — Apple-Kurven */
+  --radius: 0;
+  --radius-sm: 0;
+
   --ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);
-
-  /* Schatten-System (mehrschichtig wie Apple) */
-  --shadow-card:
-    0 1px 2px rgba(90, 70, 45, 0.04),
-    0 4px 12px rgba(90, 70, 45, 0.05),
-    0 12px 32px rgba(90, 70, 45, 0.03);
-  --shadow-card-hover:
-    0 2px 4px rgba(90, 70, 45, 0.06),
-    0 8px 24px rgba(90, 70, 45, 0.10),
-    0 24px 48px rgba(90, 70, 45, 0.05);
-  --shadow-sm: 0 1px 3px rgba(90, 70, 45, 0.08), 0 1px 2px rgba(90, 70, 45, 0.04);
+  --shadow-card: none;
+  --shadow-card-hover: 0 8px 24px rgba(0, 0, 0, 0.3);
+  --shadow-sm: none;
 }
 
 html {
-  color-scheme: light;
+  color-scheme: dark;
+  font-synthesis: none; /* Bebas Neue hat nur einen Schnitt, kein künstliches Fett */
 }
 
 body {
@@ -74,7 +69,7 @@ body {
 
 h1, h2, h3, .serif {
   font-family: var(--font-serif);
-  font-weight: 600;
+  font-weight: 400;
   color: var(--ink-0);
 }
 
@@ -91,7 +86,7 @@ h1, h2, h3, .serif {
 }
 
 .panel {
-  background: linear-gradient(160deg, #FFFEF9 0%, var(--card) 65%);
+  background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 1.125rem;
@@ -104,17 +99,6 @@ h1, h2, h3, .serif {
   will-change: transform;
 }
 
-/* Gestaffelte Einblendezeiten nach Spalte und Position */
-.col-left   .panel:nth-child(1) { animation-delay:   0ms; }
-.col-left   .panel:nth-child(2) { animation-delay:  55ms; }
-.col-left   .panel:nth-child(3) { animation-delay: 110ms; }
-.col-left   .panel:nth-child(4) { animation-delay: 165ms; }
-.col-center .panel:nth-child(1) { animation-delay:  75ms; }
-.col-center .panel:nth-child(2) { animation-delay: 130ms; }
-.col-right  .panel:nth-child(1) { animation-delay: 150ms; }
-.col-right  .panel:nth-child(2) { animation-delay: 205ms; }
-.col-right  .panel:nth-child(3) { animation-delay: 260ms; }
-
 .panel-label {
   font-family: var(--font-mono);
   font-size: 0.65rem;
@@ -125,7 +109,7 @@ h1, h2, h3, .serif {
 }
 
 .dash-input {
-  background: rgba(255, 253, 248, 0.9);
+  background: rgba(255, 255, 255, 0.09);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   color: var(--ink-1);
@@ -141,7 +125,7 @@ h1, h2, h3, .serif {
 
 .dash-input:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(192, 98, 59, 0.14);
+  box-shadow: 0 0 0 2px rgba(63, 224, 197, 0.6);
 }
 
 /* ---- Interaktions-System: Buttons, Nav, Karten ---- */
@@ -150,7 +134,6 @@ h1, h2, h3, .serif {
   font-size: 0.8rem;
   font-weight: 500;
   padding: 0.55rem 1rem;
-  border-radius: 10px;
   cursor: pointer;
   border: 1px solid transparent;
   transition:
@@ -166,22 +149,15 @@ h1, h2, h3, .serif {
 }
 .btn:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(192, 98, 59, 0.32);
+  box-shadow: 0 0 0 2px rgba(63, 224, 197, 0.6);
 }
 
 .btn-primary {
-  background: linear-gradient(150deg, #C8693F 0%, #AD5229 100%);
-  color: #FBF3EC;
-  box-shadow:
-    0 1px 3px rgba(150, 70, 35, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  background: var(--accent);
+  color: #1b1a2b;
 }
 .btn-primary:hover {
-  background: linear-gradient(150deg, #D07448 0%, #BB5A31 100%);
-  transform: translateY(-1px);
-  box-shadow:
-    0 4px 14px rgba(150, 70, 35, 0.32),
-    inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  background: #ff9dbf;
 }
 
 .btn-secondary {
@@ -190,10 +166,7 @@ h1, h2, h3, .serif {
   border-color: var(--line-strong);
 }
 .btn-secondary:hover {
-  background: rgba(239, 231, 214, 0.7);
-  border-color: #B79E78;
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-sm);
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .btn-ghost {
@@ -201,41 +174,8 @@ h1, h2, h3, .serif {
   color: var(--ink-3);
 }
 .btn-ghost:hover {
-  background: rgba(234, 226, 208, 0.65);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--ink-1);
-}
-
-/* Navigation */
-.nav-link {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  padding: 0.4rem 0.75rem;
-  border-radius: 9px;
-  color: var(--ink-3);
-  text-decoration: none;
-  position: relative;
-  transition:
-    background 0.15s var(--ease-out),
-    color 0.15s var(--ease-out);
-}
-.nav-link:hover {
-  background: rgba(234, 226, 208, 0.72);
-  color: var(--ink-1);
-}
-.nav-link.active {
-  color: var(--accent);
-  background: rgba(246, 236, 221, 0.85);
-}
-.nav-link.active::after {
-  content: "";
-  position: absolute;
-  left: 0.75rem;
-  right: 0.75rem;
-  bottom: 3px;
-  height: 2px;
-  background: linear-gradient(90deg, var(--accent), rgba(192, 98, 59, 0.4));
-  border-radius: 2px;
 }
 
 /* Klickbare Karten */
@@ -248,7 +188,7 @@ h1, h2, h3, .serif {
   will-change: transform;
 }
 .card-hover:hover {
-  border-color: rgba(203, 184, 155, 0.9);
+  border-color: var(--line-strong);
   transform: translateY(-3px);
   box-shadow: var(--shadow-card-hover);
 }
@@ -257,15 +197,18 @@ h1, h2, h3, .serif {
 .progress-track {
   height: 5px;
   background: var(--line);
-  border-radius: 99px;
+  
   overflow: hidden;
 }
 .progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--accent), #D4845A);
-  border-radius: 99px;
+  background: var(--accent);
+  
   transition: width 0.65s var(--ease-out);
 }
-.progress-fill.ok   { background: linear-gradient(90deg, var(--ok), #8AB550); }
-.progress-fill.warn { background: linear-gradient(90deg, var(--warn), #E0A040); }
-.progress-fill.danger { background: linear-gradient(90deg, var(--danger), #D45050); }
+.progress-fill.ok   { background: var(--ok); }
+.progress-fill.warn { background: var(--warn); }
+.progress-fill.danger { background: var(--danger); }
+
+/* Die Analyse nutzt Tailwinds Festbreitenschrift, hier gilt die Schrift des OS. */
+.font-mono { font-family: var(--font-mono); }

@@ -58,13 +58,13 @@ function EditableNumber({
           if (e.key === 'Escape') { setEditing(false); setDraft(value?.toString() ?? '') }
         }}
         style={{
-          fontFamily: 'ui-monospace, monospace',
+          fontFamily: 'var(--font-mono)',
           fontSize,
           fontWeight,
           lineHeight: size === 'large' ? 1 : 'inherit',
           background: 'var(--line)',
           border: '1px solid var(--accent)',
-          borderRadius: '3px',
+          borderRadius: 0,
           color: 'var(--ink-1)',
           width: size === 'large' ? '5rem' : '3.5rem',
           padding: '0 0.25rem',
@@ -80,7 +80,7 @@ function EditableNumber({
       title="Klicken zum Bearbeiten"
       style={{
         cursor: 'text',
-        fontFamily: 'ui-monospace, monospace',
+        fontFamily: 'var(--font-mono)',
         fontSize,
         fontWeight,
         lineHeight: size === 'large' ? 1 : 'inherit',
@@ -99,12 +99,12 @@ function Bar({ value, target, color }: { value: number | null; target: number; c
       style={{
         height: '4px',
         background: 'var(--line)',
-        borderRadius: '2px',
+        borderRadius: 0,
         overflow: 'hidden',
         marginTop: '0.25rem',
       }}
     >
-      <div style={{ height: '100%', width: `${pct}%`, background: color, borderRadius: '2px' }} />
+      <div style={{ height: '100%', width: `${pct}%`, background: color, borderRadius: 0 }} />
     </div>
   )
 }
@@ -184,7 +184,7 @@ export function NutritionCard({ date }: Props) {
             <span style={{ fontSize: '0.7rem', color: 'var(--ink-2)' }}>{name}</span>
             <span style={{ color: 'var(--ink-1)' }}>
               <EditableNumber value={val} onSave={(v) => save({ [key]: v })} />
-              <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.7rem', color: 'var(--ink-2)' }}>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: 'var(--ink-2)' }}>
                 {' '}/ {target}g
               </span>
             </span>

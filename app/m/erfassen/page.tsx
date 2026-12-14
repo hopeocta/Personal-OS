@@ -103,7 +103,7 @@ function VokabelTrainer() {
       {/* Karte */}
       <div
         style={{
-          background: '#FFFDF8',
+          background: 'rgba(255,255,255,.1)',
           border: '1px solid var(--line)',
           borderRadius: 16,
           padding: '28px 20px',
@@ -170,7 +170,7 @@ function VokabelTrainer() {
               fontSize: '0.78rem',
               letterSpacing: '0.1em',
               background: 'var(--accent)',
-              color: '#FBF3EC',
+              color: '#1b1a2b',
               marginTop: 'auto',
             }}
           >
@@ -183,10 +183,10 @@ function VokabelTrainer() {
       {revealed && (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 8 }}>
           {([
-            { label: 'Falsch', q: 0 as const, bg: 'var(--danger)', light: '#FFF0EE' },
-            { label: 'Schwer', q: 1 as const, bg: '#D97706', light: '#FEF3C7' },
-            { label: 'Gut', q: 2 as const, bg: 'var(--ok)', light: '#F0FDF4' },
-            { label: 'Perfekt', q: 3 as const, bg: '#2563EB', light: '#EFF6FF' },
+            { label: 'Falsch', q: 0 as const, bg: 'var(--danger)', light: 'rgba(239,106,106,.22)' },
+            { label: 'Schwer', q: 1 as const, bg: '#f3c14b', light: 'rgba(243,193,75,.18)' },
+            { label: 'Gut', q: 2 as const, bg: 'var(--ok)', light: 'rgba(139,227,160,.18)' },
+            { label: 'Perfekt', q: 3 as const, bg: '#b7c0fb', light: 'rgba(183,192,251,.2)' },
           ]).map(({ label, q, bg, light }) => (
             <button
               key={q}
@@ -347,7 +347,7 @@ export default function MobileErfassen() {
       </div>
 
       {/* Umschalter ESSEN / NOTIZ / VOKABELN */}
-      <div style={{ display: 'flex', background: '#EFE7DA', borderRadius: 12, padding: 3, gap: 3 }}>
+      <div style={{ display: 'flex', background: 'rgba(255,255,255,.14)', borderRadius: 12, padding: 3, gap: 3 }}>
         {(['essen', 'notiz', 'vokabeln'] as Mode[]).map((m) => (
           <button
             key={m}
@@ -363,7 +363,7 @@ export default function MobileErfassen() {
               fontSize: '0.66rem',
               letterSpacing: '0.07em',
               background: mode === m ? 'var(--accent)' : 'transparent',
-              color: mode === m ? '#FBF3EC' : 'var(--ink-2)',
+              color: mode === m ? '#1b1a2b' : 'var(--ink-2)',
             }}
           >
             {m === 'essen' ? 'ESSEN' : m === 'notiz' ? 'NOTIZ' : 'LERNEN'}
@@ -385,7 +385,7 @@ export default function MobileErfassen() {
             rows={4}
             style={{
               width: '100%',
-              background: '#FFFDF8',
+              background: 'rgba(255,255,255,.1)',
               border: '1px solid var(--line)',
               borderRadius: 12,
               padding: '12px',
@@ -410,8 +410,8 @@ export default function MobileErfassen() {
                 borderRadius: '50%',
                 flexShrink: 0,
                 border: `1px solid ${recording ? 'var(--danger)' : 'var(--line-strong)'}`,
-                background: recording ? 'var(--danger)' : '#FFFDF8',
-                color: recording ? '#fff' : 'var(--accent)',
+                background: recording ? 'var(--danger)' : 'rgba(255,255,255,.1)',
+                color: recording ? '#1b1a2b' : 'var(--accent)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -423,7 +423,7 @@ export default function MobileErfassen() {
                 <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--ink-3)', animation: 'pulse 0.8s ease-in-out infinite' }} />
               ) : recording ? (
                 <svg width="16" height="16" viewBox="0 0 16 16">
-                  <rect x="3" y="3" width="10" height="10" rx="2" fill="#fff" />
+                  <rect x="3" y="3" width="10" height="10" rx="2" fill="#1b1a2b" />
                 </svg>
               ) : (
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
@@ -446,7 +446,7 @@ export default function MobileErfassen() {
                 fontSize: '0.8rem',
                 letterSpacing: '0.1em',
                 background: 'var(--accent)',
-                color: '#FBF3EC',
+                color: '#1b1a2b',
                 opacity: !text.trim() ? 0.45 : 1,
               }}
             >
@@ -459,7 +459,7 @@ export default function MobileErfassen() {
           </div>
 
           {toast && (
-            <div style={{ background: '#EEF3E2', border: '1px solid var(--ok)', borderRadius: 10, padding: '8px 12px', fontSize: '0.78rem', color: 'var(--ink-1)' }}>
+            <div style={{ background: 'rgba(139,227,160,.18)', border: '1px solid var(--ok)', borderRadius: 10, padding: '8px 12px', fontSize: '0.78rem', color: 'var(--ink-1)' }}>
               ✓ {toast}
             </div>
           )}

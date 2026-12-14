@@ -5,12 +5,12 @@ export const metadata: Metadata = {
   title: "Personal OS",
   description: "Personal dashboard",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "Personal OS", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Personal OS", statusBarStyle: "black" },
   icons: { apple: "/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F2EEE3",
+  themeColor: "#24264a",
   viewportFit: "cover",
 };
 

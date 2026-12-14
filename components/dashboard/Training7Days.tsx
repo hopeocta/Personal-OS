@@ -106,7 +106,7 @@ export function Training7Days() {
               { label: '🚴 Rad',     value: `${summary?.bikeKm ?? 0} km`, color: 'var(--sport-bike)' },
               { label: '🏃 Laufen',  value: `${summary?.runKm  ?? 0} km`, color: 'var(--sport-run)'  },
             ].map(({ label, value, color }) => (
-              <div key={label} style={{ background: 'var(--ink-4)', borderRadius: 8, padding: '8px 10px', border: '1px solid var(--line)' }}>
+              <div key={label} style={{ background: 'var(--ink-4)', borderRadius: 0, padding: '8px 10px', border: '1px solid var(--line)' }}>
                 <div style={{ fontSize: '0.6rem', color: 'var(--ink-3)', marginBottom: 4 }}>{label}</div>
                 <div style={{ fontSize: '1.2rem', fontWeight: 500, color, lineHeight: 1 }}>{value}</div>
               </div>
@@ -157,10 +157,10 @@ export function Training7Days() {
                           return (
                             <span key={s.id} title={s.title} style={{
                               fontFamily: 'var(--font-mono)', fontSize: '0.52rem', letterSpacing: '0.05em',
-                              textTransform: 'uppercase', padding: '2px 6px', borderRadius: 20,
+                              textTransform: 'uppercase', padding: '2px 6px', borderRadius: 0,
                               border: `1px solid ${done ? 'var(--sport-' + s.sport + ', var(--ink-3))' : 'var(--line-strong)'}`,
-                              background: done ? 'rgba(91,189,114,0.12)' : 'transparent',
-                              color: done ? '#3B6D11' : 'var(--ink-3)',
+                              background: done ? 'rgba(139,227,160,0.12)' : 'transparent',
+                              color: done ? '#8be3a0' : 'var(--ink-3)',
                               opacity: done ? 1 : 0.7,
                             }}>
                               {PLAN_ICON[s.sport] ?? '•'} {done ? '✓' : s.sport}

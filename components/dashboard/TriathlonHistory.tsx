@@ -85,14 +85,14 @@ export function TriathlonHistory() {
             onClick={() => setFilter(f.value)}
             style={{
               padding: '0.25rem 0.625rem',
-              borderRadius: '5px',
+              borderRadius: 0,
               border: `1px solid ${filter === f.value ? 'var(--accent)' : 'var(--line-strong)'}`,
               background:
-                filter === f.value ? '#F3E0D5' : 'var(--line)',
+                filter === f.value ? 'rgba(242,123,165,.2)' : 'var(--line)',
               color: filter === f.value ? 'var(--accent)' : 'var(--ink-3)',
               fontSize: '0.7rem',
               cursor: 'pointer',
-              fontFamily: 'ui-monospace, monospace',
+              fontFamily: 'var(--font-mono)',
             }}
           >
             {f.label}
@@ -117,7 +117,7 @@ export function TriathlonHistory() {
               onClick={() => setExpandedId(isExpanded ? null : activity.id)}
               style={{
                 padding: '0.5rem 0.625rem',
-                borderRadius: '6px',
+                borderRadius: 0,
                 background: isExpanded ? 'var(--line)' : 'var(--line)',
                 border: `1px solid ${isExpanded ? 'var(--line-strong)' : 'var(--line)'}`,
                 cursor: 'pointer',
@@ -144,7 +144,7 @@ export function TriathlonHistory() {
                 <div style={{ textAlign: 'right' }}>
                   <div
                     style={{
-                      fontFamily: 'ui-monospace, monospace',
+                      fontFamily: 'var(--font-mono)',
                       fontSize: '0.75rem',
                       color: 'var(--ink-1)',
                     }}
@@ -154,7 +154,7 @@ export function TriathlonHistory() {
                   {activity.distance_km != null && (
                     <div
                       style={{
-                        fontFamily: 'ui-monospace, monospace',
+                        fontFamily: 'var(--font-mono)',
                         fontSize: '0.65rem',
                         color: 'var(--ink-3)',
                       }}
@@ -189,7 +189,7 @@ export function TriathlonHistory() {
                       <div style={{ fontSize: '0.6rem', color: 'var(--ink-3)' }}>{label}</div>
                       <div
                         style={{
-                          fontFamily: 'ui-monospace, monospace',
+                          fontFamily: 'var(--font-mono)',
                           fontSize: '0.72rem',
                           color: 'var(--ink-1)',
                           marginTop: '0.1rem',

@@ -1,16 +1,10 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import { TopRail } from '@/components/dashboard/TopRail'
+import { Seite } from '@/components/gta/Rahmen'
 
 const WEEK_OPTIONS = [4, 8, 12, 52] as const
 type Weeks = (typeof WEEK_OPTIONS)[number]
-
-type EinkaufData = {
-  list: string
-  avgKcal: number | null
-  avgProtein: number | null
-}
 
 type RecentReview = {
   id: string
@@ -115,16 +109,11 @@ export default function AnalysePage() {
   const [corrTrends, setCorrTrends] = useState<Record<string, TrendEntry> | null>(null)
   const [corrPeriod, setCorrPeriod] = useState<{ start: string; end: string; computed_at: string } | null>(null)
 
-  const [loadingEinkauf, setLoadingEinkauf] = useState(false)
-  const [einkauf, setEinkauf] = useState<EinkaufData | null>(null)
-  const [einkaufError, setEinkaufError] = useState('')
-  const [copied, setCopied] = useState(false)
-
   useEffect(() => {
     fetch('/api/analyse/recent')
       .then((r) => r.json())
       .then((d) => { if (d.reviews) setRecentReviews(d.reviews) })
-      .catch(() => {})
+      .catch((e) => console.error('[analyse] laden:', e))
     fetch('/api/analyse/correlations')
       .then((r) => r.json())
       .then((d) => {
@@ -132,7 +121,7 @@ export default function AnalysePage() {
         if (d.trends) setCorrTrends(d.trends)
         if (d.period) setCorrPeriod(d.period)
       })
-      .catch(() => {})
+      .catch((e) => console.error('[analyse] laden:', e))
   }, [])
 
   async function runMonthlyReview() {
@@ -197,53 +186,12 @@ export default function AnalysePage() {
     setAnalyzing(false)
   }
 
-  async function generateEinkaufsliste() {
-    setLoadingEinkauf(true)
-    setEinkauf(null)
-    setEinkaufError('')
-
-    try {
-      const res = await fetch('/api/analyse/einkauf', { method: 'POST' })
-      const data = await res.json()
-      if (!res.ok) throw new Error((data as { error?: string }).error ?? `HTTP ${res.status}`)
-      setEinkauf(data as EinkaufData)
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Unbekannter Fehler'
-      setEinkaufError(msg)
-      console.error('[einkauf]', err)
-    } finally {
-      setLoadingEinkauf(false)
-    }
-  }
-
-  function copyEinkauf() {
-    if (!einkauf) return
-    navigator.clipboard.writeText(einkauf.list).catch((e) => console.error('[copy]', e))
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
-
   return (
-    <div className="min-h-screen" style={{ background: 'var(--ink-4)' }}>
-      <TopRail />
-
-      <main className="max-w-3xl mx-auto px-4 py-8">
-        {/* Page header */}
-        <div className="mb-8">
-          <h1
-            className="text-2xl font-mono font-bold tracking-widest"
-            style={{ color: 'var(--ink-0)' }}
-          >
-            ANALYSE
-          </h1>
-          <p className="text-sm mt-1" style={{ color: 'var(--ink-2)' }}>
-            Korrelationsanalyse via Claude Sonnet — Daten werden wöchentlich aggregiert
-          </p>
-        </div>
-
+    <Seite titel="Analyse" unter="sport" text="Zusammenhänge zwischen Schlaf, Erholung und Training. Eine neue Analyse startet nur auf Klick und kostet ein paar Cent.">
+      <div className="g-alt max-w-4xl">
         {/* Letzte Reviews */}
         <div
-          className="rounded-xl p-6 mb-6"
+          className="p-6 mb-6"
           style={{ background: 'var(--line)', border: '1px solid var(--line)', backdropFilter: 'blur(12px)' }}
         >
           <div className="flex items-center justify-between mb-4">
@@ -254,7 +202,7 @@ export default function AnalysePage() {
             <button
               onClick={runMonthlyReview}
               disabled={runningReview}
-              className="px-3 py-1.5 text-xs font-mono rounded transition-all disabled:opacity-50"
+              className="px-3 py-1.5 text-xs font-mono transition-all disabled:opacity-50"
               style={{ background: 'var(--line)', color: 'var(--ink-1)', border: '1px solid var(--line-strong)' }}
             >
               {runningReview ? '⏳ läuft...' : '▶ Monatsbericht jetzt'}
@@ -266,7 +214,7 @@ export default function AnalysePage() {
           ) : (
             <div className="space-y-3">
               {recentReviews.map((r) => (
-                <div key={r.id} className="rounded-lg px-4 py-3" style={{ background: 'var(--line)', border: '1px solid var(--line)' }}>
+                <div key={r.id} className="px-4 py-3" style={{ background: 'var(--line)', border: '1px solid var(--line)' }}>
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <p className="text-sm font-mono font-bold" style={{ color: 'var(--ink-0)' }}>{r.summary}</p>
@@ -287,7 +235,7 @@ export default function AnalysePage() {
         {/* Korrelationen & Trends */}
         {(correlations || corrTrends) && (
           <div
-            className="rounded-xl p-6 mb-6"
+            className="p-6 mb-6"
             style={{ background: 'var(--line)', border: '1px solid var(--line)', backdropFilter: 'blur(12px)' }}
           >
             <div className="flex items-center justify-between mb-4">
@@ -299,7 +247,7 @@ export default function AnalysePage() {
                   </p>
                 )}
               </div>
-              <span className="text-xs font-mono px-2 py-1 rounded" style={{ background: 'var(--line)', color: 'var(--ink-3)' }}>
+              <span className="text-xs font-mono px-2 py-1" style={{ background: 'var(--line)', color: 'var(--ink-3)' }}>
                 scipy · Pearson r
               </span>
             </div>
@@ -312,7 +260,7 @@ export default function AnalysePage() {
                     .sort((a, b) => Math.abs(b.r) - Math.abs(a.r))
                     .map((c) => {
                       const abs = Math.abs(c.r)
-                      const color = abs > 0.5 ? (c.r > 0 ? '#4ade80' : '#f87171') : abs > 0.3 ? (c.r > 0 ? '#86efac' : '#fca5a5') : 'var(--ink-3)'
+                      const color = abs > 0.5 ? (c.r > 0 ? '#8be3a0' : '#ff8f8f') : abs > 0.3 ? (c.r > 0 ? '#86efac' : '#fca5a5') : 'var(--ink-3)'
                       const sig = c.p < 0.05
                       return (
                         <div key={c.label} className="flex items-center gap-3">
@@ -352,9 +300,9 @@ export default function AnalysePage() {
                       (t.label.includes('HRV') || t.label.includes('VO2') || t.label.includes('Schlaf') || t.label.includes('Battery') || t.label.includes('CTL'))
                         ? t.direction === 'up'
                         : t.direction === 'down'
-                    const color = improving ? '#4ade80' : '#f87171'
+                    const color = improving ? '#8be3a0' : '#ff8f8f'
                     return (
-                      <div key={t.label} className="flex items-center gap-2 px-3 py-2 rounded-lg" style={{ background: 'var(--line)' }}>
+                      <div key={t.label} className="flex items-center gap-2 px-3 py-2" style={{ background: 'var(--line)' }}>
                         <span style={{ color, fontSize: '0.85rem' }}>{t.direction === 'up' ? '↑' : '↓'}</span>
                         <div>
                           <p className="text-xs font-mono" style={{ color: 'var(--ink-1)' }}>{t.label}</p>
@@ -373,7 +321,7 @@ export default function AnalysePage() {
 
         {/* Controls card */}
         <div
-          className="rounded-xl p-6 mb-6"
+          className="p-6 mb-6"
           style={{
             background: 'var(--line)',
             border: '1px solid var(--line)',
@@ -388,10 +336,10 @@ export default function AnalysePage() {
               <button
                 key={w}
                 onClick={() => setWeeks(w)}
-                className="px-4 py-1.5 rounded text-sm font-mono transition-all"
+                className="px-4 py-1.5 text-sm font-mono transition-all"
                 style={{
                   background: weeks === w ? 'var(--accent)' : 'transparent',
-                  color: weeks === w ? 'white' : 'var(--ink-2)',
+                  color: weeks === w ? '#1b1a2b' : 'var(--ink-2)',
                   border: weeks === w ? 'none' : '1px solid var(--line-strong)',
                 }}
               >
@@ -403,16 +351,16 @@ export default function AnalysePage() {
           {analyzing ? (
             <button
               onClick={stopAnalyse}
-              className="w-full py-4 rounded-lg font-mono font-bold text-base tracking-widest transition-all"
-              style={{ background: 'var(--warn)', color: '#2E251C' }}
+              className="w-full py-4 font-mono font-bold text-base tracking-widest transition-all"
+              style={{ background: 'var(--warn)', color: '#1b1a2b' }}
             >
               ■ ABBRECHEN (analysiert {weeks * 7} Tage...)
             </button>
           ) : (
             <button
               onClick={startAnalyse}
-              className="w-full py-4 rounded-lg font-mono font-bold text-base tracking-widest transition-all hover:opacity-90"
-              style={{ background: 'var(--accent)', color: 'white' }}
+              className="w-full py-4 font-mono font-bold text-base tracking-widest transition-all hover:opacity-90"
+              style={{ background: 'var(--accent)', color: '#1b1a2b' }}
             >
               ▶ ANALYSE STARTEN
             </button>
@@ -428,7 +376,7 @@ export default function AnalysePage() {
         {/* Streaming result */}
         {(result || (analyzing && !result)) && (
           <div
-            className="rounded-xl p-6 mb-6"
+            className="p-6 mb-6"
             style={{
               background: 'var(--line)',
               border: '1px solid var(--line)',
@@ -454,98 +402,7 @@ export default function AnalysePage() {
           </div>
         )}
 
-        {/* Einkaufsliste card */}
-        <div
-          className="rounded-xl p-6"
-          style={{
-            background: 'var(--line)',
-            border: '1px solid var(--line)',
-            backdropFilter: 'blur(12px)',
-          }}
-        >
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2
-                className="font-mono font-bold tracking-wide"
-                style={{ color: 'var(--ink-0)' }}
-              >
-                EINKAUFSLISTE
-              </h2>
-              <p className="text-xs mt-0.5" style={{ color: 'var(--ink-2)' }}>
-                Claude Haiku — basierend auf deinen Ernährungszielen (2500 kcal, 160g Protein)
-              </p>
-            </div>
-            {einkauf && (
-              <button
-                onClick={copyEinkauf}
-                className="px-3 py-1.5 text-xs font-mono rounded transition-all"
-                style={{
-                  border: '1px solid var(--line-strong)',
-                  color: copied ? 'var(--ok)' : 'var(--ink-2)',
-                }}
-              >
-                {copied ? 'KOPIERT ✓' : 'KOPIEREN'}
-              </button>
-            )}
-          </div>
-
-          {einkauf && (einkauf.avgKcal != null || einkauf.avgProtein != null) && (
-            <div className="flex gap-4 mb-4 text-xs font-mono" style={{ color: 'var(--ink-2)' }}>
-              {einkauf.avgKcal != null && (
-                <span>
-                  ∅ {einkauf.avgKcal} kcal/Tag{' '}
-                  <span
-                    style={{
-                      color:
-                        einkauf.avgKcal >= 2300 && einkauf.avgKcal <= 2700
-                          ? 'var(--ok)'
-                          : 'var(--warn)',
-                    }}
-                  >
-                    (Ziel: 2500)
-                  </span>
-                </span>
-              )}
-              {einkauf.avgProtein != null && (
-                <span>
-                  ∅ {einkauf.avgProtein}g Protein/Tag{' '}
-                  <span
-                    style={{
-                      color: einkauf.avgProtein >= 140 ? 'var(--ok)' : 'var(--warn)',
-                    }}
-                  >
-                    (Ziel: 160g)
-                  </span>
-                </span>
-              )}
-            </div>
-          )}
-
-          <button
-            onClick={generateEinkaufsliste}
-            disabled={loadingEinkauf}
-            className="w-full py-3 rounded-lg font-mono font-bold tracking-widest text-sm transition-all hover:opacity-90 disabled:opacity-50 mb-4"
-            style={{ background: 'var(--ok)', color: '#2E251C' }}
-          >
-            {loadingEinkauf ? 'GENERIERT...' : 'EINKAUFSLISTE GENERIEREN'}
-          </button>
-
-          {einkaufError && (
-            <p className="mb-3 text-sm font-mono" style={{ color: 'var(--danger)' }}>
-              Fehler: {einkaufError}
-            </p>
-          )}
-
-          {einkauf && (
-            <div
-              className="pt-4"
-              style={{ borderTop: '1px solid var(--line)' }}
-            >
-              <SimpleMarkdown text={einkauf.list} />
-            </div>
-          )}
-        </div>
-      </main>
-    </div>
+      </div>
+    </Seite>
   )
 }

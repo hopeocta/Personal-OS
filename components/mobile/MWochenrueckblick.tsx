@@ -31,7 +31,7 @@ export function MWochenrueckblick() {
           disabled={loading}
           style={{
             background: 'var(--accent)',
-            color: 'white',
+            color: '#1b1a2b',
             border: 'none',
             borderRadius: 8,
             padding: '8px 16px',

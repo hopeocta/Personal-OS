@@ -52,11 +52,6 @@ function stddev(xs: number[]): number {
 export async function GET(req: NextRequest): Promise<NextResponse> {
   const months = parseInt(req.nextUrl.searchParams.get('months') ?? '6', 10)
 
-  // Fenster (für Balken + Kategorien-Anzeige)
-  const now = new Date()
-  const fromDate = new Date(now.getFullYear(), now.getMonth() - months + 1, 1)
-  const fromMonth = `${fromDate.getFullYear()}-${String(fromDate.getMonth() + 1).padStart(2, '0')}`
-
   // ALLE Ausgaben laden (amount < 0) — Fix-Erkennung braucht die volle Historie.
   const { data: txData, error } = await supabaseAdmin
     .from('revolut_transactions')
@@ -70,6 +65,12 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   }
 
   const allTx = (txData ?? []) as ExpenseTx[]
+
+  // Fenster endet beim neuesten Umsatz, nicht heute. Sonst wäre die Seite leer, sobald der Bank-Abruf steht.
+  const stand = allTx[0]?.date ?? null
+  const [jahr, monat] = (stand ?? new Date().toISOString()).split('-').map(Number)
+  const fromDate = new Date(Date.UTC(jahr, monat - months, 1))
+  const fromMonth = fromDate.toISOString().slice(0, 7)
 
   // ── Fix-Erkennung (über die ganze Historie) ──────────────────────────────────
   // Ein Händler ist „fix", wenn er in ≥ Schwelle verschiedenen Monaten auftaucht
@@ -164,6 +165,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 
   return NextResponse.json({
     months,
+    stand,
     monthsInData,
     monthTotals,
     baselineByMonth,

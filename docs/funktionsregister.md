@@ -17,17 +17,16 @@
 
 | Route | Datei | Zweck | Doku |
 |---|---|---|---|
-| `/` | `app/page.tsx` | Home-Dashboard: Briefing, Schlaf, Aufgaben, Ernährung, Training-Woche, Kraft, QuickCapture, Musik, Kalender | ✅ dashboard.md |
+| `/`, `/jobsuche` | `app/page.tsx`, `app/jobsuche/page.tsx` | Karte als Startseite, Handys gehen von `/` auf `/m` | ✅ jobsuche.md |
 | `/login` | `app/login/page.tsx` | Passwort-Gate | ✅ dashboard.md |
-| `/training` | `app/training/page.tsx` | Wochenplan vs. Garmin, Kraft-Logger, Triathlon-Historie | ✅ dashboard.md |
-| `/musik` | `app/musik/page.tsx` | Projekt-Tracker + Sound-Library | ✅ dashboard.md |
+| `/sport`, `/sport/plan`, `/sport/analyse` | `app/sport/**` | Streckenkarte, Level, Quests / Kraft-Logger, Plan / Korrelationen, Reviews | ✅ dashboard.md |
+| `/hobbys`, `/hobbys/kochen`, `/hobbys/sounds` | `app/hobbys/**` | Projekte / Rezepte, Einkauf, Ernährung / Sound-Bibliothek | ✅ hobbys.md |
 | ~~`/zahnmedizin`~~ | — | **ENTFERNT (15.06.2026)** — Seite gelöscht; `daily_habits`/`/api/habits` bleiben (von healthReview+analyse gelesen, aber kein UI-Writer mehr) | — |
 | `/m`, `/m/erfassen`, `/m/hermes` | `app/m/**` | **Mobile-App** (Heute/Erfassen/Hermes), PWA, Auto-Redirect vom Handy | ✅ mobile.md |
-| `/kalender` | `app/kalender/page.tsx` | Google-Calendar-Wochenansicht | ✅ dashboard.md |
+| `/kalender` | `app/kalender/page.tsx` | Monats- und Wochenraster, Termine bearbeiten | ✅ dashboard.md |
 | `/terminal` | `app/terminal/page.tsx` | Chat · RAG-Suche · Erfassen (+ Skills, Lernfach, Audio) | ✅ dashboard.md |
-| `/wissen` | `app/wissen/page.tsx` | Redirect → `/terminal?mode=search` | ✅ dashboard.md |
-| `/analyse` | `app/analyse/page.tsx` | Korrelations-Analyse, Health-Reviews, Einkaufsliste | 🟡 dashboard.md (Reviews fehlen) |
-| `/finanzen` | `app/finanzen/page.tsx` | Revolut-Ausgaben (Monats-Summaries, Kategorien) | ⚠️ keine Doku |
+| `/wissen` | `app/wissen/page.tsx` | Wissen suchen und erfassen, Literatur | ✅ dashboard.md |
+| `/finanzen` | `app/finanzen/page.tsx` | Ausgaben aus Revolut, Marktsignale | ✅ dashboard.md |
 | `/jobsuche` | `app/jobsuche/page.tsx` | Karte mit Praxen, Bewerbungsstatus, Mails | ✅ jobsuche.md |
 | `/privacy`, `/terms` | `app/privacy|terms/page.tsx` | Rechtstexte für Enable-Banking-OAuth | ⚠️ keine Doku |
 
@@ -66,7 +65,8 @@
 ### Musik
 | Route | Methoden | Zweck | Doku |
 |---|---|---|---|
-| `musik/projects`, `musik/projects/[id]` | GET/POST/PATCH/DELETE | FL-Studio-Projekte | ✅ |
+| `hobbys`, `hobbys/[id]`, `rezepte`, `rezepte/[id]` | GET/POST/PATCH/DELETE | Hobby-Projekte und Rezepte | ✅ hobbys.md |
+| `einkauf` | GET/POST/DELETE | Einkaufsliste, gemeinsam mit dem Telegram-Bot | ✅ hobbys.md |
 | `musik/sounds`, `sounds/[id]` | GET/POST/DELETE | Sound-Library (Metadaten) | ✅ |
 | `musik/sounds/bulk`, `/scan` | POST | Dateinamen/Ordner → Claude-Kategorisierung | ✅ |
 | `musik/sounds/play`, `/cleanup` | GET/POST | Vorhören / verwaiste Einträge | ✅ |
@@ -189,18 +189,13 @@
 
 | Komponente | Zweck | Doku |
 |---|---|---|
-| `TopRail` / `Shell` / `Panel` | Navigation / 3-Spalten-Layout / Karten-Wrapper | ✅ |
-| `BriefingCard` | Morgen-Briefing als gerendertes Markdown | ⚠️ |
-| `SleepCard` | Schlaf-Score, HRV, Body Battery | ✅ |
-| `TasksCard` | Wiederkehrende Aufgaben (fälligkeits-basiert) | ✅ dashboard.md |
+| `gta/Rahmen` (`Kopf`, `Seite`) / `Panel` | Tabs und Seitenrahmen / Karten-Wrapper | ✅ dashboard.md |
+| `gta/SportSeite`, `FinanzenSeite`, `KalenderSeite`, `WissenSeite` | Inhalt der Bereiche | ✅ dashboard.md |
+| `hobbys/*` | Projekte, Rezepte, Liste für die Karte | ✅ hobbys.md |
 | `NutritionCard` | Kalorien + Makros (Inline-Edit) | ✅ |
 | `StrengthLogger` | Krafteinheiten loggen | ✅ |
-| `TrainingCard` / `TrainingWeekLive` | Wochenplan vs. Garmin | ✅ |
+| `TrainingWeekLive` | Wochenplan vs. Garmin | ✅ |
 | `TriathlonHistory` | 30-Tage-Aktivitäten mit Filter | ✅ |
-| `QuickCapture` | Schnell-Erfassung → Wissen | ✅ |
-| `MusikSnapshot` | 3 neueste Musik-Projekte | ✅ |
-| `CalendarCard` / `CalendarView` | Wochenansicht + NOW-Marker | ✅ |
-| `PdfImporter` | PDF-Upload-UI | 🟡 |
 | `MarkdownText` | Markdown-Renderer (Antworten, Briefing) | 🟡 |
 
 ---
@@ -252,7 +247,9 @@
 | `nutrition_logs` | Kalorien/Makros | Dashboard | 0001 |
 | `knowledge_entries` | Wissen + Embedding (1536d) + content_hash | überall | 0001/05/06/07 |
 | `health_labs` | Laborwerte | Telegram-Doc-Upload | 0001 |
-| `music_projects` / `sound_library` | Musik | Dashboard | 0001 |
+| `sound_library` | Sounds (`music_projects` ist leer und unbenutzt) | Hobbys | 0001 |
+| `garmin_strecken` | GPS-Strecken je Aktivität | Knopf „Garmin abrufen“ | 0025 |
+| `hobby_projekte` / `rezepte` | Hobby-Projekte, Rezepte | Hobbys, Telegram | 0026 |
 | `telegram_pending_docs` | Mehrstufiger Upload-State | Telegram | 0006 |
 | `flashcards` / `flashcard_decks` | Vokabeln (SM-2) | Seed/Telegram | 0007/08 |
 | `learn_sessions` | Persistente Lern-Session (Cold-Start-fest) | Telegram /lernen | 0009 |

@@ -49,14 +49,19 @@ function gebietAus(strecken: StreckenAntwort['strecken']) {
   return { daten, km2: Math.round(kacheln.size * KACHEL_KM2) }
 }
 
-export function useStrecken(an: boolean) {
+/** Erster Tag des Zeitraums. */
+export const abTag = (z: Zeitraum) =>
+  z === 'alle' ? '' : z === 'jahr' ? `${new Date().getFullYear()}-01-01` : new Date(Date.now() - 30 * 86_400_000).toLocaleDateString('en-CA')
+
+/** Mit `ab` (JJJJ-MM-TT) kommen nur neuere Strecken, das hält die Startseite schnell. */
+export function useStrecken(an: boolean, ab = '') {
   const [antwort, setAntwort] = useState<StreckenAntwort | null>(null)
   const [fehler, setFehler] = useState('')
   const laden = useCallback(async () => {
-    const r = await api<StreckenAntwort>('/api/sport/strecken')
+    const r = await api<StreckenAntwort>(`/api/sport/strecken${ab ? `?ab=${ab}` : ''}`)
     if (r.ok) setAntwort(r.daten)
     setFehler(r.ok ? '' : r.fehler)
-  }, [])
+  }, [ab])
   useEffect(() => {
     if (!an) return
     const id = setTimeout(() => void laden())

@@ -1,27 +1,13 @@
 'use client'
 
 import { useEffect, useState, useCallback, useRef } from 'react'
-import { TopRail } from '@/components/dashboard/TopRail'
-import type { MusicProject, SoundLibrary } from '@/lib/types'
+import { Seite } from '@/components/gta/Rahmen'
+import type { SoundLibrary } from '@/lib/types'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-type ProjectStatus = 'idea' | 'wip' | 'mixing' | 'done' | 'released'
-
-const STATUS_CONFIG: Record<ProjectStatus, { label: string; bg: string; color: string }> = {
-  idea:     { label: 'IDEE',     bg: 'var(--line)',      color: 'var(--ink-3)' },
-  wip:      { label: 'WIP',      bg: '#F3E0D5', color: 'var(--accent)' },
-  mixing:   { label: 'MIXING',   bg: '#F5E8CC',  color: 'var(--warn)' },
-  done:     { label: 'DONE',     bg: '#E6EDD6', color: 'var(--ok)' },
-  released: { label: 'RELEASED', bg: '#EAE0EE', color: '#7E5A86' },
-}
-
-const STATUS_ORDER: ProjectStatus[] = ['idea', 'wip', 'mixing', 'done', 'released']
-
 const SOUND_CATEGORIES = ['drums', 'bass', 'synth', 'vocals', 'fx', 'loop', 'oneshot', 'sample'] as const
 type SoundCat = (typeof SOUND_CATEGORIES)[number] | 'alle'
-
-const SCALES = ['minor', 'major', 'dorian', 'mixolydian', 'phrygian', 'lydian', 'harmonic minor']
 
 // ─── Shared styles ────────────────────────────────────────────────────────────
 
@@ -29,17 +15,17 @@ const inputStyle: React.CSSProperties = {
   width: '100%',
   background: 'var(--line)',
   border: '1px solid var(--line-strong)',
-  borderRadius: '6px',
+  borderRadius: 0,
   padding: '0.45rem 0.6rem',
   color: 'var(--ink-0)',
-  fontFamily: 'ui-monospace, monospace',
+  fontFamily: 'var(--font-mono)',
   fontSize: '0.8rem',
   outline: 'none',
   boxSizing: 'border-box',
 }
 
 const labelStyle: React.CSSProperties = {
-  fontFamily: 'ui-monospace, monospace',
+  fontFamily: 'var(--font-mono)',
   fontSize: '0.62rem',
   color: 'var(--ink-3)',
   letterSpacing: '0.06em',
@@ -48,11 +34,11 @@ const labelStyle: React.CSSProperties = {
 }
 
 const btnPrimary: React.CSSProperties = {
-  fontFamily: 'ui-monospace, monospace',
+  fontFamily: 'var(--font-mono)',
   fontSize: '0.72rem',
   letterSpacing: '0.06em',
   padding: '0.5rem 1rem',
-  borderRadius: '6px',
+  borderRadius: 0,
   border: 'none',
   cursor: 'pointer',
   background: 'var(--accent)',
@@ -67,66 +53,11 @@ const btnGhost: React.CSSProperties = {
 
 const btnDanger: React.CSSProperties = {
   ...btnPrimary,
-  background: '#F3D8D8',
+  background: 'rgba(239,106,106,.22)',
   color: 'var(--danger)',
 }
 
-// ─── Small components ─────────────────────────────────────────────────────────
-
-function StatusBadge({ status }: { status: ProjectStatus }) {
-  const cfg = STATUS_CONFIG[status]
-  return (
-    <span style={{
-      fontFamily: 'ui-monospace, monospace',
-      fontSize: '0.6rem',
-      letterSpacing: '0.05em',
-      padding: '0.2rem 0.45rem',
-      borderRadius: '4px',
-      background: cfg.bg,
-      color: cfg.color,
-    }}>
-      {cfg.label}
-    </span>
-  )
-}
-
-function Tag({ children }: { children: React.ReactNode }) {
-  return (
-    <span style={{
-      fontFamily: 'ui-monospace, monospace',
-      fontSize: '0.6rem',
-      padding: '0.15rem 0.4rem',
-      borderRadius: '3px',
-      background: '#EFE7D6',
-      color: 'var(--ink-2)',
-    }}>
-      {children}
-    </span>
-  )
-}
-
 // ─── Draft types ──────────────────────────────────────────────────────────────
-
-type EditDraft = {
-  title: string
-  bpm: string
-  musical_key: string
-  scale: string
-  genre: string
-  mood: string
-  status: ProjectStatus
-  collab: string
-  notes: string
-}
-
-type QuickDraft = {
-  title: string
-  bpm: string
-  musical_key: string
-  scale: string
-  genre: string
-  mood: string
-}
 
 type SoundDraft = {
   name: string
@@ -138,39 +69,13 @@ type SoundDraft = {
   notes: string
 }
 
-function emptyQuick(): QuickDraft {
-  return { title: '', bpm: '', musical_key: '', scale: '', genre: '', mood: '' }
-}
-
 function emptySound(): SoundDraft {
   return { name: '', category: 'drums', tags: '', bpm: '', musical_key: '', file_path: '', notes: '' }
 }
 
-function formatDate(iso: string) {
-  const d = new Date(iso)
-  return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`
-}
-
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
-type View = 'projekte' | 'sounds'
-
-export default function MusikPage() {
-  const [view, setView] = useState<View>('projekte')
-
-  // ── Projects ──
-  const [projects, setProjects] = useState<MusicProject[]>([])
-  const [projLoading, setProjLoading] = useState(true)
-  const [statusFilter, setStatusFilter] = useState<ProjectStatus | 'alle'>('alle')
-  const [genreFilter, setGenreFilter] = useState('alle')
-  const [editProject, setEditProject] = useState<MusicProject | null>(null)
-  const [editDraft, setEditDraft] = useState<EditDraft | null>(null)
-  const [saving, setSaving] = useState(false)
-  const [deleting, setDeleting] = useState(false)
-  const [showQuickAdd, setShowQuickAdd] = useState(false)
-  const [quickDraft, setQuickDraft] = useState<QuickDraft>(emptyQuick())
-  const [quickSaving, setQuickSaving] = useState(false)
-
+export default function SoundsPage() {
   // ── Sounds ──
   const [sounds, setSounds] = useState<SoundLibrary[]>([])
   const [soundsLoading, setSoundsLoading] = useState(true)
@@ -213,20 +118,6 @@ export default function MusikPage() {
 
   // ── Fetchers ──
 
-  const loadProjects = useCallback(async () => {
-    setProjLoading(true)
-    try {
-      const res = await fetch('/api/musik/projects')
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error)
-      setProjects(data)
-    } catch (err) {
-      console.error('[musik] load projects:', err)
-    } finally {
-      setProjLoading(false)
-    }
-  }, [])
-
   const loadSounds = useCallback(async () => {
     setSoundsLoading(true)
     try {
@@ -241,106 +132,7 @@ export default function MusikPage() {
     }
   }, [])
 
-  useEffect(() => { void loadProjects() }, [loadProjects])
   useEffect(() => { void loadSounds() }, [loadSounds])
-
-  // ── Project handlers ──
-
-  function openEdit(p: MusicProject) {
-    setEditProject(p)
-    setEditDraft({
-      title: p.title,
-      bpm: p.bpm != null ? String(p.bpm) : '',
-      musical_key: p.musical_key ?? '',
-      scale: p.scale ?? '',
-      genre: p.genre ?? '',
-      mood: p.mood ?? '',
-      status: p.status,
-      collab: p.collab ?? '',
-      notes: p.notes ?? '',
-    })
-  }
-
-  function closeDrawer() {
-    setEditProject(null)
-    setEditDraft(null)
-  }
-
-  async function saveEdit() {
-    if (!editProject || !editDraft) return
-    setSaving(true)
-    try {
-      const res = await fetch(`/api/musik/projects/${editProject.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: editDraft.title.trim(),
-          bpm: editDraft.bpm ? Number(editDraft.bpm) : null,
-          musical_key: editDraft.musical_key.trim() || null,
-          scale: editDraft.scale.trim() || null,
-          genre: editDraft.genre.trim() || null,
-          mood: editDraft.mood.trim() || null,
-          status: editDraft.status,
-          collab: editDraft.collab.trim() || null,
-          notes: editDraft.notes.trim() || null,
-        }),
-      })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error)
-      setProjects((prev) => prev.map((p) => (p.id === editProject.id ? data : p)))
-      closeDrawer()
-    } catch (err) {
-      console.error('[musik] save edit:', err)
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  async function confirmDelete() {
-    if (!editProject) return
-    if (!confirm(`"${editProject.title}" wirklich löschen?`)) return
-    setDeleting(true)
-    try {
-      const res = await fetch(`/api/musik/projects/${editProject.id}`, { method: 'DELETE' })
-      if (!res.ok) throw new Error((await res.json()).error)
-      setProjects((prev) => prev.filter((p) => p.id !== editProject.id))
-      closeDrawer()
-    } catch (err) {
-      console.error('[musik] delete project:', err)
-    } finally {
-      setDeleting(false)
-    }
-  }
-
-  async function submitQuickAdd(e: React.FormEvent) {
-    e.preventDefault()
-    if (!quickDraft.title.trim()) return
-    setQuickSaving(true)
-    try {
-      const res = await fetch('/api/musik/projects', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: quickDraft.title.trim(),
-          bpm: quickDraft.bpm ? Number(quickDraft.bpm) : null,
-          musical_key: quickDraft.musical_key.trim() || null,
-          scale: quickDraft.scale.trim() || null,
-          genre: quickDraft.genre.trim() || null,
-          mood: quickDraft.mood.trim() || null,
-          status: 'idea',
-        }),
-      })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error)
-      setProjects((prev) => [data, ...prev])
-      setQuickDraft(emptyQuick())
-      setShowQuickAdd(false)
-    } catch (err) {
-      console.error('[musik] quick add:', err)
-    } finally {
-      setQuickSaving(false)
-    }
-  }
 
   // ── Sound handlers ──
 
@@ -408,14 +200,8 @@ export default function MusikPage() {
     }
   }
 
-  // Stop audio when leaving sound view
-  useEffect(() => {
-    if (view !== 'sounds') {
-      audioRef.current?.pause()
-      audioRef.current = null
-      setPlayingId(null)
-    }
-  }, [view])
+  // Beim Verlassen der Seite stoppen
+  useEffect(() => () => audioRef.current?.pause(), [])
 
   function togglePlay(sound: SoundLibrary) {
     if (!sound.file_path) return
@@ -520,16 +306,6 @@ export default function MusikPage() {
 
   // ── Derived ──
 
-  const genres = Array.from(
-    new Set(projects.map((p) => p.genre).filter((g): g is string => !!g))
-  ).sort()
-
-  const filteredProjects = projects.filter((p) => {
-    if (statusFilter !== 'alle' && p.status !== statusFilter) return false
-    if (genreFilter !== 'alle' && p.genre !== genreFilter) return false
-    return true
-  })
-
   const soundCounts: Record<string, number> = {}
   for (const s of sounds) {
     soundCounts[s.category] = (soundCounts[s.category] ?? 0) + 1
@@ -556,217 +332,8 @@ export default function MusikPage() {
   // ─────────────────────────────────────────────────────────────────────────────
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--paper)' }}>
-      <TopRail />
-
-      {/* Tab switcher */}
-      <div style={{
-        display: 'flex',
-        alignItems: 'flex-end',
-        gap: '0.25rem',
-        padding: '1rem 1.5rem 0',
-        borderBottom: '1px solid var(--line)',
-      }}>
-        {(['projekte', 'sounds'] as View[]).map((v) => (
-          <button
-            key={v}
-            onClick={() => setView(v)}
-            style={{
-              fontFamily: 'ui-monospace, monospace',
-              fontSize: '0.75rem',
-              letterSpacing: '0.08em',
-              padding: '0.5rem 1.25rem',
-              borderRadius: '6px 6px 0 0',
-              border: 'none',
-              cursor: 'pointer',
-              background: view === v ? '#EFE7D6' : 'transparent',
-              color: view === v ? 'var(--ink-0)' : 'var(--ink-3)',
-              borderBottom: view === v ? '2px solid var(--accent)' : '2px solid transparent',
-            }}
-          >
-            {v === 'projekte' ? 'PROJEKTE' : 'SOUND LIBRARY'}
-          </button>
-        ))}
-        <span style={{
-          marginLeft: 'auto',
-          fontFamily: 'ui-monospace, monospace',
-          fontSize: '0.62rem',
-          color: 'var(--ink-3)',
-          paddingBottom: '0.6rem',
-        }}>
-          {view === 'projekte' ? `${filteredProjects.length} / ${projects.length}` : `${filteredSounds.length} / ${sounds.length}`}
-        </span>
-      </div>
-
-      {/* ══ PROJEKTE VIEW ══ */}
-      {view === 'projekte' && (
-        <div style={{ padding: '1.25rem 1.5rem' }}>
-
-          {/* Filter bar */}
-          <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center', marginBottom: '1rem' }}>
-            {(['alle', ...STATUS_ORDER] as const).map((s) => (
-              <button
-                key={s}
-                onClick={() => setStatusFilter(s)}
-                style={{
-                  fontFamily: 'ui-monospace, monospace',
-                  fontSize: '0.65rem',
-                  letterSpacing: '0.04em',
-                  padding: '0.3rem 0.7rem',
-                  borderRadius: '20px',
-                  border: '1px solid var(--line-strong)',
-                  cursor: 'pointer',
-                  background: statusFilter === s
-                    ? (s === 'alle' ? 'var(--line)' : STATUS_CONFIG[s].bg)
-                    : 'transparent',
-                  color: statusFilter === s
-                    ? (s === 'alle' ? 'var(--ink-0)' : STATUS_CONFIG[s].color)
-                    : 'var(--ink-3)',
-                }}
-              >
-                {s === 'alle' ? 'ALLE' : STATUS_CONFIG[s].label}
-              </button>
-            ))}
-
-            {genres.length > 0 && (
-              <select
-                value={genreFilter}
-                onChange={(e) => setGenreFilter(e.target.value)}
-                style={{ ...inputStyle, width: 'auto', padding: '0.3rem 0.6rem', marginLeft: '0.5rem' }}
-              >
-                <option value="alle">Alle Genres</option>
-                {genres.map((g) => <option key={g} value={g}>{g}</option>)}
-              </select>
-            )}
-
-            <button
-              onClick={() => setShowQuickAdd((v) => !v)}
-              style={{ ...btnGhost, marginLeft: 'auto', fontSize: '0.7rem' }}
-            >
-              {showQuickAdd ? '✕ ABBRECHEN' : '+ NEUES PROJEKT'}
-            </button>
-          </div>
-
-          {/* Quick-add form */}
-          {showQuickAdd && (
-            <form
-              onSubmit={submitQuickAdd}
-              style={{
-                display: 'grid',
-                gridTemplateColumns: '2fr 1fr 1fr 1fr 1fr 1fr auto',
-                gap: '0.5rem',
-                alignItems: 'end',
-                background: 'var(--line)',
-                border: '1px solid var(--line)',
-                borderRadius: '8px',
-                padding: '0.75rem',
-                marginBottom: '1rem',
-              }}
-            >
-              <div>
-                <label style={labelStyle}>TITEL *</label>
-                <input
-                  style={inputStyle}
-                  placeholder="Beat title..."
-                  value={quickDraft.title}
-                  onChange={(e) => setQuickDraft((d) => ({ ...d, title: e.target.value }))}
-                  autoFocus
-                />
-              </div>
-              <div>
-                <label style={labelStyle}>BPM</label>
-                <input style={inputStyle} type="number" placeholder="140" value={quickDraft.bpm}
-                  onChange={(e) => setQuickDraft((d) => ({ ...d, bpm: e.target.value }))} />
-              </div>
-              <div>
-                <label style={labelStyle}>TONART</label>
-                <input style={inputStyle} placeholder="Am" value={quickDraft.musical_key}
-                  onChange={(e) => setQuickDraft((d) => ({ ...d, musical_key: e.target.value }))} />
-              </div>
-              <div>
-                <label style={labelStyle}>SCALE</label>
-                <select style={inputStyle} value={quickDraft.scale}
-                  onChange={(e) => setQuickDraft((d) => ({ ...d, scale: e.target.value }))}>
-                  <option value="">—</option>
-                  {SCALES.map((s) => <option key={s} value={s}>{s}</option>)}
-                </select>
-              </div>
-              <div>
-                <label style={labelStyle}>GENRE</label>
-                <input style={inputStyle} placeholder="Drill" value={quickDraft.genre}
-                  onChange={(e) => setQuickDraft((d) => ({ ...d, genre: e.target.value }))} />
-              </div>
-              <div>
-                <label style={labelStyle}>MOOD</label>
-                <input style={inputStyle} placeholder="dark" value={quickDraft.mood}
-                  onChange={(e) => setQuickDraft((d) => ({ ...d, mood: e.target.value }))} />
-              </div>
-              <button type="submit" disabled={quickSaving} style={btnPrimary}>
-                {quickSaving ? '...' : 'SAVE'}
-              </button>
-            </form>
-          )}
-
-          {/* Project grid */}
-          {projLoading ? (
-            <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.8rem', color: 'var(--ink-3)', padding: '3rem 0' }}>
-              LADE PROJEKTE...
-            </div>
-          ) : filteredProjects.length === 0 ? (
-            <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.8rem', color: 'var(--ink-3)', padding: '3rem 0' }}>
-              {projects.length === 0 ? 'Noch keine Projekte. Klicke "+ NEUES PROJEKT" um anzufangen.' : 'Keine Projekte mit diesen Filtern.'}
-            </div>
-          ) : (
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-              gap: '0.75rem',
-            }}>
-              {filteredProjects.map((p) => (
-                <div
-                  key={p.id}
-                  onClick={() => openEdit(p)}
-                  style={{
-                    background: 'var(--line)',
-                    border: '1px solid var(--line)',
-                    borderRadius: '10px',
-                    padding: '0.9rem 1rem',
-                    cursor: 'pointer',
-                  }}
-                  onMouseEnter={(e) => { e.currentTarget.style.background = '#EFE7D6' }}
-                  onMouseLeave={(e) => { e.currentTarget.style.background = 'var(--line)' }}
-                >
-                  <div style={{ fontSize: '0.9rem', fontWeight: 500, color: 'var(--ink-0)', marginBottom: '0.5rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {p.title}
-                  </div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem', marginBottom: '0.4rem' }}>
-                    <StatusBadge status={p.status} />
-                    {p.bpm != null && <Tag>{p.bpm} BPM</Tag>}
-                    {p.musical_key && <Tag>{p.musical_key}{p.scale ? ` ${p.scale}` : ''}</Tag>}
-                    {p.genre && <Tag>{p.genre}</Tag>}
-                  </div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem' }}>
-                    {p.mood && <Tag>🎭 {p.mood}</Tag>}
-                    {p.collab && <Tag>👥 {p.collab}</Tag>}
-                  </div>
-                  <div style={{
-                    fontFamily: 'ui-monospace, monospace',
-                    fontSize: '0.6rem',
-                    color: 'var(--ink-3)',
-                    marginTop: '0.6rem',
-                  }}>
-                    {formatDate(p.updated_at)}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* ══ SOUND LIBRARY VIEW ══ */}
-      {view === 'sounds' && (
-        <div style={{ display: 'flex', minHeight: 'calc(100vh - 96px)' }}>
+    <Seite titel="Sounds" unter="hobbys" text={`${filteredSounds.length} von ${sounds.length} Sounds. Abspielen geht nur am PC, dort liegen die Dateien.`}>
+        <div className="g-alt g-sounds" style={{ background: 'rgba(38,36,62,.82)' }}>
 
           {/* Sidebar */}
           <div style={{
@@ -775,7 +342,7 @@ export default function MusikPage() {
             borderRight: '1px solid var(--line)',
             paddingTop: '0.75rem',
           }}>
-            <div style={{ padding: '0 0.75rem 0.5rem', fontFamily: 'ui-monospace, monospace', fontSize: '0.6rem', color: 'var(--ink-3)', letterSpacing: '0.08em' }}>
+            <div style={{ padding: '0 0.75rem 0.5rem', fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: 'var(--ink-3)', letterSpacing: '0.08em' }}>
               KATEGORIEN
             </div>
             {(['alle', ...SOUND_CATEGORIES] as const).map((cat) => {
@@ -791,12 +358,12 @@ export default function MusikPage() {
                     justifyContent: 'space-between',
                     alignItems: 'center',
                     padding: '0.45rem 0.75rem',
-                    background: active ? '#EFE7D6' : 'transparent',
+                    background: active ? 'rgba(255,255,255,.14)' : 'transparent',
                     border: 'none',
                     borderLeft: active ? '2px solid var(--accent)' : '2px solid transparent',
                     cursor: 'pointer',
                     color: active ? 'var(--ink-0)' : 'var(--ink-3)',
-                    fontFamily: 'ui-monospace, monospace',
+                    fontFamily: 'var(--font-mono)',
                     fontSize: '0.72rem',
                     textAlign: 'left',
                     textTransform: 'uppercase',
@@ -820,7 +387,7 @@ export default function MusikPage() {
                 value={soundSearch}
                 onChange={(e) => { setSoundSearch(e.target.value); setDisplayLimit(200) }}
               />
-              <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.65rem', color: 'var(--ink-3)' }}>BPM</span>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.65rem', color: 'var(--ink-3)' }}>BPM</span>
               <input
                 style={{ ...inputStyle, width: '65px' }}
                 type="number"
@@ -828,7 +395,7 @@ export default function MusikPage() {
                 value={bpmMin}
                 onChange={(e) => setBpmMin(e.target.value)}
               />
-              <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.65rem', color: 'var(--ink-3)' }}>—</span>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.65rem', color: 'var(--ink-3)' }}>—</span>
               <input
                 style={{ ...inputStyle, width: '65px' }}
                 type="number"
@@ -848,7 +415,7 @@ export default function MusikPage() {
             </div>
 
             {/* Info bar: counters + active tag filter */}
-            <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', marginBottom: '0.5rem', fontFamily: 'ui-monospace, monospace', fontSize: '0.62rem', color: 'var(--ink-3)', letterSpacing: '0.04em' }}>
+            <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', marginBottom: '0.5rem', fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: 'var(--ink-3)', letterSpacing: '0.04em' }}>
               <span>GESAMT <strong style={{ color: 'var(--ink-1)', fontWeight: 600 }}>{sounds.length}</strong></span>
               {soundCat !== 'alle' && (
                 <span>
@@ -864,7 +431,7 @@ export default function MusikPage() {
                     <button
                       onClick={() => setActiveTagFilter(null)}
                       title="Filter aufheben"
-                      style={{ background: 'var(--line)', border: 'none', cursor: 'pointer', color: 'var(--ink-2)', fontSize: '0.6rem', padding: '0.1rem 0.3rem', borderRadius: '3px' }}
+                      style={{ background: 'var(--line)', border: 'none', cursor: 'pointer', color: 'var(--ink-2)', fontSize: '0.6rem', padding: '0.1rem 0.3rem', borderRadius: 0 }}
                     >
                       ✕
                     </button>
@@ -883,7 +450,7 @@ export default function MusikPage() {
                 style={{
                   background: 'var(--line)',
                   border: '1px solid var(--line)',
-                  borderRadius: '8px',
+                  borderRadius: 0,
                   padding: '0.75rem',
                   marginBottom: '0.75rem',
                   display: 'grid',
@@ -934,11 +501,11 @@ export default function MusikPage() {
 
             {/* Sound list */}
             {soundsLoading ? (
-              <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.8rem', color: 'var(--ink-3)', padding: '2rem 0' }}>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.8rem', color: 'var(--ink-3)', padding: '2rem 0' }}>
                 LADE SOUNDS...
               </div>
             ) : filteredSounds.length === 0 ? (
-              <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.8rem', color: 'var(--ink-3)', padding: '2rem 0' }}>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.8rem', color: 'var(--ink-3)', padding: '2rem 0' }}>
                 {sounds.length === 0
                   ? 'Noch keine Sounds. Klicke "+ SOUND" oder "↑ BULK IMPORT".'
                   : 'Keine Sounds mit diesen Filtern.'}
@@ -951,11 +518,11 @@ export default function MusikPage() {
                   gridTemplateColumns: '1fr 90px 55px 60px 1fr 60px',
                   gap: '0.5rem',
                   padding: '0.3rem 0.4rem',
-                  fontFamily: 'ui-monospace, monospace',
+                  fontFamily: 'var(--font-mono)',
                   fontSize: '0.6rem',
                   color: 'var(--ink-3)',
                   letterSpacing: '0.06em',
-                  borderBottom: '1px solid #EFE7D6',
+                  borderBottom: '1px solid rgba(255,255,255,.14)',
                   marginBottom: '0.2rem',
                 }}>
                   <span>NAME</span><span>KAT.</span><span>BPM</span><span>KEY</span><span>TAGS</span><span></span>
@@ -969,8 +536,8 @@ export default function MusikPage() {
                       gap: '0.5rem',
                       alignItems: 'center',
                       padding: '0.35rem 0.4rem',
-                      borderRadius: '4px',
-                      background: playingId === s.id ? '#F6ECE4' : 'transparent',
+                      borderRadius: 0,
+                      background: playingId === s.id ? 'rgba(242,123,165,.2)' : 'transparent',
                       borderLeft: playingId === s.id ? '2px solid var(--accent)' : '2px solid transparent',
                     }}
                     onMouseEnter={(e) => { setHoveredId(s.id); if (playingId !== s.id) e.currentTarget.style.background = 'var(--line)' }}
@@ -995,7 +562,7 @@ export default function MusikPage() {
                               ? 'var(--paper)'
                               : hoveredId === s.id ? 'var(--ink-1)' : 'transparent',
                             fontSize: '0.5rem',
-                            borderRadius: '3px',
+                            borderRadius: 0,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -1007,17 +574,17 @@ export default function MusikPage() {
                       ) : (
                         <span style={{ width: '18px', flexShrink: 0 }} />
                       )}
-                      <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.75rem', color: 'var(--ink-1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: 'var(--ink-1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {s.name}
                       </span>
                     </div>
-                    <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.6rem', padding: '0.15rem 0.35rem', borderRadius: '3px', background: '#EFE7D6', color: 'var(--ink-2)', textAlign: 'center', textTransform: 'uppercase', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.6rem', padding: '0.15rem 0.35rem', borderRadius: 0, background: 'rgba(255,255,255,.14)', color: 'var(--ink-2)', textAlign: 'center', textTransform: 'uppercase', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {s.category}
                     </span>
-                    <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.72rem', color: 'var(--ink-2)', textAlign: 'center' }}>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: 'var(--ink-2)', textAlign: 'center' }}>
                       {s.bpm ?? '—'}
                     </span>
-                    <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.72rem', color: 'var(--ink-2)', textAlign: 'center' }}>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: 'var(--ink-2)', textAlign: 'center' }}>
                       {s.musical_key ?? '—'}
                     </span>
                     <div style={{ display: 'flex', gap: '0.25rem', flexWrap: 'wrap', overflow: 'hidden' }}>
@@ -1027,11 +594,11 @@ export default function MusikPage() {
                           onClick={() => { setActiveTagFilter(activeTagFilter === t ? null : t); setDisplayLimit(200) }}
                           title={activeTagFilter === t ? 'Filter aufheben' : `Nur "${t}" anzeigen`}
                           style={{
-                            fontFamily: 'ui-monospace, monospace',
+                            fontFamily: 'var(--font-mono)',
                             fontSize: '0.6rem',
                             padding: '0.15rem 0.4rem',
-                            borderRadius: '3px',
-                            background: activeTagFilter === t ? '#F3E0D5' : '#EFE7D6',
+                            borderRadius: 0,
+                            background: activeTagFilter === t ? 'rgba(242,123,165,.2)' : 'rgba(255,255,255,.14)',
                             color: activeTagFilter === t ? 'var(--accent)' : 'var(--ink-2)',
                             border: `1px solid ${activeTagFilter === t ? 'var(--accent)' : 'transparent'}`,
                             cursor: 'pointer',
@@ -1077,141 +644,13 @@ export default function MusikPage() {
             )}
           </div>
         </div>
-      )}
-
-      {/* ══ EDIT DRAWER ══ */}
-      {editProject && editDraft && (
-        <>
-          <div
-            onClick={closeDrawer}
-            style={{
-              position: 'fixed', inset: 0,
-              background: 'rgba(44,34,24,0.45)',
-              backdropFilter: 'blur(4px)',
-              zIndex: 40,
-            }}
-          />
-          <div style={{
-            position: 'fixed', top: 0, right: 0, bottom: 0,
-            width: '380px',
-            background: 'var(--card)',
-            borderLeft: '1px solid var(--line)',
-            zIndex: 50,
-            overflow: 'auto',
-            padding: '1.5rem',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '0.8rem',
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.7rem', color: 'var(--ink-3)', letterSpacing: '0.08em' }}>
-                PROJEKT BEARBEITEN
-              </span>
-              <button onClick={closeDrawer} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ink-3)', fontSize: '1.1rem' }}>
-                ✕
-              </button>
-            </div>
-
-            <div>
-              <label style={labelStyle}>TITEL *</label>
-              <input style={inputStyle} value={editDraft.title}
-                onChange={(e) => setEditDraft((d) => d ? { ...d, title: e.target.value } : d)} />
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
-              <div>
-                <label style={labelStyle}>BPM</label>
-                <input style={inputStyle} type="number" placeholder="140" value={editDraft.bpm}
-                  onChange={(e) => setEditDraft((d) => d ? { ...d, bpm: e.target.value } : d)} />
-              </div>
-              <div>
-                <label style={labelStyle}>TONART</label>
-                <input style={inputStyle} placeholder="Am" value={editDraft.musical_key}
-                  onChange={(e) => setEditDraft((d) => d ? { ...d, musical_key: e.target.value } : d)} />
-              </div>
-              <div>
-                <label style={labelStyle}>SCALE</label>
-                <select style={inputStyle} value={editDraft.scale}
-                  onChange={(e) => setEditDraft((d) => d ? { ...d, scale: e.target.value } : d)}>
-                  <option value="">—</option>
-                  {SCALES.map((s) => <option key={s} value={s}>{s}</option>)}
-                </select>
-              </div>
-              <div>
-                <label style={labelStyle}>GENRE</label>
-                <input style={inputStyle} placeholder="Drill" value={editDraft.genre}
-                  onChange={(e) => setEditDraft((d) => d ? { ...d, genre: e.target.value } : d)} />
-              </div>
-            </div>
-
-            <div>
-              <label style={labelStyle}>MOOD</label>
-              <input style={inputStyle} placeholder="dark, aggressive" value={editDraft.mood}
-                onChange={(e) => setEditDraft((d) => d ? { ...d, mood: e.target.value } : d)} />
-            </div>
-
-            <div>
-              <label style={labelStyle}>COLLAB</label>
-              <input style={inputStyle} placeholder="feat. Someone" value={editDraft.collab}
-                onChange={(e) => setEditDraft((d) => d ? { ...d, collab: e.target.value } : d)} />
-            </div>
-
-            <div>
-              <label style={labelStyle}>STATUS</label>
-              <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap' }}>
-                {STATUS_ORDER.map((s) => (
-                  <button
-                    key={s}
-                    onClick={() => setEditDraft((d) => d ? { ...d, status: s } : d)}
-                    style={{
-                      fontFamily: 'ui-monospace, monospace',
-                      fontSize: '0.6rem',
-                      letterSpacing: '0.04em',
-                      padding: '0.3rem 0.6rem',
-                      borderRadius: '4px',
-                      border: '1px solid ' + (editDraft.status === s ? STATUS_CONFIG[s].color : 'var(--line)'),
-                      cursor: 'pointer',
-                      background: editDraft.status === s ? STATUS_CONFIG[s].bg : 'transparent',
-                      color: editDraft.status === s ? STATUS_CONFIG[s].color : 'var(--ink-3)',
-                    }}
-                  >
-                    {STATUS_CONFIG[s].label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <label style={labelStyle}>NOTIZEN</label>
-              <textarea
-                style={{ ...inputStyle, minHeight: '80px', resize: 'vertical' }}
-                value={editDraft.notes}
-                onChange={(e) => setEditDraft((d) => d ? { ...d, notes: e.target.value } : d)}
-              />
-            </div>
-
-            <div style={{ display: 'flex', gap: '0.5rem', paddingTop: '0.25rem' }}>
-              <button onClick={saveEdit} disabled={saving} style={{ ...btnPrimary, flex: 1 }}>
-                {saving ? 'SPEICHERT...' : 'SPEICHERN'}
-              </button>
-              <button onClick={confirmDelete} disabled={deleting} style={btnDanger}>
-                {deleting ? '...' : 'LÖSCHEN'}
-              </button>
-            </div>
-
-            <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.6rem', color: 'var(--ink-3)', borderTop: '1px solid var(--line)', paddingTop: '0.75rem' }}>
-              Erstellt: {formatDate(editProject.created_at)} · Geändert: {formatDate(editProject.updated_at)}
-            </div>
-          </div>
-        </>
-      )}
 
       {/* ══ LIBRARY SCAN MODAL ══ */}
       {showScanModal && (
         <>
           <div
             onClick={() => { setShowScanModal(false); setScanImportResult(null) }}
-            style={{ position: 'fixed', inset: 0, background: 'rgba(44,34,24,0.5)', backdropFilter: 'blur(4px)', zIndex: 40 }}
+            style={{ position: 'fixed', inset: 0, background: 'rgba(18,17,31,0.5)', backdropFilter: 'blur(4px)', zIndex: 40 }}
           />
           <div style={{
             position: 'fixed',
@@ -1220,7 +659,7 @@ export default function MusikPage() {
             width: '460px',
             background: 'var(--card)',
             border: '1px solid var(--line)',
-            borderRadius: '12px',
+            borderRadius: 0,
             padding: '1.5rem',
             zIndex: 50,
             display: 'flex',
@@ -1228,7 +667,7 @@ export default function MusikPage() {
             gap: '0.85rem',
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.7rem', color: 'var(--ink-3)', letterSpacing: '0.08em' }}>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: 'var(--ink-3)', letterSpacing: '0.08em' }}>
                 SAMPLE LIBRARY SCANNEN
               </span>
               <button onClick={() => { setShowScanModal(false); setScanImportResult(null) }}
@@ -1238,16 +677,16 @@ export default function MusikPage() {
             </div>
 
             {scanLoading && (
-              <p style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.8rem', color: 'var(--ink-2)', margin: 0 }}>
+              <p style={{ fontFamily: 'var(--font-mono)', fontSize: '0.8rem', color: 'var(--ink-2)', margin: 0 }}>
                 SCANNE ORDNER...
               </p>
             )}
 
             {scanError && (
               <div style={{
-                fontFamily: 'ui-monospace, monospace', fontSize: '0.75rem',
+                fontFamily: 'var(--font-mono)', fontSize: '0.75rem',
                 color: 'var(--danger)', padding: '0.5rem 0.75rem',
-                background: '#F3D8D8', borderRadius: '6px',
+                background: 'rgba(239,106,106,.22)', borderRadius: 0,
               }}>
                 {scanError}
               </div>
@@ -1258,16 +697,16 @@ export default function MusikPage() {
                 <div style={{
                   background: 'var(--line)',
                   border: '1px solid var(--line)',
-                  borderRadius: '8px',
+                  borderRadius: 0,
                   padding: '0.85rem 1rem',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '0.4rem',
                 }}>
-                  <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.62rem', color: 'var(--ink-3)', letterSpacing: '0.06em', marginBottom: '0.2rem' }}>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: 'var(--ink-3)', letterSpacing: '0.06em', marginBottom: '0.2rem' }}>
                     PFAD
                   </div>
-                  <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.72rem', color: 'var(--ink-1)', wordBreak: 'break-all' }}>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: 'var(--ink-1)', wordBreak: 'break-all' }}>
                     {scanResult.library_path}
                   </div>
                 </div>
@@ -1281,27 +720,27 @@ export default function MusikPage() {
                     <div key={label} style={{
                       background: 'var(--line)',
                       border: '1px solid var(--line)',
-                      borderRadius: '8px',
+                      borderRadius: 0,
                       padding: '0.75rem',
                       textAlign: 'center',
                     }}>
-                      <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: '1.4rem', fontWeight: 600, color }}>{value}</div>
-                      <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.55rem', color: 'var(--ink-3)', letterSpacing: '0.06em', marginTop: '0.2rem' }}>{label}</div>
+                      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '1.4rem', fontWeight: 600, color }}>{value}</div>
+                      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.55rem', color: 'var(--ink-3)', letterSpacing: '0.06em', marginTop: '0.2rem' }}>{label}</div>
                     </div>
                   ))}
                 </div>
 
                 {scanResult.new_files > scanResult.limit && (
-                  <p style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.72rem', color: 'var(--warn)', margin: 0 }}>
+                  <p style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: 'var(--warn)', margin: 0 }}>
                     Limit: max. {scanResult.limit} Dateien pro Import. Danach erneut scannen.
                   </p>
                 )}
 
                 {scanImportResult && (
                   <div style={{
-                    fontFamily: 'ui-monospace, monospace', fontSize: '0.75rem',
+                    fontFamily: 'var(--font-mono)', fontSize: '0.75rem',
                     color: 'var(--ok)', padding: '0.5rem 0.75rem',
-                    background: '#E6EDD6', borderRadius: '6px',
+                    background: 'rgba(139,227,160,.18)', borderRadius: 0,
                   }}>
                     ✓ {scanImportResult.imported} Sounds importiert
                     {scanImportResult.remaining > 0 && ` — noch ${scanImportResult.remaining} übrig`}
@@ -1321,7 +760,7 @@ export default function MusikPage() {
                 )}
 
                 {scanResult.new_files === 0 && (
-                  <p style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.8rem', color: 'var(--ok)', margin: 0 }}>
+                  <p style={{ fontFamily: 'var(--font-mono)', fontSize: '0.8rem', color: 'var(--ok)', margin: 0 }}>
                     ✓ Alle Dateien bereits importiert.
                   </p>
                 )}
@@ -1330,10 +769,10 @@ export default function MusikPage() {
                 {sounds.length !== scanResult.already_imported && (
                   <div style={{
                     padding: '0.6rem 0.75rem',
-                    background: '#F5E8CC',
-                    border: '1px solid #F5E8CC',
-                    borderRadius: '6px',
-                    fontFamily: 'ui-monospace, monospace',
+                    background: 'rgba(243,193,75,.18)',
+                    border: '1px solid rgba(243,193,75,.18)',
+                    borderRadius: 0,
+                    fontFamily: 'var(--font-mono)',
                     fontSize: '0.72rem',
                     color: 'var(--warn)',
                   }}>
@@ -1343,7 +782,7 @@ export default function MusikPage() {
                   </div>
                 )}
                 {cleanupResult && (
-                  <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.75rem', color: 'var(--ok)', padding: '0.5rem 0.75rem', background: '#E6EDD6', borderRadius: '6px' }}>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: 'var(--ok)', padding: '0.5rem 0.75rem', background: 'rgba(139,227,160,.18)', borderRadius: 0 }}>
                     ✓ {cleanupResult.deleted} Duplikate gelöscht
                   </div>
                 )}
@@ -1365,7 +804,7 @@ export default function MusikPage() {
         <>
           <div
             onClick={() => { setShowBulkModal(false); setBulkResult(null) }}
-            style={{ position: 'fixed', inset: 0, background: 'rgba(44,34,24,0.5)', backdropFilter: 'blur(4px)', zIndex: 40 }}
+            style={{ position: 'fixed', inset: 0, background: 'rgba(18,17,31,0.5)', backdropFilter: 'blur(4px)', zIndex: 40 }}
           />
           <div style={{
             position: 'fixed',
@@ -1374,7 +813,7 @@ export default function MusikPage() {
             width: '480px',
             background: 'var(--card)',
             border: '1px solid var(--line)',
-            borderRadius: '12px',
+            borderRadius: 0,
             padding: '1.5rem',
             zIndex: 50,
             display: 'flex',
@@ -1382,7 +821,7 @@ export default function MusikPage() {
             gap: '0.85rem',
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.7rem', color: 'var(--ink-3)', letterSpacing: '0.08em' }}>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: 'var(--ink-3)', letterSpacing: '0.08em' }}>
                 BULK IMPORT — CLAUDE HAIKU
               </span>
               <button onClick={() => { setShowBulkModal(false); setBulkResult(null) }}
@@ -1391,7 +830,7 @@ export default function MusikPage() {
               </button>
             </div>
 
-            <p style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.72rem', color: 'var(--ink-2)', lineHeight: 1.6, margin: 0 }}>
+            <p style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: 'var(--ink-2)', lineHeight: 1.6, margin: 0 }}>
               Dateinamen einfügen, einer pro Zeile. Claude erkennt Kategorie + Tags automatisch.
               BPM (60–200) und Tonart (z.B. Am, F#) werden aus dem Dateinamen geparst.
             </p>
@@ -1408,12 +847,12 @@ export default function MusikPage() {
 
             {bulkResult && (
               <div style={{
-                fontFamily: 'ui-monospace, monospace',
+                fontFamily: 'var(--font-mono)',
                 fontSize: '0.75rem',
                 color: 'var(--ok)',
                 padding: '0.5rem 0.75rem',
-                background: '#E6EDD6',
-                borderRadius: '6px',
+                background: 'rgba(139,227,160,.18)',
+                borderRadius: 0,
               }}>
                 ✓ {bulkResult.imported} Sounds erfolgreich importiert
               </div>
@@ -1431,6 +870,6 @@ export default function MusikPage() {
           </div>
         </>
       )}
-    </div>
+    </Seite>
   )
 }

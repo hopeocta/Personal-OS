@@ -7,7 +7,7 @@ type ProgressData = { dataSource: string; weeks: Week[] }
 
 const BAR_COL = (pct: number | null) =>
   pct === null ? 'var(--color-border-tertiary)' :
-  pct >= 80 ? '#639922' : pct >= 60 ? '#BA7517' : '#E24B4A'
+  pct >= 80 ? '#8be3a0' : pct >= 60 ? '#f3c14b' : '#ef6a6a'
 
 const MO = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez']
 
@@ -47,7 +47,7 @@ export function MTrainingTrend() {
       <div style={{ display: 'flex', gap: 10, marginBottom: 12 }}>
         <div style={{
           flex: 1, background: 'var(--color-background-secondary)',
-          borderRadius: 'var(--border-radius-md)', padding: '10px 12px',
+          borderRadius: '0', padding: '10px 12px',
         }}>
           <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: 'var(--color-text-secondary)', marginBottom: 4 }}>
             DIESE WOCHE
@@ -76,7 +76,7 @@ export function MTrainingTrend() {
         {data.dataSource === 'garmin' && thisWeek?.total_min ? (
           <div style={{
             flex: 1, background: 'var(--color-background-secondary)',
-            borderRadius: 'var(--border-radius-md)', padding: '10px 12px',
+            borderRadius: '0', padding: '10px 12px',
           }}>
             <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: 'var(--color-text-secondary)', marginBottom: 4 }}>
               STUNDEN
@@ -91,7 +91,7 @@ export function MTrainingTrend() {
         ) : avgCompliance !== null ? (
           <div style={{
             flex: 1, background: 'var(--color-background-secondary)',
-            borderRadius: 'var(--border-radius-md)', padding: '10px 12px',
+            borderRadius: '0', padding: '10px 12px',
           }}>
             <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: 'var(--color-text-secondary)', marginBottom: 4 }}>
               Ø 4 WOCHEN

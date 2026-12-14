@@ -9,6 +9,7 @@
 
 | Datum | Was |
 |---|---|
+| 14.12.2026 | **Altes Dashboard ist weg, alles im GTA-6-Stil.** (1) Oben stehen überall dieselben Tabs: Karte, Sport, Finanzen, Hobbys, Kalender, Wissen. Alte Adressen leiten weiter (`/dashboard`, `/training`, `/analyse`, `/musik`). (2) Karte: „Heute“ zeigt die Aktivitäten der letzten sieben Tage und zeichnet ihre Strecken, die Leiste unten die nächsten sieben Tage, neuer Bereich „Hobbys“. (3) `/sport` mit großer Streckenkarte, Leveln, Wochenquests und Erfolgen, dazu Training und Analyse. (4) `/hobbys` mit Projekten in fünf Phasen, Kochen mit Einkaufsliste, Sounds. Plan und Quellen in [hobbys.md](hobbys.md). (5) `/finanzen`: Zeitraum endet beim neuesten Umsatz, vorher war die Seite leer. (6) `/kalender` als Monats- und Wochenraster, `/wissen` als echte Seite mit Suche und Erfassen. (7) `/m` in denselben Farben mit Knopf zur Karte. (8) Alle fehlenden Garmin-Strecken geladen. Im Browser am PC und in Handygröße getestet, Termine ändern lokal nicht (Schlüssel fehlt). |
 | 14.12.2026 | **Karte ist die Startseite, ganze Welt, Bereich „Heute“.** (1) `/` zeigt die Karte, das alte Dashboard liegt unter `/dashboard` (Tab „Altes Dashboard“). Handys landen weiter auf `/m`, die Karte ist dort unter `/jobsuche` erreichbar. (2) „Heute“: Termine, Tagesquests, Erholung aus Garmin (`/api/heute`), Woche zusammenfassen. (3) Abdeckung um München entfernt, herausgezoomt erscheint ein Globus, 3D-Häuser nur im Raum München. Eigene Orte weltweit per Adresssuche. (4) Behoben: „Woche zusammenfassen“ fragte falsche Spalten ab und ließ Training und Plan still weg. (5) Gefunden: „Quick Capture“ auf dem alten Dashboard speichert nichts. Im Browser getestet, Bewerbungsfenster ohne Senden geprüft. |
 | 14.12.2026 | **Reihenfolge festgelegt (kein Code).** Erst das Dashboard in die Karte umziehen, Bewerbungen verschickt der Nutzer am Ende selbst. Konzept mit dem Code abgeglichen: Auf der Karte sind bisher Kalender (Woche), Aufgaben (als Tagesquests) und die Bewerbungen. Stufe 2 ist in der Roadmap in Einzelschritte zerlegt. |
 | 14.12.2026 | **Quests auf der Karte, Praxis-Infos ergänzt.** (1) Bereich „Quests“: Missionen mit Schritten, Frist und Ort, Banner „Mission erfüllt“, dazu höchstens drei fällige Aufgaben aus `recurring_tasks` als Tagesquests. Tabelle `quests` (Migration 0024, angewendet), API `/api/quests`. Im Browser getestet: anlegen, abhaken, Banner, löschen, Handy-Breite. (2) 37 Praxen ohne API-Kosten in der Session recherchiert, 26 von 39 haben jetzt eine E-Mail-Adresse. Unterlagen und Bewerbungstext sind hinterlegt. **Manuell offen:** (1) bei der Kammer anmelden (Quest), (2) Zuhause eintragen, (3) auf der Live-Seite prüfen, ob unter „Woche“ der Hinweis auf den fehlenden Google-Schlüssel steht. |
@@ -141,6 +142,8 @@
 
 - [ ] **Jobsuche: Gmail-Login erneuern** — zuletzt 14.12.2026, gilt 7 Tage (bis 21.12.2026): im Projektordner `node scripts/gmail-login.mjs`, privates Konto wählen
 - [x] **Jobsuche: Takeout-Export importiert** ✅ 39 Praxen (14.12.2026)
+- [ ] **Revolut neu verbinden** — seit 17.06.2026 kommen keine Umsätze mehr an. Schritte unten bei „Re-Auth, wenn Session abläuft“
+- [ ] **Entscheiden: Adressen ohne Login** — `/api/garmin/*`, `/api/calendar*`, alles unter `/p` und `/api/p` ist in `middleware.ts` ohne Passwort offen, auch GPS-Strecken einzelner Aktivitäten
 - [ ] **Jobsuche: E-Mail-Adressen der Praxen eintragen** (pro Praxis „Infos recherchieren“ klicken, prüfen, speichern. Mails werden darüber zugeordnet)
 - [ ] **Jobsuche: Zuhause eintragen** (Menüpunkt „Persönlich“)
 
@@ -185,6 +188,14 @@
 
 ## ✅ Was funktioniert (muss immer laufen)
 
+### 🗺️ Karte und Bereiche → [jobsuche.md](jobsuche.md), [dashboard.md](dashboard.md)
+- `/`: Karte mit Heute, Quests, Bewerbungen, möglichen Jobs, Postfach, Persönlich, Sport, Hobbys
+- `/sport`, `/sport/plan`, `/sport/analyse`, `/finanzen`, `/kalender`, `/wissen`
+
+### 🎛️ Hobbys `/hobbys` → [hobbys.md](hobbys.md)
+- Projekte für Musik, Foto und Anderes mit Phasen und nächstem Schritt, Wochenauswahl, Parken
+- Rezepte mit Einkaufsliste (dieselbe wie im Telegram-Bot), Ernährung, Sound-Bibliothek
+
 ### 📱 Mobile-App `/m` → [mobile.md](mobile.md)
 - Bottom-Nav (Heute / Erfassen / Hermes), PWA-installierbar, Auto-Redirect vom Handy
 - **Heute**: Schlaf-Ring (Score/HRV/Dauer/Tiefschlaf/Body Battery), Nächste Trainings, Rückblick, Training letzte 7 Tage, Heute dran
@@ -213,7 +224,7 @@
 - Backfill-Scripts für Lücken (lokal)
 
 ### 📊 Analyse → [dashboard.md](dashboard.md)
-- `/analyse`: Ad-hoc 4/8/12/52 Wochen, Streaming, Wochenampel, Kalender-Korrelation
+- `/sport/analyse`: Ad-hoc 4/8/12/52 Wochen, Streaming, Wochenampel, Kalender-Korrelation
 - Block „Letzte Reviews" mit Obsidian-Pfad + Button „Monatsbericht jetzt"
 - Automatische Periodenberichte: monatlich (1.), halbjährlich (1.Jan/Jul), jährlich (1.Jan)
   → Laktattest, SER, Ernährung, Habits, Prüfungswochen, ACWR+HRV-Cluster im Report

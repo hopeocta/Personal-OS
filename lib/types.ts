@@ -211,23 +211,6 @@ export type HealthLab = {
 };
 
 // Music production
-export type MusicProject = {
-  id: string;
-  user_id: string;
-  title: string;
-  bpm: number | null;
-  musical_key: string | null;
-  scale: string | null;
-  genre: string | null;
-  mood: string | null;
-  status: "idea" | "wip" | "mixing" | "done" | "released";
-  collab: string | null;
-  notes: string | null;
-  date_started: string;
-  updated_at: string;
-  created_at: string;
-};
-
 export type CalendarEvent = {
   id: string;
   title: string;
@@ -460,3 +443,34 @@ export type Quest = {
   wichtig: boolean; // Hauptmission
   erledigt_am: string | null;
 };
+
+export type Hobby = 'musik' | 'foto' | 'sonstiges';
+/** Hobby-Projekt mit fünf Phasen (0 bis 4, 4 = fertig). */
+export type HobbyProjekt = {
+  id: string;
+  hobby: Hobby;
+  titel: string;
+  phase: number;
+  naechster_schritt: string | null;
+  notiz: string | null;
+  link: string | null; // FL-Studio-Export, Lightroom-Album, ...
+  bpm: number | null;
+  tonart: string | null;
+  ort_id: string | null; // Ort auf der Karte
+  woche: string | null; // Montag der gewählten Woche
+  geparkt: boolean;
+  fertig_am: string | null;
+};
+export type Rezept = {
+  id: string;
+  titel: string;
+  zutaten: string[];
+  zubereitung: string | null;
+  portionen: number | null;
+  link: string | null;
+  bewertung: number | null; // 1 bis 5
+  gekocht: number;
+  gekocht_am: string | null;
+  geplant_am: string | null;
+};
+export type Einkauf = { id: string; text: string };

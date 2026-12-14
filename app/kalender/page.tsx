@@ -1,13 +1,11 @@
-import { TopRail } from '@/components/dashboard/TopRail'
-import { CalendarView } from '@/components/dashboard/CalendarView'
+import type { Metadata } from 'next'
+import { KalenderSeite } from '@/components/gta/KalenderSeite'
+import { ladeJobDaten } from '@/lib/jobsuche'
 
-export default function KalenderPage() {
-  return (
-    <>
-      <TopRail />
-      <main style={{ padding: '1rem 1.5rem', maxWidth: '720px', margin: '0 auto' }}>
-        <CalendarView />
-      </main>
-    </>
-  )
+export const metadata: Metadata = { title: 'Kalender' }
+export const dynamic = 'force-dynamic'
+
+export default async function KalenderPage() {
+  const { orte } = await ladeJobDaten()
+  return <KalenderSeite orte={orte} />
 }

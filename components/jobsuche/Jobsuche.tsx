@@ -1,7 +1,9 @@
 'use client'
 
-import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Kopf } from '@/components/gta/Rahmen'
+import { offen, useProjekte } from '@/components/hobbys/daten'
+import { HobbyListe } from '@/components/hobbys/HobbyListe'
 import { localDateKey } from '@/lib/dateUtils'
 import type { JobDaten, JobMail, JobOrt, JobRecherche, JobStatus, Termin, TerminWoche } from '@/lib/types'
 import { JobKarte, type Route } from './JobKarte'
@@ -12,8 +14,8 @@ import { MailHandy } from './MailHandy'
 import { PraxisInfo } from './PraxisInfo'
 import { Erholung } from './Erholung'
 import { Quests } from './Quests'
-import { Sport } from './Sport'
-import { useStrecken, type SportKarte, type Zeitraum } from './sportDaten'
+import { LetzteWoche, seitTagen, Sport } from './Sport'
+import { abTag, useStrecken, type SportKarte, type Zeitraum } from './sportDaten'
 import { Tagesquests } from './Tagesquests'
 import { TerminFenster } from './TerminFenster'
 import { WochenLeiste } from './WochenLeiste'
@@ -21,13 +23,8 @@ import { amTag, ausTermin, langerTag, naechsteTage, neuerTermin, ortVon, wochent
 import { frageWeg, holeRoute, useWege, wegErlaubt, wegKey, type Art } from './wege'
 import { aussehen, BRIEF, Icon, Kachel, type IconName } from './icons'
 import { STATUS, api } from './daten'
-import './jobsuche.css'
 
-const TABS = [
-  ['Karte', '/'], ['Altes Dashboard', '/dashboard'], ['Training', '/training'], ['Musik', '/musik'], ['Kalender', '/kalender'],
-  ['Analyse', '/analyse'], ['Finanzen', '/finanzen'],
-]
-type KatId = 'woche' | 'quests' | 'ich' | 'praxen' | 'angebote' | 'post' | 'sport'
+type KatId = 'woche' | 'quests' | 'ich' | 'praxen' | 'angebote' | 'post' | 'sport' | 'hobbys'
 const KATEGORIEN: { id: KatId; titel: string; icon: IconName; farbe: string }[] = [
   { id: 'woche', titel: 'Heute', icon: 'kalender', farbe: '#ffffff' },
   { id: 'quests', titel: 'Quests', icon: 'stern', farbe: '#f7a56b' },
@@ -36,7 +33,9 @@ const KATEGORIEN: { id: KatId; titel: string; icon: IconName; farbe: string }[] 
   { id: 'post', titel: 'Postfach', icon: 'brief', farbe: '#f3c14b' },
   { id: 'ich', titel: 'Persönlich', icon: 'pfeil', farbe: '#3fe0c5' },
   { id: 'sport', titel: 'Sport', icon: 'hantel', farbe: '#b7c0fb' },
+  { id: 'hobbys', titel: 'Hobbys', icon: 'note', farbe: '#d9a5f5' },
 ]
+const LEER: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] }
 const ABRUF_MS = 10 * 60 * 1000
 const istJob = (o: JobOrt) => o.typ === 'praxis' && (o.status === 'Pending' || o.status === 'Angebot')
 
@@ -57,7 +56,6 @@ export function Jobsuche({ start }: { start: JobDaten }) {
   const [meldung, setMeldung] = useState('')
   const [banner, setBanner] = useState<{ text: string; farbe: string; unten: string } | null>(null)
   const [holt, setHolt] = useState(false)
-  const [uhr, setUhr] = useState('')
   const [breite, setBreite] = useState(1400)
   const [tage, setTage] = useState<string[]>([])
   const [tag, setTag] = useState('')
@@ -119,12 +117,16 @@ export function Jobsuche({ start }: { start: JobDaten }) {
   const imTag = kat === 'woche'
   const imSport = kat === 'sport'
   const strecken = useStrecken(imSport)
-  const { geo } = strecken
+  // „Heute“ zeigt die Strecken der letzten sieben Tage, „Sport“ alle.
+  const [vorWoche] = useState(() => seitTagen(6))
+  const wochenStrecken = useStrecken(imTag, vorWoche)
+  const [geo, wochenGeo] = [strecken.geo, wochenStrecken.geo]
   const sportKarte = useMemo<SportKarte>(() => {
-    if (!imSport || !geo) return null
-    const ab = zeitraum === 'alle' ? '' : zeitraum === 'jahr' ? `${new Date().getFullYear()}-01-01` : new Date(Date.now() - 30 * 86_400_000).toLocaleDateString('en-CA')
-    return { linien: geo.linien, gebiet: geo.gebiet, ab, wahl: strecke }
-  }, [imSport, geo, zeitraum, strecke])
+    if (imTag) return wochenGeo && { linien: wochenGeo.linien, gebiet: LEER, ab: '', wahl: strecke }
+    return imSport && geo ? { linien: geo.linien, gebiet: geo.gebiet, ab: abTag(zeitraum), wahl: strecke } : null
+  }, [imTag, imSport, geo, wochenGeo, zeitraum, strecke])
+  const imHobby = kat === 'hobbys'
+  const hobbys = useProjekte(imHobby)
   // Im Sport würden die Praxis-Pins die Strecken verdecken.
   const kartenOrte = useMemo(() => (imSport ? orte.filter((o) => o.typ !== 'praxis' || o.id === ortId) : orte), [imSport, orte, ortId])
   const termine = useMemo(() => woche?.termine ?? [], [woche])
@@ -132,6 +134,13 @@ export function Jobsuche({ start }: { start: JobDaten }) {
   // Im Bereich Woche zählt der gewählte Tag, sonst alle sieben Tage.
   const jeOrt = useMemo(() => {
     const karte = new Map<string, OrtTermine>()
+    if (imHobby) {
+      // Fotoprojekte bleiben auch fertig auf der Karte, als Erinnerung an den Ort.
+      for (const p of hobbys.projekte ?? []) {
+        if (p.ort_id && (offen(p) || (p.hobby === 'foto' && !p.geparkt))) karte.set(p.ort_id, { zeilen: [...(karte.get(p.ort_id)?.zeilen ?? []), p.titel], wichtig: false })
+      }
+      return karte
+    }
     for (const t of imTag ? heutige : termine) {
       const o = ortVon(t, orte)
       if (!o) continue
@@ -141,7 +150,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
       karte.set(o.id, e)
     }
     return karte
-  }, [imTag, heutige, termine, orte])
+  }, [imTag, imHobby, hobbys.projekte, heutige, termine, orte])
 
   // Wegzeiten ab Zuhause, erst nach Zustimmung.
   const ab = zuhause && zuhause.lat !== null && zuhause.lng !== null ? `${zuhause.lng},${zuhause.lat}` : ''
@@ -188,13 +197,10 @@ export function Jobsuche({ start }: { start: JobDaten }) {
   }, [verbunden, abrufen])
 
   useEffect(() => {
-    const tick = () => setUhr(new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }))
     const gross = () => setBreite(window.innerWidth)
-    tick()
     gross()
-    const id = setInterval(tick, 20_000)
     window.addEventListener('resize', gross)
-    return () => { clearInterval(id); window.removeEventListener('resize', gross) }
+    return () => window.removeEventListener('resize', gross)
   }, [])
 
   useEffect(() => {
@@ -381,9 +387,9 @@ export function Jobsuche({ start }: { start: JobDaten }) {
   const aktiv = KATEGORIEN.find((k) => k.id === kat) ?? KATEGORIEN[0]
 
   return (
-    <div className={`gta${menue ? ' mit-menue' : ''}`}>
+    <div className={`gta g-voll${menue ? ' mit-menue' : ''}`}>
       <JobKarte
-        orte={kartenOrte} sport={sportKarte} wahlId={ortId} neuIds={neuIds} termine={jeOrt} nurTermine={imTag} dreiD={dreiD} route={route} setzen={setzen} zentrieren={zentrieren}
+        orte={kartenOrte} sport={sportKarte} wahlId={ortId} neuIds={neuIds} termine={jeOrt} nurTermine={imTag || imHobby} dreiD={dreiD} route={route} setzen={setzen} zentrieren={zentrieren}
         randLinks={breite > 640 && menue ? 350 : 0}
         randUnten={breite > 640 ? 108 : 0}
         randRechts={breite > 1000 && (handy || fensterOffen || infoOffen) ? 470 : 0}
@@ -391,11 +397,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
         onSetzen={(p) => { setEntwurf((e) => e && { ...e, ...p }); setSetzen(false) }}
       />
 
-      <div className="g-oben">
-        <time>{uhr}</time>
-        <nav>{TABS.map(([t, href]) => <Link key={href} href={href} aria-current={href === '/' ? 'page' : undefined}>{t}</Link>)}</nav>
-        <span />
-      </div>
+      <Kopf />
       {!handy && !fensterOffen && !infoOffen && (
         <div className="g-stand"><div>$ {jobs}</div><small>{jobs === 1 ? 'Möglicher Job' : 'Mögliche Jobs'}</small></div>
       )}
@@ -407,7 +409,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
               key={k.id} type="button" title={k.titel} aria-label={k.titel} aria-pressed={k.id === kat}
               className={(k.id === 'praxen' && neuIds.size) || (k.id === 'post' && postNeu) ? 'neu' : ''}
               style={{ '--f': k.farbe } as React.CSSProperties}
-              onClick={() => { setKat(k.id); setMenue(true); if (k.id === 'woche' && tage.length) setTag(tage[0]) }}
+              onClick={() => { setKat(k.id); setMenue(true); setStrecke(null); if (k.id === 'woche' && tage.length) setTag(tage[0]) }}
             >
               <span><Icon name={k.icon} /></span>
             </button>
@@ -426,7 +428,11 @@ export function Jobsuche({ start }: { start: JobDaten }) {
                 {ziele.length > 0 && !ab && <button type="button" className="g-knopf" onClick={() => bearbeite(zuhause ?? { typ: 'zuhause', name: 'Zuhause' })}>Zuhause eintragen für Wegzeiten</button>}
                 {ziele.length > 0 && ab && !wegOk && <button type="button" className="g-knopf" onClick={wegeErlauben}>Fahrzeiten anzeigen</button>}
                 {woche?.hinweis && <p className="g-matt klein">{woche.hinweis}</p>}
-                {istHeute && <><Tagesquests onMeldung={setMeldung} /><Erholung /></>}
+                {istHeute && <>
+                  <Tagesquests onMeldung={setMeldung} />
+                  <LetzteWoche ab={vorWoche} strecken={wochenStrecken} wahl={strecke} onWahl={(id) => { setStrecke(id); if (id !== null) setOrtId(null) }} />
+                  <Erholung />
+                </>}
               </>
             )}
             {kat === 'quests' && (
@@ -461,6 +467,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
                 <div className="g-reihe"><button type="button" className="g-knopf" onClick={() => bearbeite({ typ: 'ort' })}>Ort hinzufügen</button></div>
               </>
             )}
+            {imHobby && <HobbyListe daten={hobbys} orte={orte} onOrt={waehle} />}
             {kat === 'sport' && (
               <>
                 <Sport

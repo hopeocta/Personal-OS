@@ -66,9 +66,9 @@ function ArticleCard({ article }: { article: LiteraturEntry }) {
     <div
       style={{
         border: '1px solid var(--line)',
-        borderRadius: 8,
+        borderRadius: 0,
         overflow: 'hidden',
-        background: open ? 'rgba(255,253,248,0.8)' : 'transparent',
+        background: open ? 'rgba(255,255,255,.06)' : 'transparent',
         transition: 'background 0.15s',
       }}
     >
@@ -126,9 +126,9 @@ function ArticleCard({ article }: { article: LiteraturEntry }) {
                       fontSize: '0.58rem',
                       letterSpacing: '0.06em',
                       padding: '0.25rem 0.6rem',
-                      borderRadius: 5,
+                      borderRadius: 0,
                       border: `1px solid ${activeSection === key ? 'var(--accent)' : 'var(--line-strong)'}`,
-                      background: activeSection === key ? 'rgba(192,98,59,0.1)' : 'transparent',
+                      background: activeSection === key ? 'rgba(242,123,165,0.1)' : 'transparent',
                       color: activeSection === key ? 'var(--accent)' : 'var(--ink-3)',
                       cursor: 'pointer',
                       transition: 'all 0.15s',
@@ -212,11 +212,11 @@ export function LiteraturCard({ articles, kw, year }: { articles: LiteraturEntry
           <span className="panel-label" style={{ margin: 0 }}>LITERATUR</span>
           <span
             style={{
-              fontFamily: 'ui-monospace, monospace',
+              fontFamily: 'var(--font-mono)',
               fontSize: '0.6rem',
               background: 'var(--accent)',
-              color: '#fff',
-              borderRadius: 3,
+              color: '#1b1a2b',
+              borderRadius: 0,
               padding: '1px 5px',
               letterSpacing: '0.05em',
             }}
@@ -225,7 +225,7 @@ export function LiteraturCard({ articles, kw, year }: { articles: LiteraturEntry
           </span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.6rem', color: 'var(--ink-3)' }}>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: 'var(--ink-3)' }}>
             {articles.length} Artikel
           </span>
           {articles.length > 0 && (
@@ -236,9 +236,9 @@ export function LiteraturCard({ articles, kw, year }: { articles: LiteraturEntry
                 fontFamily: 'var(--font-mono)',
                 fontSize: '0.58rem',
                 padding: '0.2rem 0.5rem',
-                borderRadius: 5,
+                borderRadius: 0,
                 border: `1px solid ${copied ? 'var(--ok)' : 'var(--line-strong)'}`,
-                background: copied ? 'rgba(107,142,61,0.1)' : 'transparent',
+                background: copied ? 'rgba(139,227,160,0.1)' : 'transparent',
                 color: copied ? 'var(--ok)' : 'var(--ink-3)',
                 cursor: 'pointer',
                 transition: 'all 0.2s',
@@ -252,7 +252,7 @@ export function LiteraturCard({ articles, kw, year }: { articles: LiteraturEntry
       </div>
 
       {articles.length === 0 && (
-        <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.7rem', color: 'var(--ink-3)' }}>
+        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: 'var(--ink-3)' }}>
           Noch keine Einträge — Newsletter läuft montags 07:00 UTC.
         </div>
       )}
@@ -284,10 +284,10 @@ export function LiteraturCard({ articles, kw, year }: { articles: LiteraturEntry
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.62rem', letterSpacing: '0.08em', color: 'var(--ink-1)', fontWeight: 600 }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.62rem', letterSpacing: '0.08em', color: 'var(--ink-1)', fontWeight: 600 }}>
                   {thema.toUpperCase()}
                 </span>
-                <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.58rem', color: 'var(--ink-3)' }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.58rem', color: 'var(--ink-3)' }}>
                   ({arts.length})
                 </span>
               </div>

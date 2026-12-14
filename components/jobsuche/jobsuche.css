@@ -1,20 +1,21 @@
-/* Jobsuche im Stil der GTA-6-Karte. Alles hängt an .gta bzw. g-*, der Rest des Dashboards bleibt unberührt. */
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Bowlby+One&family=Lexend:wght@300;400;500&display=swap');
+/* Bausteine im Stil der GTA-6-Karte. .g-voll ist die Karte über die ganze Seite, die Bereiche nutzen .g-seite aus gta.css.
+   Grundregeln stehen in :where(), damit Tailwind-Klassen in übernommenen Karten gewinnen. */
 
 .gta{
   --glas:rgba(38,36,62,.84);--glas2:rgba(44,42,70,.96);--tinte:#1b1a2b;--matt:#c5c4d6;
   --pink:#f27ba5;--tuerkis:#3fe0c5;--cash:#8be3a0;--gelb:#f3c14b;--rot:#ef6a6a;
   --kopf:'Bebas Neue','Arial Narrow',sans-serif;--text:'Lexend',system-ui,sans-serif;--geld:'Bowlby One',Impact,sans-serif;
-  position:fixed;inset:0;overflow:hidden;background:#24264a;color:#fff;font:300 15px/1.45 var(--text)
+  background:#24264a;color:#fff;font:300 15px/1.45 var(--text)
 }
-.gta h1,.gta h2,.gta h3{color:inherit;font-family:var(--kopf);font-weight:400;margin:0}
-.gta p{margin:0}
-.gta button,.gta input,.gta textarea,.gta select{font:inherit;color:inherit}
-.gta button{cursor:pointer;border:0;background:none;padding:0}
+.g-voll{position:fixed;inset:0;overflow:hidden}
+:where(.gta) :is(h1,h2,h3){color:inherit;font-family:var(--kopf);font-weight:400;margin:0}
+:where(.gta) p{margin:0}
+:where(.gta) :is(button,input,textarea,select){font:inherit;color:inherit}
+:where(.gta) button{cursor:pointer;border:0;background:none;padding:0}
 .gta button:disabled{cursor:default;opacity:.45}
-.gta svg{display:block;width:100%;height:100%;fill:currentColor}
+:where(.gta) svg[aria-hidden]{display:block;width:100%;height:100%;fill:currentColor}
 .gta :focus-visible{outline:2px solid var(--tuerkis);outline-offset:2px}
-.gta code{display:block;background:#0000004d;padding:8px 10px;font:400 13px/1.4 ui-monospace,Consolas,monospace;user-select:all;overflow-wrap:anywhere}
+:where(.gta) code{display:block;background:#0000004d;padding:8px 10px;font:400 13px/1.4 ui-monospace,Consolas,monospace;user-select:all;overflow-wrap:anywhere}
 .g-matt{color:var(--matt)}.g-matt.klein{font-size:12.5px}.g-gut{color:var(--cash)}
 .gta .g-innen>.g-matt{padding:12px 10px}
 .g-fehler{color:#ffb4b4}.g-handy .g-fehler{color:#a51d2d}

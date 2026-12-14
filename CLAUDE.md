@@ -106,6 +106,11 @@ Kernziele:
 - Konstanten geh├Âren in `lib/categories.ts` (SDK-frei) ÔÇö Client Components importieren von dort
 - `@anthropic-ai/sdk` in `serverExternalPackages` in `next.config.ts`
 
+### Oberfläche
+- Alles im GTA-6-Stil. Karte (`/`) = schneller Überblick, Bereiche als Tabs = groß und genau
+- Neue Seiten nutzen `Seite` aus `components/gta/Rahmen.tsx`, Tabs stehen nur dort
+- Farben nur über die Variablen in `app/globals.css`, keine festen hellen Farben
+
 ### Vercel Serverless
 - `await` statt `void` f├╝r async Calls ÔÇö fire-and-forget l├ñuft nach Response-Ende **nicht** weiter
 - `export const maxDuration = 30` f├╝r Routes mit Embedding + mehrstufigen Claude-Calls
@@ -141,13 +146,15 @@ strength_sessions    -- Manuell: Krafteinheiten
 daily_habits         -- Manuell: Habits (inkl. ZM_* f├╝r Zahnmedizin)
 nutrition_logs       -- Manuell: Kalorien + Makros
 knowledge_entries    -- Alle Wissenseintr├ñge + Embedding (1536d) + content_hash
-music_projects       -- FL Studio Projekte
 sound_library        -- Sample-Metadata (kein Audio in Supabase)
 telegram_pending_docs -- Durables State f├╝r mehrstufige Telegram-Uploads
 jobsuche_orte        -- Jobsuche: Praxen, FitX, Zuhause (Karte + Status)
 jobsuche_vorlage     -- Bewerbungsentwurf (Unterlagen: Bucket documents/bewerbung)
 jobsuche_mails       -- Auto: Praxis-Mails aus Gmail (Cron /api/cron/job-mails)
 quests               -- Missionen mit Schritten (Karte, Bereich Quests)
+garmin_strecken      -- GPS-Strecken je Aktivität (Karte, /sport)
+hobby_projekte       -- Hobbys: Musik, Foto, Anderes mit Phasen (ersetzt music_projects)
+rezepte              -- Rezepte, Zutaten gehen auf die Einkaufsliste (knowledge_entries, source einkauf)
 gmail_auth           -- Gmail-Zugang, nur ueber scripts/gmail-login.mjs befuellt
 ```
 

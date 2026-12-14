@@ -15,7 +15,7 @@ function MArticleCard({ article }: { article: LiteraturEntry }) {
   const s = article.sections_de
 
   return (
-    <div style={{ background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: 8, overflow: 'hidden' }}>
+    <div style={{ background: 'rgba(255,255,255,.06)', border: '1px solid var(--line)', borderRadius: 8, overflow: 'hidden' }}>
       <button
         onClick={() => setOpen((v) => !v)}
         style={{
@@ -44,7 +44,7 @@ function MArticleCard({ article }: { article: LiteraturEntry }) {
                       fontFamily: 'var(--font-mono)', fontSize: '0.58rem', letterSpacing: '0.06em',
                       padding: '3px 8px', borderRadius: 5,
                       border: `1px solid ${activeSection === key ? 'var(--accent)' : 'var(--line-strong)'}`,
-                      background: activeSection === key ? 'rgba(192,98,59,0.1)' : 'transparent',
+                      background: activeSection === key ? 'rgba(242,123,165,0.1)' : 'transparent',
                       color: activeSection === key ? 'var(--accent)' : 'var(--ink-3)',
                       cursor: 'pointer',
                     }}
@@ -132,7 +132,7 @@ export function MLiteratur({ articles, kw, year }: { articles: LiteraturEntry[];
               fontFamily: 'var(--font-mono)',
               fontSize: '0.6rem',
               background: 'var(--accent)',
-              color: '#fff',
+              color: '#1b1a2b',
               borderRadius: 4,
               padding: '1px 5px',
               letterSpacing: '0.05em',

@@ -4,11 +4,11 @@ import { googleFehler, istTag, ladeTermine, legeAn, pruefeTermin, tagPlus } from
 export const runtime = 'nodejs'
 export const maxDuration = 30
 
-/** Termine eines Zeitraums: ?von=JJJJ-MM-TT&bis=JJJJ-MM-TT (höchstens 31 Tage). */
+/** Termine eines Zeitraums: ?von=JJJJ-MM-TT&bis=JJJJ-MM-TT (höchstens sechs Wochen). */
 export async function GET(req: NextRequest) {
   const von = req.nextUrl.searchParams.get('von')
   const bis = req.nextUrl.searchParams.get('bis')
-  if (!istTag(von) || !istTag(bis) || bis < von || bis > tagPlus(von, 31)) {
+  if (!istTag(von) || !istTag(bis) || bis < von || bis > tagPlus(von, 42)) {
     return NextResponse.json({ error: 'Ungültiger Zeitraum' }, { status: 400 })
   }
   try {

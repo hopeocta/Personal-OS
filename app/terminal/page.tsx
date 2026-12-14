@@ -2,27 +2,27 @@
 
 import { useState, useRef, useEffect, useCallback, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { TopRail } from '@/components/dashboard/TopRail'
+import { Kopf } from '@/components/gta/Rahmen'
 import { MarkdownText } from '@/components/MarkdownText'
 import { SKILLS } from '@/lib/config/skills'
 import { VALID_CATEGORIES } from '@/lib/categories'
 
 // ── Design tokens (cream / iOS) ───────────────────────────────────────────────
 const C = {
-  bg:         '#FAF8F3',
-  surface:    '#FFFFFF',
-  border:     '#E5E5EA',
-  borderFocus:'#C7C7CC',
-  text:       '#1C1C1E',
-  textSub:    '#6E6E73',
-  textTert:   '#AEAEB2',
-  accent:     '#007AFF',
-  accentBg:   'rgba(0,122,255,0.08)',
-  ok:         '#34C759',
-  okBg:       'rgba(52,199,89,0.1)',
-  warn:       '#FF9500',
-  danger:     '#FF3B30',
-  seg:        '#EBEBF0',
+  bg:         '#24264a',
+  surface:    '#2c2a46',
+  border:     '#45435f',
+  borderFocus:'#6b6986',
+  text:       '#ffffff',
+  textSub:    '#c5c4d6',
+  textTert:   '#c5c4d6',
+  accent:     '#f27ba5',
+  accentBg:   'rgba(242,123,165,0.08)',
+  ok:         '#8be3a0',
+  okBg:       'rgba(139,227,160,0.1)',
+  warn:       '#f3c14b',
+  danger:     '#ff8f8f',
+  seg:        'rgba(255,255,255,.14)',
 }
 
 const mono: React.CSSProperties = { fontFamily: 'ui-monospace, "SF Mono", monospace', fontSize: '0.72rem', letterSpacing: '0.04em' }
@@ -33,10 +33,10 @@ function iosBtn(active = false, color = C.accent): React.CSSProperties {
     fontSize: '0.8rem',
     fontWeight: 500,
     padding: '0.35rem 0.9rem',
-    borderRadius: '10px',
+    borderRadius: 0,
     border: `1px solid ${active ? color : C.border}`,
     background: active ? color : C.surface,
-    color: active ? '#FFF' : C.text,
+    color: active ? '#1b1a2b' : C.text,
     cursor: 'pointer',
     boxShadow: active ? 'none' : '0 1px 2px rgba(0,0,0,0.06)',
     transition: 'all 0.15s',
@@ -50,7 +50,7 @@ function iosSelect(): React.CSSProperties {
     fontSize: '0.82rem',
     background: C.surface,
     border: `1px solid ${C.border}`,
-    borderRadius: '10px',
+    borderRadius: 0,
     color: C.text,
     padding: '0.3rem 0.6rem',
     boxShadow: '0 1px 2px rgba(0,0,0,0.05)',
@@ -374,7 +374,7 @@ function TerminalPageInner() {
 
   return (
     <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', background: C.bg }}>
-      <TopRail />
+      <div className="gta" style={{ height: 66, flex: 'none', position: 'relative' }}><Kopf /></div>
 
       {/* Controls bar */}
       <div style={{
@@ -387,7 +387,7 @@ function TerminalPageInner() {
 
         {/* Mode toggle — iOS segmented control */}
         <div style={{
-          display: 'flex', background: C.seg, borderRadius: '10px',
+          display: 'flex', background: C.seg, borderRadius: 0,
           padding: '3px', gap: '2px', flexShrink: 0,
         }}>
           {(['chat', 'search', 'capture'] as Mode[]).map((m) => (
@@ -397,7 +397,7 @@ function TerminalPageInner() {
               style={{
                 ...mono,
                 padding: '0.25rem 0.7rem',
-                borderRadius: '8px',
+                borderRadius: 0,
                 border: 'none',
                 cursor: 'pointer',
                 fontWeight: mode === m ? 600 : 400,
@@ -436,10 +436,10 @@ function TerminalPageInner() {
             {lernfach && docCount !== null && (
               <span style={{
                 ...mono,
-                padding: '0.2rem 0.7rem', borderRadius: '20px',
+                padding: '0.2rem 0.7rem', borderRadius: 0,
                 background: docCount > 0 ? C.okBg : C.seg,
                 color: docCount > 0 ? C.ok : C.textTert,
-                border: `1px solid ${docCount > 0 ? 'rgba(52,199,89,0.3)' : C.border}`,
+                border: `1px solid ${docCount > 0 ? 'rgba(139,227,160,0.3)' : C.border}`,
                 fontSize: '0.7rem',
               }}>
                 {docCount > 0 ? `${docCount} im Kontext` : 'Keine Dokumente'}
@@ -480,7 +480,7 @@ function TerminalPageInner() {
             <button onClick={() => void saveSession()} disabled={saving} style={{
               ...iosBtn(false),
               color: savedOk ? C.ok : C.textSub,
-              borderColor: savedOk ? 'rgba(52,199,89,0.4)' : C.border,
+              borderColor: savedOk ? 'rgba(139,227,160,0.4)' : C.border,
             }}>
               {savedOk ? 'Gespeichert ✓' : saving ? '…' : 'Speichern'}
             </button>
@@ -518,7 +518,7 @@ function TerminalPageInner() {
                     padding: '0.7rem 1rem',
                     fontSize: '0.875rem', lineHeight: '1.6',
                     background: msg.role === 'user' ? C.accent : C.surface,
-                    color: msg.role === 'user' ? '#FFF' : C.text,
+                    color: msg.role === 'user' ? '#1b1a2b' : C.text,
                     border: msg.role === 'user' ? 'none' : `1px solid ${C.border}`,
                     boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
                     wordBreak: 'break-word',
@@ -531,7 +531,7 @@ function TerminalPageInner() {
                     {msg.role === 'assistant' && streaming && i === messages.length - 1 && (
                       <span style={{
                         display: 'inline-block', width: '0.45rem', height: '0.9rem',
-                        marginLeft: '0.15rem', background: C.accent, borderRadius: '2px',
+                        marginLeft: '0.15rem', background: C.accent, borderRadius: 0,
                         verticalAlign: 'text-bottom', animation: 'pulse 1s ease-in-out infinite',
                       }} />
                     )}
@@ -569,10 +569,10 @@ function TerminalPageInner() {
           ) : (
             <div style={{ maxWidth: '52rem', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
               {searchHistory.map((entry) => (
-                <div key={entry.id} style={{ background: C.surface, borderRadius: '14px', border: `1px solid ${C.border}`, overflow: 'hidden', boxShadow: '0 1px 4px rgba(0,0,0,0.06)' }}>
+                <div key={entry.id} style={{ background: C.surface, borderRadius: 0, border: `1px solid ${C.border}`, overflow: 'hidden', boxShadow: '0 1px 4px rgba(0,0,0,0.06)' }}>
                   {/* Question */}
                   <div style={{ padding: '0.75rem 1rem', borderBottom: `1px solid ${C.border}`, display: 'flex', alignItems: 'flex-start', gap: '0.6rem' }}>
-                    <span style={{ ...mono, fontSize: '0.65rem', color: C.accent, padding: '0.15rem 0.5rem', border: `1px solid rgba(0,122,255,0.3)`, borderRadius: '6px', flexShrink: 0, marginTop: '0.15rem', background: C.accentBg }}>FRAGE</span>
+                    <span style={{ ...mono, fontSize: '0.65rem', color: C.accent, padding: '0.15rem 0.5rem', border: `1px solid rgba(242,123,165,0.3)`, borderRadius: 0, flexShrink: 0, marginTop: '0.15rem', background: C.accentBg }}>FRAGE</span>
                     <span style={{ fontSize: '0.875rem', fontWeight: 500, color: C.text, lineHeight: '1.4' }}>{entry.question}</span>
                   </div>
                   {/* Answer */}
@@ -600,7 +600,7 @@ function TerminalPageInner() {
                               ...iosBtn(false),
                               fontSize: '0.75rem',
                               color: entry.saved ? C.ok : C.textSub,
-                              borderColor: entry.saved ? 'rgba(52,199,89,0.4)' : C.border,
+                              borderColor: entry.saved ? 'rgba(139,227,160,0.4)' : C.border,
                               padding: '0.2rem 0.7rem',
                             }}
                           >
@@ -620,7 +620,7 @@ function TerminalPageInner() {
 
       {/* Error bar */}
       {error && (
-        <div style={{ padding: '0.4rem 1rem', background: 'rgba(255,59,48,0.06)', borderTop: `1px solid rgba(255,59,48,0.2)` }}>
+        <div style={{ padding: '0.4rem 1rem', background: 'rgba(239,106,106,0.06)', borderTop: `1px solid rgba(239,106,106,0.2)` }}>
           <p style={{ maxWidth: '48rem', margin: '0 auto', ...mono, color: C.danger }}>{error}</p>
         </div>
       )}
@@ -663,7 +663,7 @@ function TerminalPageInner() {
               disabled={streaming || searching || captureSaving}
               rows={1}
               style={{
-                flex: 1, resize: 'none', borderRadius: '12px',
+                flex: 1, resize: 'none', borderRadius: 0,
                 padding: '0.6rem 0.875rem', fontSize: '0.875rem',
                 fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
                 background: C.bg,
@@ -689,7 +689,7 @@ function TerminalPageInner() {
                 border: 'none',
                 cursor: (busy && !streaming && !searching) || !input.trim() ? 'not-allowed' : 'pointer',
                 opacity: (busy && !streaming && !searching) || !input.trim() ? 0.35 : 1,
-                color: 'white', fontSize: mode === 'search' ? '1rem' : '0.875rem',
+                color: '#1b1a2b', fontSize: mode === 'search' ? '1rem' : '0.875rem',
                 boxShadow: '0 2px 6px rgba(0,0,0,0.12)',
               }}>
               {mode === 'search' ? (searching ? '■' : '🔍')
@@ -715,7 +715,7 @@ function TerminalPageInner() {
 
 export default function TerminalPage() {
   return (
-    <Suspense fallback={<div style={{ height: '100vh', background: '#FAF8F3' }} />}>
+    <Suspense fallback={<div style={{ height: '100vh', background: '#24264a' }} />}>
       <TerminalPageInner />
     </Suspense>
   )

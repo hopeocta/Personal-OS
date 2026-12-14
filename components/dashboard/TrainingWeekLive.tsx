@@ -120,7 +120,7 @@ export function TrainingWeekLive() {
           )
           const hasPlanned = calEvents.some((e) => isSameDay(new Date(e.start), day))
 
-          let dotColor = '#EFE7D6'
+          let dotColor = 'rgba(255,255,255,.14)'
           if (hasActivity) dotColor = 'var(--ok)'
           else if (hasPlanned && isPast) dotColor = 'var(--danger)'
           else if (hasPlanned) dotColor = 'var(--warn)'
@@ -132,8 +132,8 @@ export function TrainingWeekLive() {
               style={{
                 textAlign: 'center',
                 padding: '0.375rem 0.2rem',
-                borderRadius: '6px',
-                background: isSelected ? '#F3E0D5' : isToday ? '#EDE3D0' : 'var(--line)',
+                borderRadius: 0,
+                background: isSelected ? 'rgba(242,123,165,.2)' : isToday ? 'rgba(255,255,255,.14)' : 'var(--line)',
                 border: isSelected
                   ? '2px solid var(--accent)'
                   : isToday
@@ -147,7 +147,7 @@ export function TrainingWeekLive() {
                 style={{
                   fontSize: '0.6rem',
                   color: isSelected ? 'var(--accent)' : isToday ? 'var(--accent)' : 'var(--ink-3)',
-                  fontFamily: 'ui-monospace, monospace',
+                  fontFamily: 'var(--font-mono)',
                 }}
               >
                 {DAY_SHORT[i]}
@@ -155,7 +155,7 @@ export function TrainingWeekLive() {
               <div
                 style={{
                   fontSize: '0.75rem',
-                  fontFamily: 'ui-monospace, monospace',
+                  fontFamily: 'var(--font-mono)',
                   color: isSelected ? 'var(--accent)' : isToday ? 'var(--ink-0)' : 'var(--ink-2)',
                   fontWeight: isSelected || isToday ? 600 : 400,
                   marginTop: '0.15rem',
@@ -205,21 +205,21 @@ export function TrainingWeekLive() {
           <div style={{ marginBottom: '1rem', borderTop: '1px solid var(--line)', paddingTop: '0.75rem' }}>
             {/* Tag-Label + Status */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-              <span style={{ fontSize: '0.6rem', color: 'var(--ink-3)', fontFamily: 'ui-monospace, monospace', letterSpacing: '0.08em' }}>
+              <span style={{ fontSize: '0.6rem', color: 'var(--ink-3)', fontFamily: 'var(--font-mono)', letterSpacing: '0.08em' }}>
                 {label}
               </span>
               {hasDone && (
-                <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.58rem', padding: '0.1rem 0.4rem', borderRadius: '4px', background: '#E6EDD6', color: 'var(--ok)', fontWeight: 600 }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.58rem', padding: '0.1rem 0.4rem', borderRadius: 0, background: 'rgba(139,227,160,.18)', color: 'var(--ok)', fontWeight: 600 }}>
                   DONE ✓
                 </span>
               )}
               {hasMissed && (
-                <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.58rem', padding: '0.1rem 0.4rem', borderRadius: '4px', background: '#F3D8D8', color: 'var(--danger)', fontWeight: 600 }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.58rem', padding: '0.1rem 0.4rem', borderRadius: 0, background: 'rgba(239,106,106,.22)', color: 'var(--danger)', fontWeight: 600 }}>
                   VERPASST
                 </span>
               )}
               {hasPending && (
-                <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.58rem', padding: '0.1rem 0.4rem', borderRadius: '4px', background: '#F5E8CC', color: 'var(--warn)', fontWeight: 600 }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.58rem', padding: '0.1rem 0.4rem', borderRadius: 0, background: 'rgba(243,193,75,.18)', color: 'var(--warn)', fontWeight: 600 }}>
                   AUSSTEHEND
                 </span>
               )}
@@ -236,7 +236,7 @@ export function TrainingWeekLive() {
             {/* Garmin Aktivitäten (gemacht) */}
             {dayActivities.map((a) => (
               <div key={a.id} style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', padding: '0.3rem 0', borderBottom: '1px solid var(--line)' }}>
-                <span style={{ fontSize: '0.75rem', color: 'var(--ok)', fontFamily: 'ui-monospace, monospace' }}>✓</span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--ok)', fontFamily: 'var(--font-mono)' }}>✓</span>
                 <span style={{ fontSize: '0.78rem', color: 'var(--ink-1)' }}>
                   {typeIcon(a.type)} {a.name || a.type}
                   {a.duration_min ? ` — ${fmtDuration(a.duration_min)}` : ''}
@@ -248,7 +248,7 @@ export function TrainingWeekLive() {
             {/* Sonstige Kalender-Termine */}
             {dayOtherEvents.map((ev) => (
               <div key={ev.id} style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', padding: '0.3rem 0', borderBottom: '1px solid var(--line)', opacity: 0.8 }}>
-                <span style={{ fontSize: '0.75rem', color: 'var(--ink-3)', fontFamily: 'ui-monospace, monospace' }}>
+                <span style={{ fontSize: '0.75rem', color: 'var(--ink-3)', fontFamily: 'var(--font-mono)' }}>
                   {ev.allDay ? 'ganztäg.' : new Date(ev.start).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}
                 </span>
                 <span style={{ fontSize: '0.78rem', color: 'var(--ink-2)' }}>📅 {ev.title}</span>
@@ -280,7 +280,7 @@ export function TrainingWeekLive() {
           <div key={label}>
             <div
               style={{
-                fontFamily: 'ui-monospace, monospace',
+                fontFamily: 'var(--font-mono)',
                 fontSize: '1rem',
                 color: 'var(--ink-0)',
               }}

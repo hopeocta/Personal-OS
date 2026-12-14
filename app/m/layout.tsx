@@ -92,7 +92,7 @@ export default function MobileLayout({ children }: { children: React.ReactNode }
           justifyContent: 'space-between',
           padding: '10px 16px',
           borderBottom: '1px solid var(--line)',
-          background: 'rgba(242, 238, 227, 0.9)',
+          background: 'rgba(38,36,62,.92)',
           backdropFilter: 'blur(8px)',
           WebkitBackdropFilter: 'blur(8px)',
           position: 'sticky',
@@ -100,9 +100,7 @@ export default function MobileLayout({ children }: { children: React.ReactNode }
           zIndex: 10,
         }}
       >
-        <span style={{ color: 'var(--accent)', display: 'flex' }} aria-label="Hermes">
-          <Icon name="feather" size={18} />
-        </span>
+        <Link href="/?desktop=1" style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', lineHeight: 1, color: '#1b1a2b', background: 'var(--accent)', padding: '6px 10px 4px' }}>Karte</Link>
         <span style={{ fontFamily: 'var(--font-serif)', fontWeight: 600, fontSize: '0.95rem', color: 'var(--ink-0)' }}>
           Personal OS
         </span>
@@ -122,7 +120,7 @@ export default function MobileLayout({ children }: { children: React.ReactNode }
           justifyContent: 'space-around',
           alignItems: 'center',
           borderTop: '1px solid var(--line)',
-          background: '#FBF8F0',
+          background: '#2c2a46',
           padding: '8px 0 max(11px, env(safe-area-inset-bottom))',
         }}
       >
@@ -139,7 +137,7 @@ export default function MobileLayout({ children }: { children: React.ReactNode }
                   height: 46,
                   borderRadius: '50%',
                   background: 'var(--accent)',
-                  color: '#FBF3EC',
+                  color: '#1b1a2b',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',

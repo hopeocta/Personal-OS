@@ -22,10 +22,10 @@ type Athlete = {
   lastTss: number | null
 }
 
-const HEALTH_COL = { good: '#3B6D11', ok: '#854F0B', behind: '#A32D2D' }
-const HEALTH_BG  = { good: '#EAF3DE', ok: '#FAEEDA', behind: '#FCEBEB' }
+const HEALTH_COL = { good: '#8be3a0', ok: '#f3c14b', behind: '#ff8f8f' }
+const HEALTH_BG  = { good: 'rgba(139,227,160,.18)', ok: 'rgba(243,193,75,.18)', behind: 'rgba(239,106,106,.22)' }
 const HEALTH_LABEL = { good: 'auf Plan', ok: 'fast auf Plan', behind: 'im Rückstand' }
-const BAR_COL    = { good: '#639922', ok: '#BA7517', behind: '#E24B4A' }
+const BAR_COL    = { good: '#8be3a0', ok: '#f3c14b', behind: '#ef6a6a' }
 
 function compliance(pct: number | null): 'good' | 'ok' | 'behind' {
   if (pct === null) return 'ok'
@@ -60,7 +60,7 @@ export function AthletenUbersicht() {
               <div style={{
                 background: 'var(--color-background-secondary)',
                 border: '0.5px solid var(--color-border-tertiary)',
-                borderRadius: 'var(--border-radius-md)',
+                borderRadius: '0',
                 padding: '10px 12px',
                 transition: 'border-color 0.15s',
               }}>
@@ -78,7 +78,7 @@ export function AthletenUbersicht() {
                       fontSize: 11, fontWeight: 500,
                       background: 'var(--color-background-primary)',
                       border: '0.5px solid var(--color-border-secondary)',
-                      borderRadius: 20, padding: '1px 8px',
+                      borderRadius: 0, padding: '1px 8px',
                       color: 'var(--color-text-secondary)',
                     }}>
                       {a.currentPhase.name}
@@ -89,10 +89,10 @@ export function AthletenUbersicht() {
                     a.acwrLabel && (() => {
                       const ok = a.acwrStatus === 'OPTIMAL'
                       const hi = a.acwrStatus === 'HIGH'
-                      const col = ok ? '#3B6D11' : hi ? '#A32D2D' : '#854F0B'
-                      const bg  = ok ? '#EAF3DE' : hi ? '#FCEBEB' : '#FAEEDA'
+                      const col = ok ? '#8be3a0' : hi ? '#ff8f8f' : '#f3c14b'
+                      const bg  = ok ? 'rgba(139,227,160,.18)' : hi ? 'rgba(239,106,106,.22)' : 'rgba(243,193,75,.18)'
                       return (
-                        <span style={{ fontSize: 11, fontWeight: 500, background: bg, color: col, borderRadius: 20, padding: '1px 8px' }}>
+                        <span style={{ fontSize: 11, fontWeight: 500, background: bg, color: col, borderRadius: 0, padding: '1px 8px' }}>
                           {a.acwrLabel}
                           {a.trainingStatusLabel ? ` · ${a.trainingStatusLabel}` : ''}
                         </span>
@@ -103,7 +103,7 @@ export function AthletenUbersicht() {
                       <span style={{
                         fontSize: 11, fontWeight: 500,
                         background: hb, color: hc,
-                        borderRadius: 20, padding: '1px 8px',
+                        borderRadius: 0, padding: '1px 8px',
                       }}>
                         {HEALTH_LABEL[hk]}
                       </span>
@@ -171,11 +171,11 @@ export function AthletenUbersicht() {
                           return (
                             <div key={i} style={{
                               flex: 1, height: '100%', display: 'flex', alignItems: 'flex-end',
-                              background: 'var(--color-border-tertiary)', borderRadius: 2,
+                              background: 'var(--color-border-tertiary)', borderRadius: 0,
                             }}>
                               <div style={{
                                 width: '100%', height: h,
-                                background: BAR_COL[ck], borderRadius: 2,
+                                background: BAR_COL[ck], borderRadius: 0,
                                 transition: 'height 0.3s',
                               }} title={`${pct}% · ${w.done}/${w.planned}`} />
                             </div>

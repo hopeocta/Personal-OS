@@ -12,15 +12,15 @@ const TIER_SHORT: Record<string, string> = {
 
 const CONF_COLOR: Record<string, string> = {
   Hoch: 'var(--sport-run)',
-  Mittel: '#d4a017',
-  'Mittel-Hoch': '#d4a017',
+  Mittel: '#f3c14b',
+  'Mittel-Hoch': '#f3c14b',
   Niedrig: 'var(--ink-3)',
 }
 
 function deltaColor(d: number | null) {
   if (d === null) return 'var(--ink-3)'
   if (d > 0) return 'var(--sport-run)'
-  if (d < 0) return '#e05252'
+  if (d < 0) return '#ff8f8f'
   return 'var(--ink-3)'
 }
 
@@ -45,12 +45,12 @@ function SignalRow({ signal }: { signal: MarktSignal }) {
   return (
     <div
       onClick={() => setOpen((o) => !o)}
-      style={{ padding: '5px 0', borderBottom: '1px solid var(--surface-2)', cursor: 'pointer' }}
+      style={{ padding: '5px 0', borderBottom: '1px solid var(--line)', cursor: 'pointer' }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
         <span style={{
           fontSize: '0.62rem', fontFamily: 'var(--font-mono)', fontWeight: 700,
-          color: 'var(--ink-3)', background: 'var(--surface-2)',
+          color: 'var(--ink-3)', background: 'var(--line)',
           borderRadius: 3, padding: '1px 4px',
         }}>
           {TIER_SHORT[signal.tier] ?? signal.tier.slice(0, 2)}
@@ -74,7 +74,7 @@ function SignalRow({ signal }: { signal: MarktSignal }) {
         <div style={{ marginTop: 4 }}>
           <div style={{ fontSize: '0.7rem', color: 'var(--ink-2)', lineHeight: 1.5 }}>{signal.thesis}</div>
           {signal.main_risk && (
-            <div style={{ fontSize: '0.66rem', color: '#e05252', marginTop: 2 }}>⚠ {signal.main_risk}</div>
+            <div style={{ fontSize: '0.66rem', color: '#ff8f8f', marginTop: 2 }}>⚠ {signal.main_risk}</div>
           )}
         </div>
       )}
@@ -101,12 +101,12 @@ export function MMarktSignals({ signals }: { signals: MarktSignal[] }) {
 
       {avoids.length > 0 && (
         <div style={{ marginTop: 8 }}>
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.58rem', letterSpacing: '0.1em', color: '#e05252', marginBottom: 4 }}>
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.58rem', letterSpacing: '0.1em', color: '#ff8f8f', marginBottom: 4 }}>
             ⛔ AVOID
           </div>
           {avoids.map((s) => (
-            <div key={s.signal_id} style={{ display: 'flex', gap: 6, padding: '4px 0', borderBottom: '1px solid var(--surface-2)', alignItems: 'center' }}>
-              <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '0.8rem', color: '#e05252', minWidth: 46 }}>{s.ticker}</span>
+            <div key={s.signal_id} style={{ display: 'flex', gap: 6, padding: '4px 0', borderBottom: '1px solid var(--line)', alignItems: 'center' }}>
+              <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '0.8rem', color: '#ff8f8f', minWidth: 46 }}>{s.ticker}</span>
               <span style={{ fontSize: '0.72rem', color: 'var(--ink-2)' }}>{s.company}</span>
             </div>
           ))}

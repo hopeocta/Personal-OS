@@ -14,20 +14,14 @@ Stand: 14.12.2026
 Plan in [konzept-karte.md](konzept-karte.md).
 - [x] Stufe 1: Woche auf der Karte, Termine, Serien, Praxis-Infos, Bewerbung an mehrere
 - [ ] Termine mit echtem Google-Schlüssel testen (anlegen, Serie ändern, löschen)
-- [ ] Stufe 2: Karte wird Startseite, Bereich „Heute“, ganze Welt. **Als Nächstes** (Wunsch 14.12.2026: erst das Dashboard fertig machen, Bewerbungen verschickt der Nutzer am Ende selbst)
-  - [x] Bereich „Heute“: Termine, Tagesquests, Erholung, Woche zusammenfassen (14.12.2026)
-  - [ ] Bereich „Sport“: Trainingswoche, letzte und nächste 7 Tage, Analyse als Fenster
-  - [ ] Monatskalender als Fenster
-  - [ ] Bereiche „Geld“ (`/finanzen`) und „Hobbys“ (`/musik`)
-  - [ ] Bereich „Mehr“: Literatur, Marktsignale, Wissen
-  - [ ] Platz für Ernährung, Schnellerfassung und Athleten-Übersicht (fehlte im Konzept). Schnellerfassung neu bauen: „Quick Capture“ im alten Dashboard speichert nichts
-  - [x] Ganze Welt mit Globus, 3D nur im Raum München (14.12.2026)
-  - [x] Karte auf `/` (14.12.2026), altes Dashboard unter `/dashboard`, bis alles umgezogen ist. Handys bleiben bis Stufe 6 auf `/m`
-- [x] Stufe 3, erster Teil: Quest-Liste mit Missionen und Tagesquests
-- [ ] Stufe 3, Rest: Strecken, Level, Erfolge, Quests aus echten Daten abhaken
-- [ ] Stufe 4: Rezepte und Einkaufsliste
+- [x] Stufe 2: Karte ist die Startseite, ganze Welt, altes Dashboard entfernt, Bereiche als Tabs (14.12.2026)
+- [x] Stufe 3: Quests, Tagesquests, Sport mit Strecken, Leveln, Wochenquests und Erfolgen (14.12.2026)
+- [x] Stufe 4: Rezepte und Einkaufsliste, Hobby-Projekte (14.12.2026), Plan in [hobbys.md](hobbys.md)
+  - [ ] Mengen gleicher Zutaten zusammenrechnen
+  - [ ] Nach vier Wochen Nutzung prüfen, welche Hobby-Funktionen wegkönnen (Mitte Januar 2027)
 - [ ] Stufe 5: Fotoalben auf der Weltkarte (Export aus Lightroom)
-- [ ] Stufe 6: Handy im neuen Stil
+- [ ] Stufe 6: Handy neu aufbauen (Heute, Karte, Plus, Einkauf, Mehr). Farben und Schrift sind schon umgestellt (14.12.2026)
+- [ ] Zugriffsschutz: `/api/garmin/*`, `/api/calendar*`, `/p`, `/api/p` sind ohne Login erreichbar. Entscheidung des Nutzers nötig, die Athleten-Seiten brauchen einen eigenen Zugang
 - [ ] Stufe 7: Arbeit und Geld
 
 ### 🦷 Jobsuche (`/jobsuche`) im GTA-6-Stil — in Arbeit (Stand 14.12.2026)
@@ -53,7 +47,7 @@ Freigegebener Entwurf: `docs/entwuerfe/gta-style.html` (Beispieldaten).
 - [x] Takeout-Import: 39 Praxen importiert (14.12.2026)
 - [x] Route und Fahrzeiten getestet (14.12.2026)
 - [x] Mail-Versand mit Anhang getestet, Empfang bestätigt (14.12.2026)
-- [ ] **Training auf der Karte (Wunsch 14.12.2026):** letzter Fitnessbesuch sichtbar, dazu die Garmin-Aktivitäten der letzten 7 Tage (rollierend), mit Auswahl, welche angezeigt werden
+- [x] **Training auf der Karte (gebaut 14.12.2026):** letzter Fitnessbesuch sichtbar, dazu die Garmin-Aktivitäten der letzten 7 Tage (rollierend), mit Auswahl, welche angezeigt werden
   - Quelle: `garmin_activities` mit `user_id='me'`. Fitness = `strength_training`. Seite liest nur aus Supabase
   - Strecke einer Aktivität: bestehende Route `/api/garmin/activity-route/[id]` prüfen
   - Klären: Auswahl nach Sportart oder pro Aktivität? In welchem FitX trainiert er meistens (Garmin kennt das Studio nicht)?
@@ -61,7 +55,7 @@ Freigegebener Entwurf: `docs/entwuerfe/gta-style.html` (Beispieldaten).
 **Danach:**
 - [x] Button „Infos recherchieren“ (14.12.2026)
 - [ ] Interview → Google Calendar (zurückgestellt, bis es Interview-Termine gibt)
-- [ ] Restliches Dashboard im GTA-Stil
+- [x] Restliches Dashboard im GTA-Stil (14.12.2026)
 
 **Konten (geklärt 14.12.2026):** Bewerbungen laufen komplett über das private Gmail-Konto des Nutzers (senden und empfangen, dort liegt auch das Angebot), **nicht** über hopeocta. Nur Google Maps / Takeout kommt von hopeocta. Bei `gmail-login.mjs` das private Konto auswählen.
 
@@ -193,14 +187,10 @@ Wartet auf Phase-0-Entscheidungen.
 
 ---
 
-### 1. `/finanzen` Dashboard fertigstellen
+### 1. `/finanzen` ausbauen
 
-- Monatsvergleich (Balkendiagramm oder Tabelle mehrerer Monate).
-- Einnahmen vs. Ausgaben — Saldo pro Monat.
-- Top-Kategorien-Trend über Zeit.
-- Manueller Sync-Button im Dashboard (ruft `auto_sync.py` oder CSV-Import auf).
-
-**Ziel:** `/finanzen` wird vom reinen Transaktions-Import zur echten Auswertungsseite.
+- Erledigt: Monatsvergleich, Grundlast und Einmaliges, Kategorien, Fixkosten, Marktsignale.
+- Offen: Töpfe für das Gehalt und „frei verfügbar bis Monatsende“, sinnvoll ab dem ersten Gehalt.
 
 ---
 

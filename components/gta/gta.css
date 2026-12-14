@@ -1,0 +1,95 @@
+/* Rahmen und große Bereiche. Bausteine wie g-knopf, g-zeile und g-feld kommen aus jobsuche.css. */
+.g-seite{min-height:100vh;background:linear-gradient(165deg,#24264a 0%,#2f2a52 45%,#54335f 100%) fixed}
+.g-seite>.g-oben{position:sticky;background:rgba(38,36,62,.94)}
+.g-oben nav{scrollbar-width:none}
+.g-seite main{max-width:1500px;margin:0 auto;padding:30px 26px 80px}
+.g-kopfzeile{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 30px;margin-bottom:24px}
+.g-kopfzeile h1{font-size:clamp(46px,6vw,84px);line-height:.9}
+.g-kopfzeile p{color:var(--matt);margin-top:8px;max-width:60ch}
+.g-unter{display:flex;flex-wrap:wrap;gap:6px}
+.gta .g-unter a{font:400 20px/1 var(--kopf);padding:10px 14px 8px;background:#ffffff1f;color:#fff;text-decoration:none}
+.gta .g-unter a:hover{background:#ffffff38}
+.gta .g-unter a[aria-current]{background:#fff;color:var(--tinte)}
+
+.g-raster{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px;align-items:start}
+.g-raster>*{grid-column:span 4;min-width:0}
+.g-raster>.b3{grid-column:span 3}.g-raster>.b5{grid-column:span 5}.g-raster>.b6{grid-column:span 6}.g-raster>.b7{grid-column:span 7}.g-raster>.b8{grid-column:span 8}.g-raster>.b12{grid-column:1/-1}
+.g-stapel{display:grid;gap:18px;min-width:0}
+.g-kasten{background:rgba(38,36,62,.82);border-top:3px solid var(--f,#ffffff55);padding:16px 18px 18px;min-width:0}
+.g-kasten h2{font-size:27px;line-height:1;margin-bottom:12px}
+.g-kasten h2 span,.g-kasten h3 span{color:var(--matt)}
+.g-kasten h3{font-size:20px;line-height:1;margin:18px 0 6px}
+/* Teile aus der Karte bringen ihre eigene Überschrift und seitlichen Abstand mit. */
+.gta .g-kasten .g-stufe,.gta .g-kasten .g-erfolg,.gta .g-kasten .g-tagesquest,.gta .g-kasten .g-zeile,.gta .g-kasten .g-strecken{padding-left:0;padding-right:0}
+.gta .g-kasten .g-zeile.an{padding-left:10px;padding-right:10px}
+.gta .g-kasten .g-ruhe{margin:0 0 10px}
+.g-kasten .g-matt{font-size:14px}
+.g-zahl{font:400 clamp(28px,3vw,44px)/1.05 var(--geld);color:var(--f,#fff);overflow-wrap:anywhere}
+.g-zahl+small{display:block;color:var(--matt);font-size:13px;margin-top:5px}
+.g-kartenfeld{position:relative;height:min(68vh,680px);overflow:hidden}
+.g-feld.breit{flex:1 1 260px}
+.gta .g-feld input[type=search]{font-size:17px;padding:12px 14px}
+.g-alt{zoom:1.2}
+.g-alt .panel{background:rgba(38,36,62,.82);border:0;border-top:3px solid #ffffff55}
+.g-alt .panel-label{font:400 20px/1 var(--kopf);letter-spacing:0;text-transform:none;color:#fff}
+
+.g-sounds{display:flex}
+
+.g-tab{width:100%;border-collapse:collapse;font-size:14.5px}
+.g-tab th{text-align:left;font-weight:400;color:var(--matt);font-size:13px;padding:0 10px 7px 0}
+.g-tab td{padding:8px 10px 8px 0;border-top:1px solid #ffffff1f;overflow-wrap:anywhere}
+.g-tab .zahl{text-align:right;white-space:nowrap;padding-right:0;font-variant-numeric:tabular-nums}
+
+.g-monate{display:flex;align-items:flex-end;gap:10px;height:240px}
+.g-monate>div{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;text-align:center;font-size:13px}
+.g-monate i{display:flex;flex-direction:column;justify-content:flex-end;gap:2px}
+.g-monate i span{display:block;background:var(--f)}
+
+/* Kalender */
+.g-kal-kopf{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.g-kal-kopf h2{font-size:34px;line-height:1;margin-right:auto}
+.g-kal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:#ffffff1f}
+.g-kal>b{font:400 17px/1 var(--kopf);padding:8px 9px 6px;background:rgba(38,36,62,.95);color:var(--matt)}
+.gta .g-kal>button{display:flex;flex-direction:column;gap:3px;text-align:left;min-height:112px;padding:8px 9px;background:rgba(38,36,62,.92);min-width:0;overflow:hidden;border-top:3px solid transparent}
+.gta .g-kal.woche>button{min-height:420px}
+.gta .g-kal>button:hover{background:#46435f}
+.gta .g-kal>button[aria-pressed=true]{border-top-color:var(--pink);background:#4d4a68}
+.g-kal>button.fern{color:#8d8ba5}
+.g-kal strong{font:400 21px/1 var(--kopf)}
+.g-kal button.heute strong{background:var(--pink);color:var(--tinte);align-self:flex-start;padding:3px 7px 1px}
+.g-kal small{font-size:12px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.g-kal.woche small{white-space:normal;padding:4px 0;border-top:1px solid #ffffff1f}
+.g-kal small.wichtig{color:var(--gelb)}
+.g-kal small.mehr{color:var(--matt)}
+.g-kal-punkte{display:none}
+.g-seite .g-fenster{position:fixed;top:82px}
+.g-seite .g-meldung{position:fixed}
+
+/* Hobbys */
+.g-phasen{display:flex;gap:4px;margin:2px 0 0}
+.gta .g-phasen button{flex:1;min-width:0;padding-top:8px;border-top:6px solid #ffffff2b;font-size:12.5px;line-height:1.25;text-align:left;color:var(--matt);overflow-wrap:anywhere}
+.gta .g-phasen button.da{border-top-color:var(--f)}
+.gta .g-phasen button[aria-current]{color:#fff;font-weight:500}
+.gta .g-phasen button:hover{color:#fff}
+.g-projekt{display:grid;gap:10px;padding:16px 0;border-top:1px solid #ffffff26}
+.g-projekt:first-of-type{border-top:0;padding-top:0}
+.g-projekt h3{margin:0;font-size:26px}
+.g-projekt .kopf{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 14px}
+.g-projekt .schritt{background:#ffffff14;border-left:4px solid var(--f);padding:9px 12px}
+.g-projekt .schritt small{display:block;color:var(--matt);font-size:12.5px}
+.g-text{white-space:pre-line;overflow-wrap:anywhere}
+
+@media(max-width:1100px){
+  .g-raster>*,.g-raster>.b3,.g-raster>.b5,.g-raster>.b6,.g-raster>.b7,.g-raster>.b8{grid-column:span 6}
+  .g-raster>.b7,.g-raster>.b8,.g-raster>.b5{grid-column:1/-1}
+}
+@media(max-width:640px){
+  .g-seite main{padding:20px 14px 60px}
+  .g-raster{gap:12px}.g-raster>*,.g-raster>.b3,.g-raster>.b6{grid-column:1/-1}
+  .g-sounds{flex-direction:column}.g-sounds>*{width:100%!important;min-width:0!important;overflow-x:auto}
+  .g-alt{zoom:1}.g-kartenfeld{height:56vh}
+  .gta .g-kal>button{min-height:56px;padding:6px 4px;align-items:center}.gta .g-kal>button>small{display:none}
+  .g-kal>b{padding:7px 2px;text-align:center}
+  .g-kal-punkte{display:block;width:7px;height:7px;border-radius:50%;background:var(--tuerkis)}
+  .gta .g-kal.woche>button{min-height:72px}
+}

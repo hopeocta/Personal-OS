@@ -18,11 +18,11 @@ function InlineText({ text }: { text: string }) {
             <code
               key={i}
               style={{
-                fontFamily: 'ui-monospace, monospace',
+                fontFamily: 'var(--font-mono)',
                 fontSize: '0.85em',
                 background: 'oklch(0.98 0 0 / 0.08)',
                 padding: '0.1em 0.3em',
-                borderRadius: '3px',
+                borderRadius: 0,
               }}
             >
               {part.slice(1, -1)}

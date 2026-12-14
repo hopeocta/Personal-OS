@@ -17,6 +17,8 @@ Stand: 14.12.2026. Entwurf: `docs/entwuerfe/gta-style.html`.
 | `Esc` | Banner und Nachrichten schließen |
 
 - **Heute:** Termine des Tages, Tagesquests, Erholungswerte (neuester Stand aus Garmin, mit Datum, falls nicht von heute) und „Woche zusammenfassen“ (Claude Haiku, nur auf Klick).
+- **Letzte 7 Tage:** „Heute“ listet die Garmin-Aktivitäten und zeichnet ihre Strecken. Ohne GPS (Halle, Kraft) gibt es keine Linie. Ein Klick zoomt auf die Strecke.
+- **Hobbys:** laufende Projekte mit nächstem Schritt. Projekte mit Ort stehen beschriftet auf der Karte. Bearbeitet wird unter `/hobbys`.
 - **Welt:** Herausgezoomt erscheint ein Globus. 3D-Häuser gibt es nur im Raum München. Eigene Orte lassen sich weltweit per Adresse suchen, Praxen nur in Deutschland.
 - **Woche:** Leiste mit den nächsten sieben Tagen. Klick auf einen Tag listet links seine Termine und hebt deren Orte hervor, alle anderen Punkte werden blass. Klick auf einen Termin öffnet ihn zum Ändern.
 - **Termine** liegen im Google Kalender, nirgends sonst. Serien: täglich, Montag bis Freitag, jede oder alle zwei Wochen, monatlich. Änderungen gelten wahlweise für einen Termin oder die ganze Serie. „Wichtig“ macht den Punkt größer. Garmin- und Trainingsplan-Einträge sowie mehrtägige Termine sind nur lesbar.
@@ -56,7 +58,7 @@ Stand: 14.12.2026. Entwurf: `docs/entwuerfe/gta-style.html`.
 | `lib/termine.ts`, `app/api/termine/**` | Termine lesen, anlegen, ändern, löschen |
 | `app/api/jobs/**`, `app/api/cron/job-mails` | API und Cron |
 
-Die Seite hat eine eigene Kopfzeile statt `TopRail`. Neue Tabs müssen deshalb in `TopRail.tsx` **und** `Jobsuche.tsx` eingetragen werden.
+Die Kopfzeile mit den Tabs liegt für Karte und alle Bereiche in `components/gta/Rahmen.tsx`. Neue Tabs kommen nur dort hinein.
 
 ## Was an fremde Dienste geht
 

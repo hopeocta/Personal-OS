@@ -159,7 +159,8 @@ export async function ladeSport(): Promise<SportDaten> {
     wochenquests: wochenquests(teile, heute),
     ruhe: grund,
     geplant: plan.data ?? [],
-    letzte: aktivitaeten.slice(-8).reverse().map((a) => ({
+    // Mindestens acht, in vollen Wochen alle der letzten sieben Tage.
+    letzte: aktivitaeten.filter((a, i) => i >= aktivitaeten.length - 8 || a.date > plusTage(heute, -7)).reverse().map((a) => ({
       id: Number(a.activity_id), tag: a.date, typ: a.type, name: a.name, min: a.duration_min, km: a.distance_km === null ? null : Number(a.distance_km),
     })),
   }

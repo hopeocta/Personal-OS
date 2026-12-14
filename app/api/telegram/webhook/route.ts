@@ -506,7 +506,7 @@ async function routeByType(typeCode: TypeCode, text: string, chatId: number): Pr
       break
     }
     case 'MU': {
-      const { error } = await supabaseAdmin.from('music_projects').insert({ title: text.slice(0, 50), status: 'idea', notes: text, user_id: 'me' })
+      const { error } = await supabaseAdmin.from('hobby_projekte').insert({ hobby: 'musik', titel: text.slice(0, 80), notiz: text, user_id: 'me' })
       if (error) console.error('[telegram] music insert:', error)
       void appendToDailyLog({ kind: 'note', timeBerlin, dateKey: today, content: `Musik: ${text.slice(0, 80)}` })
       await sendMessage(chatId, '✓ Musikidee gespeichert')

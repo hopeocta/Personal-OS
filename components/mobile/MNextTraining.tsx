@@ -117,7 +117,7 @@ type SlotCheckResult = {
 }
 
 const AMPEL_COLOR: Record<string, string> = {
-  grün: '#5bbd72', gelb: '#d4a017', rot: '#c0623b', grau: 'var(--ink-3)',
+  grün: '#8be3a0', gelb: '#f3c14b', rot: '#ff8f8f', grau: 'var(--ink-3)',
 }
 const SPORT_ICON_MAP: Record<string, string> = {
   swim: '🏊', bike: '🚴', run: '🏃', strength: '🏋',
@@ -306,7 +306,7 @@ export function MNextTraining() {
                     <div key={day} data-date={day} style={{
                       borderRadius: 10,
                       border: isOver ? '1.5px dashed var(--accent)' : '1.5px dashed transparent',
-                      background: isOver ? 'rgba(192,98,59,0.06)' : 'transparent',
+                      background: isOver ? 'rgba(242,123,165,0.06)' : 'transparent',
                       padding: isOver ? 4 : 0, transition: 'background .1s',
                     }}>
                       {/* Tag-Label */}
@@ -486,7 +486,7 @@ function SessionCard({
     <div style={{
       borderRadius: 11,
       border: `1.5px solid ${expanded ? 'var(--accent)' : 'var(--line)'}`,
-      background: 'rgba(0,0,0,0.035)',
+      background: 'rgba(255,255,255,.08)',
       opacity: dragging ? 0.35 : s.is_optional ? 0.9 : 1,
       overflow: 'hidden',
     }}>
@@ -505,7 +505,7 @@ function SessionCard({
               {s.intensity_kind === 'interval' && !s.is_event && <span style={{ fontSize: '0.6rem' }}>⚡</span>}
               {s.intensity_kind === 'technique' && <span style={{ fontSize: '0.6rem' }}>🎯</span>}
               {done && (
-                <span style={{ marginLeft: 'auto', width: 18, height: 18, borderRadius: '50%', background: '#5bbd72', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.62rem', fontWeight: 700, flexShrink: 0 }}>✓</span>
+                <span style={{ marginLeft: 'auto', width: 18, height: 18, borderRadius: '50%', background: '#8be3a0', color: '#1b1a2b', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.62rem', fontWeight: 700, flexShrink: 0 }}>✓</span>
               )}
               {s.locked && !done && (
                 <span style={{ marginLeft: 'auto', fontFamily: 'var(--font-mono)', fontSize: '0.5rem', color: 'var(--ink-3)', letterSpacing: '0.06em' }}>RUNNA</span>
@@ -536,13 +536,13 @@ function SessionCard({
       {expanded && !ghost && (
         <div style={{ borderTop: '1px solid var(--line)', padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 10 }}>
           {s.sport === 'bike' && (
-            <div style={{ display: 'flex', background: 'rgba(0,0,0,0.06)', borderRadius: 9, padding: 3, gap: 3, alignSelf: 'flex-start' }}>
+            <div style={{ display: 'flex', background: 'rgba(255,255,255,.08)', borderRadius: 9, padding: 3, gap: 3, alignSelf: 'flex-start' }}>
               {(['outdoor', 'indoor'] as const).map((mo) => (
                 <button key={mo} onClick={() => onBikeMode(mo)} style={{
                   border: 'none', borderRadius: 7, padding: '5px 14px', cursor: 'pointer',
                   fontFamily: 'var(--font-mono)', fontSize: '0.62rem', letterSpacing: '0.06em',
                   background: bikeMode === mo ? 'var(--accent)' : 'transparent',
-                  color: bikeMode === mo ? '#FBF3EC' : 'var(--ink-2)',
+                  color: bikeMode === mo ? '#1b1a2b' : 'var(--ink-2)',
                 }}>
                   {mo === 'outdoor' ? 'OUTDOOR' : 'INDOOR'}
                 </button>
