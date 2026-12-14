@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 
 const TABS = [
   { label: 'HOME', href: '/' },
-  { label: 'JOBSUCHE', href: '/jobsuche' },
+  { label: 'KARTE', href: '/jobsuche' },
   { label: 'TRAINING', href: '/training' },
   { label: 'MUSIK', href: '/musik' },
   { label: 'KALENDER', href: '/kalender' },

@@ -9,6 +9,10 @@ Stand: 14.12.2026
 
 ## 🔜 Offen
 
+### 🗺️ Karte als Hauptfenster: Konzept liegt vor, wartet auf Entscheidung (14.12.2026)
+
+Vorschlag mit fünf Stufen in [konzept-karte.md](konzept-karte.md): Woche auf der Karte, Rezepte + Einkaufsliste, Handy, Sport/Fotospots, Arbeit + Geld.
+
 ### 🦷 Jobsuche (`/jobsuche`) im GTA-6-Stil — in Arbeit (Stand 14.12.2026)
 
 Karte von München und Umland mit Praxen, Zuhause und FitX, dazu Status-Tracking, Mails lesen und senden.

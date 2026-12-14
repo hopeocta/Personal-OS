@@ -12,7 +12,7 @@ import { STATUS, api } from './daten'
 import './jobsuche.css'
 
 const TABS = [
-  ['Home', '/'], ['Jobsuche', '/jobsuche'], ['Training', '/training'], ['Musik', '/musik'], ['Kalender', '/kalender'],
+  ['Home', '/'], ['Karte', '/jobsuche'], ['Training', '/training'], ['Musik', '/musik'], ['Kalender', '/kalender'],
   ['Analyse', '/analyse'], ['Finanzen', '/finanzen'], ['Terminal', '/terminal'],
 ]
 type KatId = 'ich' | 'praxen' | 'angebote' | 'post' | 'sport'
