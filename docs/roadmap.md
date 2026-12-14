@@ -38,9 +38,11 @@ Freigegebener Entwurf: `docs/entwuerfe/gta-style.html` (Beispieldaten).
 - [ ] Button „Leistungen recherchieren", Interview → Google Calendar
 - [ ] Restliches Dashboard im GTA-Stil
 
-**Offene Angaben vom Nutzer:** Postfach, in dem das Angebot liegt (im Gmail-Konto hopeocta war am 14.12. keins zu finden). Adresse von Zuhause trägt er selbst ein.
+**Konten (geklärt 14.12.2026):** Bewerbungen laufen komplett über das private Gmail-Konto des Nutzers (senden und empfangen, dort liegt auch das Angebot), **nicht** über hopeocta. Nur Google Maps / Takeout kommt von hopeocta. Das private Konto muss in der Google Cloud Console als Testnutzer eingetragen sein, bevor `gmail-login.mjs` läuft.
 
-**Google-Cloud-Setup:** fertig (Gmail-API, App `HoffmannCh` im Status „Test" mit Testnutzer, Desktop-Client `Personal_Os`). Im Status „Test" läuft die Anmeldung nach 7 Tagen ab, dann Login-Skript neu starten. „In Produktion" braucht URLs für Startseite + Datenschutz (`/privacy` existiert schon).
+**Offene Angaben vom Nutzer:** Adresse von Zuhause trägt er selbst ein.
+
+**Google-Cloud-Setup:** fertig (Gmail-API, App `HoffmannCh` im Status „Test", bisher nur hopeocta als Testnutzer bestätigt, Desktop-Client `Personal_Os`). Im Status „Test" läuft die Anmeldung nach 7 Tagen ab, dann Login-Skript neu starten. „In Produktion" braucht URLs für Startseite + Datenschutz (`/privacy` existiert schon).
 
 ### ⏭️ Direkt für die nächste Session
 
