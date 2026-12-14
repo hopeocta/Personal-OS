@@ -21,6 +21,7 @@ import { Tagesquests } from './Tagesquests'
 import { TerminFenster } from './TerminFenster'
 import { amTag, ausTermin, istBald, langerTag, mitDatum, naechsteTage, neuerTermin, ortVon, zeitMinus, type OrtTermine, type TerminEntwurf } from './woche'
 import { frageWeg, holeRoute, useWege, wegErlaubt, wegKey, type Art } from './wege'
+import { ebeneVon, EBENEN, istSport, ladeAus, merkeAus, type Ebene } from './ebenen'
 import { aussehen, BRIEF, Icon, Kachel, type IconName } from './icons'
 import { STATUS, api } from './daten'
 
@@ -69,6 +70,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
   const sammelStopp = useRef(false)
   const [zeitraum, setZeitraum] = useState<Zeitraum>('monat')
   const [strecke, setStrecke] = useState<number | null>(null)
+  const [ausgeblendet, setAusgeblendet] = useState<Ebene[]>([])
 
   const { orte, mails, gmail, unterlagen } = daten
   const ort = orte.find((o) => o.id === ortId) ?? null
@@ -109,26 +111,33 @@ export function Jobsuche({ start }: { start: JobDaten }) {
   }, [])
   useEffect(() => {
     const sichtbar = () => { if (!document.hidden) void ladeWoche() }
-    const id = setTimeout(() => { setWegOk(wegErlaubt()); sichtbar() })
+    const id = setTimeout(() => { setWegOk(wegErlaubt()); setAusgeblendet(ladeAus()); sichtbar() })
     document.addEventListener('visibilitychange', sichtbar)
     return () => { clearTimeout(id); document.removeEventListener('visibilitychange', sichtbar) }
   }, [ladeWoche])
 
   const imTag = kat === 'woche'
   const imSport = kat === 'sport'
+  const handyBreit = breite <= 640
+  // Die Knöpfe zum Ausblenden gibt es nur am Handy in der Übersicht.
+  const mitEbenen = handyBreit && imTag
+  const aus = useMemo(() => new Set<Ebene | null>(mitEbenen ? ausgeblendet : []), [mitEbenen, ausgeblendet])
+  function schalte(id: Ebene) {
+    const neu = ausgeblendet.includes(id) ? ausgeblendet.filter((x) => x !== id) : [...ausgeblendet, id]
+    setAusgeblendet(neu)
+    merkeAus(neu)
+  }
   const strecken = useStrecken(imSport)
   // Die Startansicht zeigt die Strecken der letzten sieben Tage, „Sport“ alle.
   const [vorWoche] = useState(() => seitTagen(6))
   const wochenStrecken = useStrecken(imTag, vorWoche)
   const [geo, wochenGeo] = [strecken.geo, wochenStrecken.geo]
   const sportKarte = useMemo<SportKarte>(() => {
-    if (imTag) return wochenGeo && { linien: wochenGeo.linien, gebiet: LEER, ab: '', wahl: strecke }
+    if (imTag) return !aus.has('sport') && wochenGeo && { linien: wochenGeo.linien, gebiet: LEER, ab: '', wahl: strecke } || null
     return imSport && geo ? { linien: geo.linien, gebiet: geo.gebiet, ab: abTag(zeitraum), wahl: strecke } : null
-  }, [imTag, imSport, geo, wochenGeo, zeitraum, strecke])
+  }, [imTag, imSport, geo, wochenGeo, zeitraum, strecke, aus])
   const imHobby = kat === 'hobbys'
   const hobbys = useProjekte(imHobby)
-  // Im Sport würden die Praxis-Pins die Strecken verdecken.
-  const kartenOrte = useMemo(() => (imSport ? orte.filter((o) => o.typ !== 'praxis' || o.id === ortId) : orte), [imSport, orte, ortId])
   const termine = useMemo(() => woche?.termine ?? [], [woche])
   const heute = tage[0] ?? ''
   const hatPunkt = (o: JobOrt | null) => !!o && o.lat !== null && o.lng !== null
@@ -145,6 +154,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
     const heim = orte.find((o) => o.typ === 'zuhause')
     for (const t of termine) {
       const fest = ortVon(t, orte)
+      if (aus.has(istSport(t, fest) ? 'sport' : 'termine')) continue
       const o = fest && fest.lat !== null ? fest : heim ?? fest
       if (!o) continue
       const e = karte.get(o.id) ?? { zeilen: [], wichtig: false, bald: false }
@@ -154,9 +164,14 @@ export function Jobsuche({ start }: { start: JobDaten }) {
       karte.set(o.id, e)
     }
     return karte
-  }, [imHobby, hobbys.projekte, termine, orte, tage, heute, jetzt])
+  }, [imHobby, hobbys.projekte, termine, orte, tage, heute, jetzt, aus])
+  // Im Sport würden die Praxis-Pins die Strecken verdecken. Ein Ort mit sichtbarem Termin bleibt auch stehen, wenn seine Ebene aus ist.
+  const kartenOrte = useMemo(
+    () => orte.filter((o) => o.id === ortId || (imSport ? o.typ !== 'praxis' : jeOrt.has(o.id) || !aus.has(ebeneVon(o)))),
+    [imSport, orte, ortId, jeOrt, aus],
+  )
   // Orte mit Terminen und Praxen, die sich gemeldet haben (dann auch Zuhause), damit die Karte sie alle im Bild zeigt. Text, damit gleiche Orte nicht neu zoomen.
-  const rahmen = imTag ? orte.filter((o) => (jeOrt.has(o.id) || istJob(o) || (jobs > 0 && o.typ === 'zuhause')) && hatPunkt(o)).map((o) => `${o.lng},${o.lat}`).join(';') : ''
+  const rahmen = imTag ? orte.filter((o) => (jeOrt.has(o.id) || (istJob(o) && !aus.has('jobs')) || (jobs > 0 && !aus.has('jobs') && o.typ === 'zuhause')) && hatPunkt(o)).map((o) => `${o.lng},${o.lat}`).join(';') : ''
 
   // Wegzeiten ab Zuhause, erst nach Zustimmung.
   const ab = zuhause && zuhause.lat !== null && zuhause.lng !== null ? `${zuhause.lng},${zuhause.lat}` : ''
@@ -381,14 +396,13 @@ export function Jobsuche({ start }: { start: JobDaten }) {
     )
   }
   const leer = (text: string) => <p className="g-matt">{text}</p>
-  const handyBreit = breite <= 640
   const aktiv = KATEGORIEN.find((k) => k.id === kat) ?? KATEGORIEN[0]
 
   return (
     <div className={`gta g-voll${menue ? ' mit-menue' : ''}`}>
       <JobKarte
         orte={kartenOrte} sport={sportKarte} wahlId={ortId} neuIds={neuIds} termine={jeOrt} nurTermine={imTag || imHobby} dreiD={dreiD} route={route} setzen={setzen} zentrieren={zentrieren} rahmen={rahmen}
-        randOben={handyBreit ? 0 : 66}
+        randOben={!handyBreit ? 66 : mitEbenen ? 60 : 0}
         randLinks={!handyBreit && menue ? 350 : 0}
         randUnten={!handyBreit ? 0 : menue ? 400 : 110}
         randRechts={breite > 1000 && (handy || fensterOffen || infoOffen) ? 470 : 0}
@@ -397,6 +411,15 @@ export function Jobsuche({ start }: { start: JobDaten }) {
       />
 
       <Kopf />
+      {mitEbenen && !handy && !fensterOffen && !infoOffen && !setzen && (
+        <div className="g-ebenen" role="group" aria-label="Auf der Karte zeigen">
+          {EBENEN.map((e) => (
+            <button key={e.id} type="button" aria-pressed={!ausgeblendet.includes(e.id)} style={{ '--f': e.farbe } as React.CSSProperties} onClick={() => schalte(e.id)}>
+              <span><Icon name={e.icon} /></span>{e.titel}
+            </button>
+          ))}
+        </div>
+      )}
       {!handy && !fensterOffen && !infoOffen && (
         <div className="g-stand"><div>$ {jobs}</div><small>{jobs === 1 ? 'Möglicher Job' : 'Mögliche Jobs'}</small></div>
       )}
@@ -520,7 +543,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
       )}
       {infoOffen && ort && (
         <PraxisInfo
-          praxis={ort} termine={jeOrt.get(ort.id)?.zeilen ?? []} mails={verlauf.length} route={route}
+          praxis={ort} termine={termine.filter((t) => ortVon(t, orte)?.id === ort.id).map((t) => mitDatum(t, heute))} mails={verlauf.length} route={route}
           wege={{ car: wege[wegKey('car', ab, zielVon(ort))], bike: wege[wegKey('bike', ab, zielVon(ort))] }}
           hatZuhause={!!ab} wegOk={wegOk} onWegErlauben={wegeErlauben} onZuhause={() => bearbeite(zuhause ?? { typ: 'zuhause', name: 'Zuhause' })}
           onRoute={(art) => void routeUmschalten(art)} onStatus={status} onMail={() => setHandy(true)} onBearbeiten={() => bearbeite(ort)}

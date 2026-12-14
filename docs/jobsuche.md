@@ -20,6 +20,7 @@ Stand: 14.12.2026. Entwurf: `docs/entwuerfe/gta-style.html`.
 - **Letzte 7 Tage:** Die Startansicht listet die Garmin-Aktivitäten und zeichnet ihre Strecken. Ohne GPS (Halle, Kraft) gibt es keine Linie. Ein Klick zoomt auf die Strecke.
 - **Hobbys:** laufende Projekte mit nächstem Schritt. Projekte mit Ort stehen beschriftet auf der Karte. Bearbeitet wird unter `/hobbys`.
 - **Welt:** Herausgezoomt erscheint ein Globus. 3D-Häuser gibt es nur im Raum München. Eigene Orte lassen sich weltweit per Adresse suchen, Praxen nur in Deutschland.
+- **Ein- und Ausblenden (nur Handy):** In der Übersicht stehen oben fünf Knöpfe: Termine, Sport (FitX, Sporttermine, Strecken), Jobs (Praxen), Freunde, Orte. Die Wahl bleibt auf dem Gerät gespeichert. Zuhause bleibt immer, ein Ort mit sichtbarem Termin auch. Als Sport zählt alles aus Garmin und dem Trainingsplan, jeder Termin im FitX oder mit einem Sportwort im Titel (`ebenen.ts`).
 - **Am Handy:** unten ein Griff, der das Menü aufzieht, darunter die Leiste mit „Start“. Klick auf einen Termin öffnet ihn zum Ändern.
 - **Termine** liegen im Google Kalender, nirgends sonst. Serien: täglich, Montag bis Freitag, jede oder alle zwei Wochen, monatlich. Änderungen gelten wahlweise für einen Termin oder die ganze Serie. „Wichtig“ macht den Punkt größer. Garmin- und Trainingsplan-Einträge sowie mehrtägige Termine sind nur lesbar.
 - **Anlegen und Ändern braucht `GOOGLE_SERVICE_ACCOUNT_KEY`.** Fehlt der Schlüssel (lokal ist das so), werden Termine nur gelesen, über `GOOGLE_CALENDAR_ICAL_URL`. Die Seite zeigt dann einen Hinweis.
@@ -46,6 +47,7 @@ Stand: 14.12.2026. Entwurf: `docs/entwuerfe/gta-style.html`.
 | `components/jobsuche/TerminFenster.tsx`, `woche.ts` | Termin anlegen und ändern, Zuordnung Termin → Ort |
 | `components/jobsuche/Quests.tsx`, `lib/quests.ts`, `app/api/quests/**` | Quests anzeigen, prüfen, speichern (Tabelle `quests`) |
 | `components/jobsuche/PraxisInfo.tsx` | Alle Infos einer Praxis zum Lesen |
+| `components/jobsuche/ebenen.ts` | Ebenen der Handy-Karte zum Ein- und Ausblenden |
 | `components/jobsuche/wege.ts` | Fahrzeiten und Routen (Auto, Fahrrad) |
 | `components/jobsuche/BewerbungFenster.tsx`, `Unterlagen.tsx` | Bewerbung an mehrere, hinterlegte Dateien |
 | `components/jobsuche/OrtFenster.tsx` | Ort anlegen, bearbeiten, löschen |

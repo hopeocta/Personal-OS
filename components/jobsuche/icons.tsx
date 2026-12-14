@@ -18,6 +18,7 @@ export const ICON = {
   uhr: '<path d="M10.2 3.500h3.600v7.600l5 3.600-2.100 3-6.500-4.700z"/>',
   blase: '<path d="M2 3h20v14H12l-6 5v-5H2z"/>',
   kacheln: '<path d="M2.500 2.500h8v8h-8zM13.500 2.500h8v8h-8zM2.500 13.500h8v8h-8zM13.500 13.500h8v8h-8z"/>',
+  person: '<path d="M12 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM2.5 22c0-5 4-8 9.500-8s9.500 3 9.500 8z"/>',
   plus: '<path d="M9.500 2h5v7.500H22v5h-7.500V22h-5v-7.500H2v-5h7.500z"/>',
 } as const
 export type IconName = keyof typeof ICON

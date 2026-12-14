@@ -9,6 +9,7 @@
 
 | Datum | Was |
 |---|---|
+| 14.12.2026 | **Handy-Karte: Ebenen ein- und ausblenden.** Oben fünf Knöpfe (Termine, Sport, Jobs, Freunde, Orte), die Wahl wird auf dem Gerät gespeichert. |
 | 14.12.2026 | **Freunde und Praxen aus Portal-Anfragen auf der Karte.** (1) Freunde haben ein rosa Feld mit Anfangsbuchstaben (Migration 0029). (2) Anfragen über das Portal der Zahnärztekammer legen die Praxis automatisch an, vorher stand nur die Kammer als unbekannter Absender im Postfach. (3) Praxen, die sich gemeldet haben, sind ein grüner Zahn und bleiben immer farbig. |
 | 14.12.2026 | **Karte ohne Tagesleiste, am PC und Handy.** Alle Termine der nächsten 2 Wochen stehen immer zusammen mit Datum auf der Karte. Sind es höchstens 2 Tage bis zum Termin, sitzt eine kleine Uhr am Symbol. Einzelne Tage wählt man im Kalender-Tab. |
 | 14.12.2026 | **Telegram: Termine mit Ort, Einkauf einzeln.** (1) Nennt man beim Termin einen Ort, steht er im Kalender. Ist er auf der Karte gespeichert (FitX, Praxis, eigener Ort), wird er verknüpft und der Termin steht dort, sonst am Zuhause mit dem Ort als Text. (2) „Milch, Eier“ ergibt zwei Artikel statt einem Block, die zwei alten Listen vom Juni sind aufgeteilt. (3) Die Handy-Startseite lädt Termine beim Zurückkehren neu. |
