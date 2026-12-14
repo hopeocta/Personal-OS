@@ -400,7 +400,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
     <div className={`gta g-voll${menue ? ' mit-menue' : ''}`}>
       <JobKarte
         orte={kartenOrte} sport={sportKarte} wahlId={ortId} neuIds={neuIds} termine={jeOrt} nurTermine={imTag || imHobby} dreiD={dreiD} route={route} setzen={setzen} zentrieren={zentrieren} rahmen={rahmen}
-        randOben={handyBreit ? 54 : 66}
+        randOben={handyBreit ? 0 : 66}
         randLinks={!handyBreit && menue ? 350 : 0}
         randUnten={!handyBreit ? 108 : menue ? 400 : 110}
         randRechts={breite > 1000 && (handy || fensterOffen || infoOffen) ? 470 : 0}
@@ -514,7 +514,8 @@ export function Jobsuche({ start }: { start: JobDaten }) {
         )}
       </section>
 
-      <WochenLeiste tage={tage} termine={termine} tag={imTag ? tag : null} laedt={!woche && !wocheFehler} onTag={waehleTag} />
+      {/* Am Handy stehen alle sieben Tage direkt auf der Karte. */}
+      {!handyBreit && <WochenLeiste tage={tage} termine={termine} tag={imTag ? tag : null} laedt={!woche && !wocheFehler} onTag={waehleTag} />}
 
       {!handy && !fensterOffen && !infoOffen && (
         <div className="g-tasten">

@@ -121,7 +121,6 @@
 .g-woche-liste{display:grid;gap:1px}
 .g-woche small{font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e4e3ee}
 .g-woche small.wichtig{color:var(--gelb)}.g-woche em{font-style:normal;font-weight:500}
-.g-woche-zahl{display:none}
 .g-termin time{flex:none;width:62px;font:400 19px/1 var(--kopf)}
 .g-termin .g-weg{color:var(--tuerkis);opacity:1}.g-termin.an .g-weg{color:inherit}
 .gta .g-pin.gross{width:48px;height:48px;border-width:4px;border-radius:13px;padding:6px;box-shadow:0 0 0 3px var(--gelb)}
@@ -232,8 +231,9 @@
   .g-oben{grid-template-columns:minmax(0,1fr);padding:0 16px}.g-oben nav{overflow-x:auto;gap:20px}.g-oben time,.g-oben>span{display:none}
 }
 @media(max-width:640px){
-  /* Karte: Tage oben, unten ein Griff, der das Menü aufzieht, darunter die Leiste */
+  /* Karte: unten ein Griff, der das Menü aufzieht, darunter die Leiste */
   .g-oben,.g-stand,.gta .g-tasten .nur-gross,.gta .g-tasten button:disabled,.g-tasten kbd{display:none}
+  .g-woche{display:none}
   .g-index,.g-index.zu{left:0;right:0;top:auto;bottom:var(--leiste);width:auto;flex-direction:column;background:rgba(38,36,62,.96)}
   .g-index:not(.zu){height:min(400px,54vh)}
   .gta .g-griff{flex:none;display:flex;align-items:baseline;gap:10px;width:100%;padding:13px 16px 9px;text-align:left;font:400 23px/1 var(--kopf);border-top:3px solid var(--pink)}
@@ -243,10 +243,7 @@
   .g-tasten,.g-index:not(.zu)~.g-tasten{right:12px;bottom:calc(var(--leiste) + 92px);gap:8px}.g-index:not(.zu)~.g-tasten{display:none}
   .gta .g-tasten button{-webkit-text-stroke:0;background:rgba(38,36,62,.92);padding:12px 13px 10px;font-size:18px}
   .mit-menue .g-popup{display:none}.g-schild{max-width:190px;font-size:12px}.g-schild span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.g-info{width:260px}
-  .g-woche,.mit-menue .g-woche{left:0;top:0;bottom:auto;height:54px}
-  .gta .g-woche button{align-items:center;padding:8px 2px;border-left:0}.g-woche b{font-size:17px;text-align:center}.g-woche-liste{display:none}
-  .g-woche-zahl{display:block;min-width:7px;height:7px;border-radius:50%;background:var(--tuerkis);font-size:0}.g-woche-zahl.wichtig{background:var(--gelb)}
-  .gta .maplibregl-ctrl-bottom-right,.gta .maplibregl-ctrl-bottom-left{bottom:calc(var(--leiste) + 48px)}.g-meldung{top:64px;width:max-content}.gta .g-feld select{font-size:16px}
+  .gta .maplibregl-ctrl-bottom-right,.gta .maplibregl-ctrl-bottom-left{bottom:calc(var(--leiste) + 48px)}.g-meldung{top:12px;width:max-content}.gta .g-feld select{font-size:16px}
   .g-handy{right:calc(50% - 168px);width:336px;bottom:var(--leiste);height:min(720px,calc(100dvh - var(--leiste) - 8px))}.g-fenster{right:12px;top:10px;bottom:calc(var(--leiste) + 10px)}
   .gta .g-feld input,.gta .g-feld textarea,.gta .g-tippen input,.gta .g-tippen textarea{font-size:16px}
 }

@@ -23,7 +23,6 @@ export function WochenLeiste({ tage, termine, tag, laedt, onTag }: {
               {liste.length > 3 && <small>+{liste.length - 2} weitere</small>}
               {laedt && !liste.length && <small>lädt…</small>}
             </span>
-            {liste.length > 0 && <span className={`g-woche-zahl${liste.some((x) => x.wichtig) ? ' wichtig' : ''}`}>{liste.length}</span>}
           </button>
         )
       })}

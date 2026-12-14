@@ -9,6 +9,7 @@
 
 | Datum | Was |
 |---|---|
+| 14.12.2026 | **Handy-Karte ohne Tagesleiste.** Alle Termine der nächsten 7 Tage stehen immer zusammen mit Datum auf der Karte. Am PC bleibt die Leiste unten. |
 | 14.12.2026 | **Telegram: Termine mit Ort, Einkauf einzeln.** (1) Nennt man beim Termin einen Ort, steht er im Kalender. Ist er auf der Karte gespeichert (FitX, Praxis, eigener Ort), wird er verknüpft und der Termin steht dort, sonst am Zuhause mit dem Ort als Text. (2) „Milch, Eier“ ergibt zwei Artikel statt einem Block, die zwei alten Listen vom Juni sind aufgeteilt. (3) Die Handy-Startseite lädt Termine beim Zurückkehren neu. |
 | 14.12.2026 | **Karte mit allen Terminen der nächsten 7 Tage, Handy-Version vereinfacht.** (1) Die Karte zeigt beim Öffnen alle Termine der Woche mit Datum an ihrem Ort, ohne passenden Ort am Zuhause, und zoomt so, dass alle im Bild sind. Ein Tag in der Leiste filtert, nochmal tippen zeigt wieder alle. (2) Am Handy gibt es überall dieselbe Leiste unten (Start, Karte, Erfassen, Hermes, Mehr). `/m` zeigt nur noch Termine, Tagesquests, Erholung, Kraft und Training, der Rest liegt in den Bereichen. Das Kartenmenü ist am Handy zu und öffnet sich über einen Griff. |
 | 14.12.2026 | **Krafttage in der Ampel.** Dienstag und Samstag sind feste Krafttage. Der Check schlägt dort Kraft plus leichtes Cardio vor, bei schwacher Erholung leichter. Hohe Ausdauerbelastung streicht nur das Cardio, Rot gibt es am Krafttag nur bei Krankheit. An den anderen Tagen berücksichtigt der Vorschlag die Krafttage und enthält keine Kraft. |
