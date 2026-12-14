@@ -3,7 +3,7 @@ import { supabaseAdmin } from '@/lib/supabaseAdmin'
 import { berlinDateKey } from '@/lib/berlinDate'
 import type { GarminActivity, SportArt, SportDaten, SportErfolg, SportFaehigkeit, TriathlonRace, Wochenquest } from '@/lib/types'
 
-type Aktivitaet = Pick<GarminActivity, 'activity_id' | 'date' | 'type' | 'name' | 'duration_min' | 'distance_km'>
+type Aktivitaet = Pick<GarminActivity, 'activity_id' | 'date' | 'type' | 'name' | 'duration_min' | 'distance_km'> & { avg_power: number | null; avg_hr: number | null }
 type Rennen = Pick<TriathlonRace, 'date' | 'garmin_activity_id' | 'swim_distance_km' | 'swim_duration_min' | 'bike_distance_km' | 'bike_duration_min' | 'run_distance_km' | 'run_duration_min'>
 /** Ein Teil einer Aktivität in genau einer Sportart. Ein Triathlon liefert drei davon. */
 type Teil = { tag: string; art: SportArt; min: number; km: number }
@@ -23,7 +23,7 @@ export async function alleAktivitaeten(): Promise<Aktivitaet[]> {
   for (let von = 0; ; von += 1000) {
     const { data, error } = await supabaseAdmin
       .from('garmin_activities')
-      .select('activity_id, date, type, name, duration_min, distance_km')
+      .select('activity_id, date, type, name, duration_min, distance_km, avg_power, avg_hr')
       .eq('user_id', 'me').order('date').order('id').range(von, von + 999)
     if (error) throw new Error(error.message)
     alle.push(...data)
@@ -158,6 +158,8 @@ export async function ladeSport(): Promise<SportDaten> {
     erfolge: erfolge(teile, rennen.data ?? []),
     wochenquests: wochenquests(teile, heute),
     ruhe: grund,
+    rad: aktivitaeten.flatMap((a) => (a.type === 'indoor_cycling' && a.avg_power && a.avg_hr && (a.duration_min ?? 0) >= 20
+      ? [{ tag: a.date, min: a.duration_min ?? 0, watt: a.avg_power, puls: a.avg_hr }] : [])),
     geplant: plan.data ?? [],
     // Mindestens acht, in vollen Wochen alle der letzten sieben Tage.
     letzte: aktivitaeten.filter((a, i) => i >= aktivitaeten.length - 8 || a.date > plusTage(heute, -7)).reverse().map((a) => ({

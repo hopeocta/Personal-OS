@@ -63,7 +63,20 @@
 .g-seite .g-fenster{position:fixed;top:82px}
 .g-seite .g-meldung{position:fixed}
 
-/* Bestwerte */
+/* Kraft und Verlauf */
+.g-kraft form{display:grid;gap:10px}
+.g-kraftzeile{display:grid;grid-template-columns:minmax(0,1fr) 78px 62px;gap:8px;align-items:center;color:#fff}
+.g-kraftzeile.kopf{font-size:12.5px;color:var(--matt);margin-bottom:-6px}
+.g-kraftzeile>span{font-size:14.5px;line-height:1.25;min-width:0;overflow-wrap:anywhere}
+.g-kraftzeile.kopf>span{font-size:inherit}
+.g-kraftzeile small{display:block;font-size:12px;color:var(--matt)}
+.gta .g-kraft h3,.gta .g-innen .g-kraft h3{font:400 20px/1 var(--kopf);margin:20px 0 4px}
+.g-verlauf{margin:8px 0}.g-verlauf p{font-size:13.5px}.g-verlauf b{font-weight:500}
+.g-verlauf svg{display:block;width:100%;height:auto;touch-action:pan-y;margin:6px 0 4px}
+.g-verlauf figcaption{display:flex;justify-content:space-between;font-size:12px;color:var(--matt)}
+.g-radform{display:grid;gap:8px}.g-radform b{font-weight:500}.g-radform summary{cursor:pointer;color:var(--tuerkis)}
+.gta .g-radform .g-erfolg{padding-left:0;padding-right:0}
+.g-erfolg span small{display:block}
 .g-bestwert{border-bottom:1px solid #ffffff17;padding-bottom:2px}
 .gta .g-bestwert>button{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;text-align:left;padding:10px 0}
 .gta .g-bestwert>button:hover{background:#ffffff14}
@@ -72,7 +85,7 @@
 .g-bestwert small{display:block;font:300 12.5px/1.35 var(--text);color:var(--matt);margin-top:3px}
 .gta .g-bestwert .g-erfolg,.gta .g-bestwert .g-quest-form{padding-left:0;padding-right:0}
 .g-werte{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
-.gta .g-innen .g-bestwert,.gta .g-innen .g-bestwert+.g-reihe{margin:0 10px}
+.gta .g-innen :is(.g-kraft,.g-radform){padding:0 10px}.gta .g-innen :is(.g-kraft,.g-radform)>h2{margin-left:0}
 
 /* Hobbys */
 .g-phasen{display:flex;gap:4px;margin:2px 0 0}

@@ -23,7 +23,7 @@ Plan in [konzept-karte.md](konzept-karte.md).
 - [ ] Stufe 6: Handy neu aufbauen (Heute, Karte, Plus, Einkauf, Mehr). Farben und Schrift sind schon umgestellt (14.12.2026)
 - [x] Garmin- und Kalender-API hinter dem Login (14.12.2026)
 - [ ] Athleten-Seiten (`/p`, `/api/p`) brauchen einen eigenen Zugang, bisher offen
-- [ ] Runna-Cron reparieren (GET statt POST, scheitert am Login)
+- [ ] Zurückgestellt (14.12.2026, Runna wird gerade nicht gebraucht): Runna-Cron reparieren (GET statt POST, scheitert am Login)
 - [ ] Stufe 7: Arbeit und Geld
 
 ### 🦷 Jobsuche (`/jobsuche`) im GTA-6-Stil — in Arbeit (Stand 14.12.2026)

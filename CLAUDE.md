@@ -154,7 +154,7 @@ quests               -- Missionen mit Schritten (Karte, Bereich Quests)
 garmin_strecken      -- GPS-Strecken je Aktivität (Karte, /sport)
 hobby_projekte       -- Hobbys: Musik, Foto, Anderes mit Phasen (ersetzt music_projects)
 rezepte              -- Rezepte, Zutaten gehen auf die Einkaufsliste (knowledge_entries, source einkauf)
-bestwerte            -- Bestwerte je Übung mit Verlauf (Karte, /sport, /m)
+bestwerte            -- Kraftwerte: je Übung und Tag Gewicht + Wiederholungen (Karte, /sport, /m), Zuordnung zu Garmin über das Datum
 gmail_auth           -- Gmail-Zugang, nur ueber scripts/gmail-login.mjs befuellt
 ```
 

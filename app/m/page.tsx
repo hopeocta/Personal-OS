@@ -1,6 +1,7 @@
 import { localDateKey } from '@/lib/dateUtils'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
-import { Bestwerte } from '@/components/gta/Bestwerte'
+import { Kraft } from '@/components/gta/Kraft'
+import { RadFormGeladen } from '@/components/gta/Verlauf'
 import { MCard } from '@/components/mobile/MCard'
 import { MSleepRing } from '@/components/mobile/MSleepRing'
 import { MLetztesTraining } from '@/components/mobile/MLetztesTraining'
@@ -94,10 +95,13 @@ export default async function MobileHeute() {
       </div>
 
       <MSleepRing sleep={sleep} bodyBattery={battery} />
+      <MCard label="Kraft">
+        <div className="gta" style={{ background: 'none' }}><Kraft ohneTitel /></div>
+      </MCard>
       <MLetztesTraining />
       <MNextTraining />
-      <MCard label="Bestwerte">
-        <div className="gta" style={{ background: 'none' }}><Bestwerte ohneTitel /></div>
+      <MCard label="Rad drinnen">
+        <div className="gta" style={{ background: 'none' }}><RadFormGeladen /></div>
       </MCard>
 
       <MCard label="Rückblick">

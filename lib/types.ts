@@ -412,6 +412,8 @@ export type SportDaten = {
   ruhe: string | null;
   geplant: Pick<TrainingPlanSession, 'id' | 'date' | 'title' | 'duration_min'>[];
   letzte: { id: number; tag: string; typ: string | null; name: string | null; min: number | null; km: number | null }[];
+  /** Indoor-Fahrten ab 20 Minuten mit Watt und Puls, älteste zuerst */
+  rad: { tag: string; min: number; watt: number; puls: number }[];
 };
 /** linie: [lng, lat] */
 export type SportStrecke = { id: number; tag: string; art: SportArt | null; linie: [number, number][] };
@@ -431,8 +433,10 @@ export type Quest = {
 };
 
 export const BESTWERT_EINHEITEN = ['kg', 'kg pro Seite', 'Wdh', 'Sek', 'Watt'] as const
-/** Ein Eintrag im Verlauf einer Übung. Angezeigt wird der höchste. */
+/** Eine Übung an einem Tag. */
 export type Bestwert = { id: string; uebung: string; wert: number; einheit: (typeof BESTWERT_EINHEITEN)[number]; wdh: number | null; datum: string };
+/** trainings: Krafttrainings von Garmin, Zuordnung über das Datum */
+export type KraftDaten = { werte: Bestwert[]; trainings: { tag: string; min: number | null; puls: number | null }[] };
 
 export type Hobby = 'musik' | 'foto' | 'sonstiges';
 /** Hobby-Projekt mit fünf Phasen (0 bis 4, 4 = fertig). */

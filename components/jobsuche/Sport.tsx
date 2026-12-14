@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import type { SportDaten } from '@/lib/types'
-import { Bestwerte } from '@/components/gta/Bestwerte'
+import { Kraft } from '@/components/gta/Kraft'
+import { RadForm } from '@/components/gta/Verlauf'
 import { api } from './daten'
 import { SPORT_FARBE, ZEITRAEUME, useSport, type Zeitraum, type useStrecken } from './sportDaten'
 
@@ -235,7 +236,8 @@ export function Sport({ strecken, zeitraum, wahl, onZeitraum, onWahl, onMeldung,
       {!sport && !fehler && <p className="g-matt">Sportdaten werden geladen…</p>}
       {sport && <Wochenquests daten={sport} />}
       {sport && <LevelListe daten={sport} />}
-      <Bestwerte />
+      <Kraft />
+      {sport && <RadForm rad={sport.rad} />}
       <StreckenWahl strecken={strecken} zeitraum={zeitraum} onZeitraum={(z) => { onWahl(null); onZeitraum(z) }} />
       {sport && <Aktivitaeten titel="Zuletzt" leer="Noch keine Aktivitäten von Garmin." liste={sport.letzte} strecken={strecken} wahl={wahl} onWahl={onWahl} />}
       {sport && sport.geplant.length > 0 && <Geplant daten={sport} />}
