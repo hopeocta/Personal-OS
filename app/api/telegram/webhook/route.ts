@@ -3,6 +3,7 @@ import Anthropic from '@anthropic-ai/sdk'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
 import { saveKnowledgeEntry, saveNoteEntry, savePlanEntry, type PlanSubfolder } from '@/lib/knowledge'
 import { createCalendarEvent } from '@/lib/googleCalendar'
+import { REGELN } from '@/lib/termine'
 import { einzelneArtikel } from '@/lib/einkauf'
 import { processGesundheitDoc, processVerwaltungDoc, type IncomingDoc, type DocKind } from '@/lib/documents'
 import { answerQuestion } from '@/lib/answer'
@@ -69,6 +70,7 @@ interface ParsedCalendarIntent {
   raw_date_phrase: string
   location: string | null
   saved_place: string | null
+  recurrence: string | null
 }
 
 type GespeicherterOrt = { id: string; name: string; typ: string; adresse: string | null }
@@ -343,7 +345,8 @@ ${orte.map((o) => `  - ${o}`).join('\n') || '  (keine)'}
   "confidence": "high" | "medium" | "low",
   "raw_date_phrase": string,
   "location": string | null,
-  "saved_place": string | null
+  "saved_place": string | null,
+  "recurrence": "taeglich" | "werktags" | "woechentlich" | "zweiwoechentlich" | "monatlich" | null
 }
 
 ## Regeln
@@ -352,7 +355,8 @@ ${orte.map((o) => `  - ${o}`).join('\n') || '  (keine)'}
 - start_datetime: ISO 8601 Berlin-Offset, morgens=08:00, mittags=12:00, abends=19:00, default=09:00
 - end_datetime / reminder_offset: nur wenn explizit genannt, sonst null
 - location: der genannte Ort (Name oder Adresse, ohne "im"/"bei"/"in der"), nur wenn explizit genannt, sonst null. Personen sind kein Ort, ihre Namen bleiben immer im title. Ausnahme: "bei <Name>", wenn der Name genau so unter "Gespeicherte Orte" steht, dann ist er auch location und saved_place. Der Ort gehört nicht in den title
-- saved_place: exakter Name aus "Gespeicherte Orte", wenn location eindeutig genau einen davon meint. Passen mehrere oder keiner, null`
+- saved_place: exakter Name aus "Gespeicherte Orte", wenn location eindeutig genau einen davon meint. Passen mehrere oder keiner, null
+- recurrence: nur wenn der Termin sich ausdrücklich wiederholt ("jeden Samstag", "samstags", "jede Woche" = woechentlich), sonst null. start_datetime ist dann der nächste passende Tag. Die Wiederholung gehört nicht in den title`
 }
 
 function formatDateTimeDE(isoString: string): { date: string; time: string } {
@@ -393,10 +397,18 @@ async function parseCalendarIntent(text: string, orte: GespeicherterOrt[]): Prom
   return JSON.parse(raw.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim()) as ParsedCalendarIntent
 }
 
+const SERIE: Record<keyof typeof REGELN, string> = {
+  taeglich: 'Jeden Tag', werktags: 'Montag bis Freitag', woechentlich: 'Jede Woche', zweiwoechentlich: 'Alle zwei Wochen', monatlich: 'Jeden Monat',
+}
+const serieVon = (parsed: ParsedCalendarIntent): keyof typeof REGELN | null =>
+  parsed.recurrence && Object.hasOwn(REGELN, parsed.recurrence) ? (parsed.recurrence as keyof typeof REGELN) : null
+
 function buildCalendarFeedback(parsed: ParsedCalendarIntent, ort: string | null): string {
   const start = formatDateTimeDE(parsed.start_datetime)
   let msg = `✅ *${parsed.title}*\n📅 ${start.date} um ${start.time} Uhr`
   if (parsed.end_datetime) msg += ` bis ${formatDateTimeDE(parsed.end_datetime).time} Uhr`
+  const serie = serieVon(parsed)
+  if (serie) msg += `\n🔁 ${SERIE[serie]}`
   if (ort) msg += `\n📍 ${ort.replace(/[*_`[\]]/g, ' ')}`
   if (parsed.reminder_offset !== null) {
     const label = parsed.reminder_offset >= 60 ? `${parsed.reminder_offset / 60}h` : `${parsed.reminder_offset}min`
@@ -604,7 +616,8 @@ async function routeByType(typeCode: TypeCode, text: string, chatId: number): Pr
         const parsed = await parseCalendarIntent(text, orte)
         if (parsed.action === 'CREATE') {
           const { ort, ortId, name } = ortFuerTermin(parsed, orte)
-          await createCalendarEvent({ title: parsed.title, startIso: parsed.start_datetime, endIso: parsed.end_datetime, reminderMinutes: parsed.reminder_offset, ort, ortId })
+          const serie = serieVon(parsed)
+          await createCalendarEvent({ regel: serie && REGELN[serie], title: parsed.title, startIso: parsed.start_datetime, endIso: parsed.end_datetime, reminderMinutes: parsed.reminder_offset, ort, ortId })
           await sendMessage(chatId, buildCalendarFeedback(parsed, name), { parse_mode: 'Markdown' })
         } else {
           await sendMessage(chatId, '❌ Konnte keinen Termin erkennen.')

@@ -12,7 +12,7 @@ const ZONE = 'Europe/Berlin'
 const TAG = /^\d{4}-\d{2}-\d{2}$/
 const ZEIT = /^([01]\d|2[0-3]):[0-5]\d$/
 
-const REGELN: Record<Exclude<Wiederholung, ''>, string> = {
+export const REGELN: Record<Exclude<Wiederholung, ''>, string> = {
   taeglich: 'FREQ=DAILY',
   werktags: 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR',
   woechentlich: 'FREQ=WEEKLY',

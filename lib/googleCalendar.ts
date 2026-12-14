@@ -16,6 +16,7 @@ export async function createCalendarEvent(params: {
   reminderMinutes: number | null
   ort?: string | null
   ortId?: string | null // Ort auf der Karte, wie in lib/termine.ts
+  regel?: string | null // Wiederholung, z. B. FREQ=WEEKLY
 }): Promise<void> {
   const auth = getAuth()
   const calendar = google.calendar({ version: 'v3', auth })
@@ -34,6 +35,7 @@ export async function createCalendarEvent(params: {
       ...(params.ortId ? { extendedProperties: { private: { ortId: params.ortId } } } : {}),
       start: { dateTime: params.startIso, timeZone: 'Europe/Berlin' },
       end: { dateTime: endIso, timeZone: 'Europe/Berlin' },
+      ...(params.regel ? { recurrence: [`RRULE:${params.regel}`] } : {}),
       reminders:
         params.reminderMinutes !== null
           ? {
