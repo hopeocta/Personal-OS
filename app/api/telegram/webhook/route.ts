@@ -3,6 +3,7 @@ import Anthropic from '@anthropic-ai/sdk'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
 import { saveKnowledgeEntry, saveNoteEntry, savePlanEntry, type PlanSubfolder } from '@/lib/knowledge'
 import { createCalendarEvent } from '@/lib/googleCalendar'
+import { einzelneArtikel } from '@/lib/einkauf'
 import { processGesundheitDoc, processVerwaltungDoc, type IncomingDoc, type DocKind } from '@/lib/documents'
 import { answerQuestion } from '@/lib/answer'
 import { appendToDailyLog, berlinNow } from '@/lib/obsidian'
@@ -66,7 +67,11 @@ interface ParsedCalendarIntent {
   reminder_offset: number | null
   confidence: 'high' | 'medium' | 'low'
   raw_date_phrase: string
+  location: string | null
+  saved_place: string | null
 }
+
+type GespeicherterOrt = { id: string; name: string; typ: string; adresse: string | null }
 
 // ── Telegram types ────────────────────────────────────────────────────────────
 
@@ -318,13 +323,15 @@ function getBerlinIso(date: Date): string {
   return `${localStr}${match?.[1] ?? '+'}${(match?.[2] ?? '2').padStart(2, '0')}:00`
 }
 
-function buildCalendarSystemPrompt(timestampIso: string, weekday: string): string {
+function buildCalendarSystemPrompt(timestampIso: string, weekday: string, orte: string[]): string {
   return `Du bist ein Kalender-Intent-Parser in einem deutschen Sprachassistenten.
 Deine einzige Aufgabe ist es, strukturierte Kalender-Daten aus natürlichsprachlicher Eingabe zu extrahieren und strikt JSON zurückzugeben.
 
 ## Aktueller Kontext
 - Aktuelle lokale Zeit (Berlin, Europe/Berlin): ${timestampIso}
 - Aktueller Wochentag: ${weekday}
+- Gespeicherte Orte:
+${orte.map((o) => `  - ${o}`).join('\n') || '  (keine)'}
 
 ## Ausgabe-Schema — NUR dieses JSON zurückgeben
 {
@@ -334,14 +341,18 @@ Deine einzige Aufgabe ist es, strukturierte Kalender-Daten aus natürlichsprachl
   "end_datetime": string | null,
   "reminder_offset": number | null,
   "confidence": "high" | "medium" | "low",
-  "raw_date_phrase": string
+  "raw_date_phrase": string,
+  "location": string | null,
+  "saved_place": string | null
 }
 
 ## Regeln
 - CREATE: Termin hinzufügen/erstellen/blocken
 - title: max 60 Zeichen, Füllwörter entfernen
 - start_datetime: ISO 8601 Berlin-Offset, morgens=08:00, mittags=12:00, abends=19:00, default=09:00
-- end_datetime / reminder_offset: nur wenn explizit genannt, sonst null`
+- end_datetime / reminder_offset: nur wenn explizit genannt, sonst null
+- location: der genannte Ort (Name oder Adresse, ohne "im"/"bei"/"in der"), nur wenn explizit genannt, sonst null. Personen sind kein Ort, ihre Namen bleiben immer im title. Der Ort gehört nicht in den title
+- saved_place: exakter Name aus "Gespeicherte Orte", wenn location eindeutig genau einen davon meint. Passen mehrere oder keiner, null`
 }
 
 function formatDateTimeDE(isoString: string): { date: string; time: string } {
@@ -352,22 +363,41 @@ function formatDateTimeDE(isoString: string): { date: string; time: string } {
   }
 }
 
-async function parseCalendarIntent(text: string): Promise<ParsedCalendarIntent> {
+const einzeilig = (s: string) => s.replace(/\s+/g, ' ').trim()
+
+/** Orte von der Karte. Ohne sie wird der Termin trotzdem angelegt, dann nur mit dem genannten Text. */
+async function ladeOrte(): Promise<GespeicherterOrt[]> {
+  const { data, error } = await supabaseAdmin.from('jobsuche_orte').select('id, name, typ, adresse')
+  if (error) console.error('[telegram] orte fetch:', error)
+  return (data ?? []) as GespeicherterOrt[]
+}
+
+/** Ort für den Kalender. Von Zuhause geht nur das Wort hinein, nicht die Adresse. */
+function ortFuerTermin(parsed: ParsedCalendarIntent, orte: GespeicherterOrt[]): { ort: string | null; ortId: string | null; name: string | null } {
+  const gesucht = parsed.saved_place ? einzeilig(parsed.saved_place) : null
+  const o = gesucht ? orte.find((x) => einzeilig(x.name) === gesucht) : undefined
+  if (!o) return { ort: parsed.location ?? null, ortId: null, name: parsed.location ?? null }
+  const name = einzeilig(o.name)
+  return { ort: o.typ === 'zuhause' ? 'Zuhause' : o.adresse ? `${name}, ${o.adresse}` : name, ortId: o.id, name }
+}
+
+async function parseCalendarIntent(text: string, orte: GespeicherterOrt[]): Promise<ParsedCalendarIntent> {
   const now = new Date()
   const message = await anthropic.messages.create({
     model: 'claude-haiku-4-5-20251001',
     max_tokens: 512,
-    system: buildCalendarSystemPrompt(getBerlinIso(now), now.toLocaleDateString('de-DE', { weekday: 'long', timeZone: 'Europe/Berlin' })),
+    system: buildCalendarSystemPrompt(getBerlinIso(now), now.toLocaleDateString('de-DE', { weekday: 'long', timeZone: 'Europe/Berlin' }), orte.map((o) => einzeilig(o.name))),
     messages: [{ role: 'user', content: text }],
   })
   const raw = message.content[0].type === 'text' ? message.content[0].text : '{}'
   return JSON.parse(raw.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim()) as ParsedCalendarIntent
 }
 
-function buildCalendarFeedback(parsed: ParsedCalendarIntent): string {
+function buildCalendarFeedback(parsed: ParsedCalendarIntent, ort: string | null): string {
   const start = formatDateTimeDE(parsed.start_datetime)
   let msg = `✅ *${parsed.title}*\n📅 ${start.date} um ${start.time} Uhr`
   if (parsed.end_datetime) msg += ` bis ${formatDateTimeDE(parsed.end_datetime).time} Uhr`
+  if (ort) msg += `\n📍 ${ort.replace(/[*_`[\]]/g, ' ')}`
   if (parsed.reminder_offset !== null) {
     const label = parsed.reminder_offset >= 60 ? `${parsed.reminder_offset / 60}h` : `${parsed.reminder_offset}min`
     msg += `\n🔔 Erinnerung ${label} vorher`
@@ -549,20 +579,33 @@ async function routeByType(typeCode: TypeCode, text: string, chatId: number): Pr
       break
     }
     case 'EK': {
-      const { error } = await supabaseAdmin.from('knowledge_entries').insert({ raw_text: text, category: 'Einkauf', summary: text.slice(0, 80), tags: ['einkauf'], source: 'einkauf', user_id: 'me' })
-      if (error) console.error('[telegram] einkauf insert:', error)
+      // Jeder Artikel bekommt einen eigenen Eintrag, sonst lässt er sich nicht einzeln abhaken.
+      const da = new Set((await getShoppingItems()).map((i) => i.raw_text.trim().toLowerCase()))
+      const neu = einzelneArtikel(text).filter((a) => !da.has(a.toLowerCase()))
+      if (neu.length > 0) {
+        const { error } = await supabaseAdmin.from('knowledge_entries').insert(neu.map((a) => ({ raw_text: a, category: 'Einkauf', summary: a.slice(0, 80), tags: ['einkauf'], source: 'einkauf', user_id: 'me' })))
+        if (error) {
+          console.error('[telegram] einkauf insert:', error)
+          await sendMessage(chatId, '❌ Konnte die Einkaufsliste nicht speichern.')
+          break
+        }
+      }
       const allItems = await getShoppingItems()
       void updateObsidianShoppingList(allItems)
-      await sendMessage(chatId, `🛒 "${text}" zur Einkaufsliste hinzugefügt (${allItems.length} Artikel gesamt)`)
+      await sendMessage(chatId, neu.length > 0
+        ? `🛒 Auf der Einkaufsliste: ${neu.join(', ')} (${allItems.length} Artikel gesamt)\nMit /liste einzeln abhaken.`
+        : '🛒 Steht schon alles auf der Liste.')
       break
     }
     case 'KA': {
       await sendMessage(chatId, '📅 Analysiere Termin...')
       try {
-        const parsed = await parseCalendarIntent(text)
+        const orte = await ladeOrte()
+        const parsed = await parseCalendarIntent(text, orte)
         if (parsed.action === 'CREATE') {
-          await createCalendarEvent({ title: parsed.title, startIso: parsed.start_datetime, endIso: parsed.end_datetime, reminderMinutes: parsed.reminder_offset })
-          await sendMessage(chatId, buildCalendarFeedback(parsed), { parse_mode: 'Markdown' })
+          const { ort, ortId, name } = ortFuerTermin(parsed, orte)
+          await createCalendarEvent({ title: parsed.title, startIso: parsed.start_datetime, endIso: parsed.end_datetime, reminderMinutes: parsed.reminder_offset, ort, ortId })
+          await sendMessage(chatId, buildCalendarFeedback(parsed, name), { parse_mode: 'Markdown' })
         } else {
           await sendMessage(chatId, '❌ Konnte keinen Termin erkennen.')
         }

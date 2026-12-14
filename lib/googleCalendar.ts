@@ -14,6 +14,8 @@ export async function createCalendarEvent(params: {
   startIso: string
   endIso: string | null
   reminderMinutes: number | null
+  ort?: string | null
+  ortId?: string | null // Ort auf der Karte, wie in lib/termine.ts
 }): Promise<void> {
   const auth = getAuth()
   const calendar = google.calendar({ version: 'v3', auth })
@@ -28,6 +30,8 @@ export async function createCalendarEvent(params: {
     calendarId,
     requestBody: {
       summary: params.title,
+      ...(params.ort ? { location: params.ort } : {}),
+      ...(params.ortId ? { extendedProperties: { private: { ortId: params.ortId } } } : {}),
       start: { dateTime: params.startIso, timeZone: 'Europe/Berlin' },
       end: { dateTime: endIso, timeZone: 'Europe/Berlin' },
       reminders:

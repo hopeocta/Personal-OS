@@ -5,6 +5,7 @@ import { Seite } from '@/components/gta/Rahmen'
 import { api } from '@/components/jobsuche/daten'
 import { NutritionCard } from '@/components/dashboard/NutritionCard'
 import { localDateKey } from '@/lib/dateUtils'
+import { einzelneArtikel } from '@/lib/einkauf'
 import type { Einkauf, Rezept } from '@/lib/types'
 
 type Entwurf = { id: string | null; titel: string; zutaten: string; zubereitung: string; portionen: string; link: string }
@@ -121,7 +122,7 @@ export function KochenSeite() {
         <div className="g-stapel">
           <section className="g-kasten" style={{ '--f': '#8be3a0' } as React.CSSProperties}>
             <h2>Einkaufsliste {liste && <span>{liste.length}</span>}</h2>
-            <form className="g-reihe" onSubmit={(e) => { e.preventDefault(); void einkaufen([artikel]).then((ok) => { if (ok) setArtikel('') }) }}>
+            <form className="g-reihe" onSubmit={(e) => { e.preventDefault(); void einkaufen(einzelneArtikel(artikel)).then((ok) => { if (ok) setArtikel('') }) }}>
               <label className="g-feld" style={{ flex: '1 1 140px' }}>Artikel<input required value={artikel} onChange={(e) => setArtikel(e.target.value)} /></label>
               <button className="g-knopf" style={{ alignSelf: 'flex-end' }} disabled={laeuft}>Dazu</button>
             </form>

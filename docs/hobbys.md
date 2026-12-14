@@ -42,7 +42,7 @@ Die Vorschläge je Phase stehen in `components/hobbys/daten.ts` und lassen sich 
 
 **Kochen**
 - *Rezept sammeln:* Name, Zutaten (eine pro Zeile), Link.
-- *Einkaufen:* „Auf die Einkaufsliste“ schreibt die Zutaten auf dieselbe Liste, die der Telegram-Bot mit `/liste` zeigt. Was schon daraufsteht, kommt nicht doppelt dazu.
+- *Einkaufen:* „Auf die Einkaufsliste“ schreibt die Zutaten auf dieselbe Liste, die der Telegram-Bot mit `/liste` zeigt. Was schon daraufsteht, kommt nicht doppelt dazu. Mehrere Artikel mit Komma oder in mehreren Zeilen werden einzeln eingetragen, hier und im Bot (`lib/einkauf.ts`). Antippen hakt einen Artikel ab und löscht ihn von der Liste.
 - *Gekocht:* Knopf drücken, Bewertung geben. So siehst du, was sich lohnt.
 
 **Anderes:** alles mit Anfang und Ende, zum Beispiel ein Regal bauen oder eine Reise planen.
