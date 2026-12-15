@@ -94,7 +94,7 @@ export function OrtFenster({ start, versteckt, onAendern, onSetzen, onFertig, on
         <h2>{e.id ? e.name || 'Bearbeiten' : praxis ? 'Neue Praxis' : e.typ === 'zuhause' ? 'Zuhause' : e.typ === 'ort' ? 'Neuer Ort' : e.typ === 'freund' ? 'Neuer Freund' : e.typ === 'markt' ? 'Neuer Supermarkt' : 'Neues FitX'}</h2>
         <button type="button" className="g-zu" onClick={onZu} aria-label="Fenster schließen">×</button>
       </header>
-      <fieldset className="g-fenster-inhalt" disabled={laedt === 'recherche'}>
+      <div className="g-fenster-inhalt"><fieldset className="g-sperre" disabled={laedt === 'recherche'}>
         {feld('name', 'Name', { required: true, autoFocus: true })}
         {(e.typ === 'ort' || e.typ === 'freund' || e.typ === 'markt') && (
           <fieldset className="g-status">
@@ -160,7 +160,7 @@ export function OrtFenster({ start, versteckt, onAendern, onSetzen, onFertig, on
           </>
         )}
         {fehler && !praxis && <p className="g-fehler" role="alert">{fehler}</p>}
-      </fieldset>
+      </fieldset></div>
       <footer>
         {e.id && (
           <button type="button" className="g-knopf rot" onClick={loeschen} disabled={laedt !== ''}>

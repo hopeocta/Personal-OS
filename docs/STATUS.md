@@ -9,6 +9,7 @@
 
 | Datum | Was |
 |---|---|
+| 15.12.2026 | **Fix Senden-Knopf am Handy:** Das scrollbare Feld in den Fenstern (Bewerbung, Ort) war ein `fieldset`, das Safari nicht schrumpfen lässt. Jetzt Wrapper `div.g-fenster-inhalt` mit `fieldset.g-sperre` (display: contents), Fenster mit overflow hidden. In Chrome-Handyansicht geprüft, auf dem iPhone noch nicht. Außerdem: Bewerbungsvorlage überarbeitet (in der Datenbank), Praxis Dr. Oberschelp angelegt (Mail vom 8.12. verknüpft). |
 | 15.12.2026 | **Infokarten auf der Karte + See.** FitX-Karte zeigt „Hier trainierst du“, Zähler der Krafteinheiten diese Woche (alle FitX zusammen, Ziel 2, aus der Wochenquest Krafttraining) und letztes Training. Freunde zeigen ihre Notizen als kurze Beschreibung (noch leer, im Ortsfenster unter Notizen eintragen). Neuer Typ `see` (Migration 0031, angewendet): Karlsfelder See mit Wellen-Symbol. Tageswuests und ZBV bewusst weggelassen. Offen: Praxis-Karte im neuen Format, Supermarkt-Einkaufsliste an der Karte. |
 | 14.12.2026 | **Freie Kartenansicht am Handy:** Tipp auf die Karte blendet Schilder, Kästen und obere Knöpfe aus, die Icon-Leiste bleibt unten stehen. Offen (erst planen): Infos je Icon mit Gym-Zähler pro Woche (alle FitX zusammen), Ideen für andere Icons, See auf der Karte markieren (welcher See: nachfragen, vermutlich Karlsfelder See). |
 | 14.12.2026 | **Praxis-E-Mails ergänzt:** 10 Adressen von den Websites der Praxen gelesen (Websuche, ohne eigenen API-Schlüssel) und in `jobsuche_orte` eingetragen, jetzt 37 von 40. |

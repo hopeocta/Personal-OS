@@ -70,7 +70,7 @@ export function BewerbungFenster({ praxen, gmail, vorlage, unterlagen, onVorlage
         <h2>Bewerbung schreiben</h2>
         <button type="button" className="g-zu" onClick={onZu} disabled={sendet} aria-label="Fenster schließen">×</button>
       </header>
-      <fieldset className="g-fenster-inhalt" disabled={sendet}>
+      <div className="g-fenster-inhalt"><fieldset className="g-sperre" disabled={sendet}>
         <label className="g-feld">
           Betreff
           <input required maxLength={300} value={vorlage.betreff} onChange={(e) => aendern({ ...vorlage, betreff: e.target.value })} onBlur={() => void speichern()} />
@@ -112,7 +112,7 @@ export function BewerbungFenster({ praxen, gmail, vorlage, unterlagen, onVorlage
             </details>
           )}
         </section>
-      </fieldset>
+      </fieldset></div>
       <div className="g-fuss-text">
         {!gmail && <p className="g-fehler">Gmail ist noch nicht verbunden.</p>}
         {fehler && <p className="g-fehler" role="alert">{fehler}</p>}
