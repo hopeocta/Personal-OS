@@ -324,4 +324,4 @@ Unique-Constraint + Deduplizierung (`front` + `deck_id`), bidirektional IT↔DE,
 - **6** Korrelations-Block auf `/analyse` (numerische r-Werte ergänzen Claude-Text).
 - **7** Enable Banking OAuth — automatischer Revolut-Sync (Production/Restricted). Re-Auth alle ~90 Tage manuell (ngrok + `setup_oauth.py`).
 
-- [ ] Minijob-Karte: 7 Spezialpraxen ohne eigene Website nachtragen (Websites/E-Mails von Hand oder über Google Maps finden), Umkreis München Nord und Olching/Gröbenzell gezielter absuchen.
+- [ ] Minijob-Karte: Karoglan, proBite und Steinborn/Doyé (Kieferorthopädie, Dachau) haben keine E-Mail/Website, bei Karoglan fehlt auch das Telefon; Umkreis München Nord und Olching/Gröbenzell gezielter absuchen. Nicht aufgenommen (keine belegte Zusatzqualifikation): Wachter, KOKO, Ender.

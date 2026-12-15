@@ -42,6 +42,8 @@ export function MailHandy({ praxis, mails, praxen, gmail, vorlage, unterlagen, o
   // Beim ersten Kontakt sind alle Unterlagen angehakt, bei Antworten keine.
   const [hinterlegt, setHinterlegt] = useState(() => (letzte || leer ? [] : (unterlagen ?? []).map((u) => u.name)))
   const [dateien, setDateien] = useState<File[]>([])
+  // Auch wenn die Praxis schon geschrieben hat, lässt sich eine neue Bewerbung an ihre eigene Adresse schreiben statt einer Antwort.
+  const [neu, setNeu] = useState(false)
   const [laedt, setLaedt] = useState(false)
   const [fehler, setFehler] = useState('')
   const ende = useRef<HTMLDivElement>(null)
@@ -53,11 +55,12 @@ export function MailHandy({ praxis, mails, praxen, gmail, vorlage, unterlagen, o
     if (dateien.reduce((s, d) => s + d.size, 0) > 2_900_000) return setFehler('Anhänge sind zusammen größer als 2,9 MB')
     setLaedt(true)
     const anhaenge = await Promise.all(dateien.map(async (d) => ({ name: d.name, typ: d.type, base64: await alsBase64(d) })))
-    const r = await api('/api/jobs/mail', 'POST', { an, betreff, text, anhaenge, unterlagen: hinterlegt, praxis_id: praxis?.id ?? null, antwort_auf: letzte?.id ?? null })
+    const r = await api('/api/jobs/mail', 'POST', { an, betreff, text, anhaenge, unterlagen: hinterlegt, praxis_id: praxis?.id ?? null, antwort_auf: neu ? null : letzte?.id ?? null })
     if (!r.ok) { setLaedt(false); return setFehler(r.fehler) }
     setText('')
     setDateien([])
     setHinterlegt([])
+    setNeu(false)
     await onNeuLaden()
     setLaedt(false)
   }
@@ -123,15 +126,26 @@ export function MailHandy({ praxis, mails, praxen, gmail, vorlage, unterlagen, o
         </div>
       ) : (
         <form className="g-tippen" onSubmit={senden}>
+          {letzte && praxis?.email && (
+            <button type="button" className="g-anhang" onClick={() => {
+              const wird = !neu
+              setNeu(wird)
+              setBetreff(wird ? (leer ? '' : vorlage.betreff) : `Re: ${(letzte.betreff ?? '').replace(/^(re|aw):\s*/i, '')}`)
+              setText(wird && !leer ? vorlage.text : '')
+              setHinterlegt(wird && !leer ? (unterlagen ?? []).map((u) => u.name) : [])
+            }}>
+              {neu ? 'Stattdessen als Antwort schreiben' : `Neue Bewerbung an ${praxis.email} schreiben`}
+            </button>
+          )}
           <input aria-label="Betreff" value={betreff} onChange={(e) => setBetreff(e.target.value)} required />
-          <textarea aria-label="Nachricht" className={letzte ? '' : 'lang'} placeholder="E-Mail schreiben" value={text} onChange={(e) => setText(e.target.value)} required />
+          <textarea aria-label="Nachricht" className={letzte && !neu ? '' : 'lang'} placeholder="E-Mail schreiben" value={text} onChange={(e) => setText(e.target.value)} required />
           <Unterlagen liste={unterlagen} gewaehlt={hinterlegt} onGewaehlt={setHinterlegt} onNeuLaden={onNeuLaden} />
           <label className="g-anhang">
             {dateien.length ? dateien.map((d) => d.name).join(', ') : 'Andere Datei anhängen'}
             <input type="file" multiple onChange={(e) => setDateien([...(e.target.files ?? [])])} />
           </label>
           {fehler && <p className="g-fehler" role="alert">{fehler}</p>}
-          <button className="g-senden" disabled={laedt}>{laedt ? 'Wird gesendet…' : letzte ? 'Antwort senden' : 'Bewerbung senden'}</button>
+          <button className="g-senden" disabled={laedt}>{laedt ? 'Wird gesendet…' : letzte && !neu ? 'Antwort senden' : 'Bewerbung senden'}</button>
         </form>
       )}
     </aside>
