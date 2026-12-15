@@ -66,7 +66,10 @@ const STIL = {
   ],
 } as unknown as StyleSpecification
 
-function infokarte(o: JobOrt, farbe: string, termine: OrtTermine | undefined): HTMLElement {
+/** Krafteinheiten dieser Woche (alle FitX zusammen), aus den Garmin-Daten */
+export type GymStand = { stand: number; ziel: number; zuletzt: string | null }
+
+function infokarte(o: JobOrt, farbe: string, termine: OrtTermine | undefined, gym: GymStand | null): HTMLElement {
   const el = (tag: string, text: string | null, klasse = '') => {
     const e = document.createElement(tag)
     e.className = klasse
@@ -82,6 +85,20 @@ function infokarte(o: JobOrt, farbe: string, termine: OrtTermine | undefined): H
   ic.innerHTML = zeichen(a)
   kopf.append(ic, el('h3', o.name))
   box.append(kopf)
+  if (o.typ === 'fitx') {
+    box.append(el('p', 'Hier trainierst du.'))
+    if (gym) {
+      const fertig = gym.stand >= gym.ziel
+      box.append(el('p', `Diese Woche: ${gym.stand} von ${gym.ziel} Einheiten${fertig ? ' ✓' : ''}`, 'g-info-zaehler'))
+      const balken = el('span', null, 'g-info-balken')
+      const fuell = el('i', null)
+      fuell.style.width = `${Math.min(100, Math.round((gym.stand / gym.ziel) * 100))}%`
+      balken.append(fuell)
+      box.append(balken)
+      if (gym.zuletzt) box.append(el('p', `Zuletzt trainiert: ${new Date(`${gym.zuletzt}T12:00`).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' })}`))
+    }
+  }
+  if (o.typ === 'freund' && o.notizen) box.append(el('p', o.notizen.length > 140 ? `${o.notizen.slice(0, 137)}…` : o.notizen))
   for (const z of termine?.zeilen ?? []) box.append(el('p', z, 'g-info-termin'))
   if (o.adresse) box.append(el('p', o.adresse))
   return box
@@ -92,7 +109,7 @@ const ZEILEN = 7
 
 const ruhig = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dreiD, route, randOben = 66, randLinks, randRechts, randUnten, setzen, zentrieren, rahmen = '', onWahl, onSetzen, onLeer }: {
+export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dreiD, route, randOben = 66, randLinks, randRechts, randUnten, setzen, zentrieren, rahmen = '', onWahl, onSetzen, onLeer, gym = null }: {
   orte: JobOrt[]
   /** Strecken (Heute, Sport) und entdecktes Gebiet (Sport) */
   sport: SportKarte
@@ -117,6 +134,7 @@ export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dre
   onSetzen: (p: Punkt) => void
   /** Tipp auf die freie Karte */
   onLeer: () => void
+  gym?: GymStand | null
 }) {
   const box = useRef<HTMLDivElement>(null)
   const karte = useRef<maplibregl.Map | null>(null)
@@ -172,9 +190,9 @@ export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dre
       const tt = termine.get(o.id)
       // Zuhause, Freunde, Supermärkte und Praxen, die sich gemeldet haben, bleiben immer farbig.
       const wach = o.typ === 'zuhause' || o.typ === 'freund' || (o.typ === 'praxis' && (o.status === 'Pending' || o.status === 'Angebot'))
-      const blass = nurTermine && termine.size > 0 && !tt && !an && !wach && o.typ !== 'markt'
+      const blass = nurTermine && termine.size > 0 && !tt && !an && !wach && o.typ !== 'markt' && o.typ !== 'see'
       const b = document.createElement('button')
-      b.className = `g-pin${o.typ === 'praxis' ? ' rund' : o.typ === 'fitx' || o.typ === 'markt' ? ' klein' : ''}${an ? ' an' : ''}${tt?.wichtig ? ' gross' : ''}${blass ? ' blass' : ''}`
+      b.className = `g-pin${o.typ === 'praxis' ? ' rund' : o.typ === 'fitx' || o.typ === 'markt' || o.typ === 'see' ? ' klein' : ''}${an ? ' an' : ''}${tt?.wichtig ? ' gross' : ''}${blass ? ' blass' : ''}`
       b.style.cssText = `--f:${a.f};--i:${a.i};z-index:${an ? 5 : tt?.bald ? 4 : tt ? 3 : blass ? 0 : wach || o.typ === 'praxis' ? 2 : 1}`
       b.innerHTML = zeichen(a)
       b.title = o.name
@@ -211,13 +229,13 @@ export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dre
         entfernen.push(
           new maplibregl.Popup({ closeButton: false, closeOnClick: false, anchor: daneben ? 'left' : 'bottom', offset: daneben ? [34, 0] : [0, -34], className: 'g-popup', focusAfterOpen: false })
             .setLngLat([o.lng, o.lat])
-            .setDOMContent(infokarte(o, a.f === '#1b1a2b' ? a.i : a.f, tt))
+            .setDOMContent(infokarte(o, a.f === '#1b1a2b' ? a.i : a.f, tt, gym))
             .addTo(m),
         )
       }
     }
     return () => entfernen.forEach((e) => e.remove())
-  }, [bereit, orte, wahlId, neuIds, termine, nurTermine, route, setzen, randLinks, randRechts])
+  }, [bereit, orte, wahlId, neuIds, termine, nurTermine, route, setzen, randLinks, randRechts, gym])
 
   const ziel = orte.find((o) => o.id === wahlId)
   const [zLat, zLng] = [ziel?.lat ?? null, ziel?.lng ?? null]

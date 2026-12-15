@@ -16,7 +16,7 @@ import { PraxisInfo } from './PraxisInfo'
 import { Erholung } from './Erholung'
 import { Quests } from './Quests'
 import { LetzteWoche, seitTagen, Sport } from './Sport'
-import { abTag, useStrecken, type SportKarte, type Zeitraum } from './sportDaten'
+import { abTag, useSport, useStrecken, type SportKarte, type Zeitraum } from './sportDaten'
 import { Tagesquests } from './Tagesquests'
 import { TerminFenster } from './TerminFenster'
 import { amTag, ausTermin, istBald, langerTag, mitDatum, naechsteTage, neuerTermin, ortVon, zeitMinus, type OrtTermine, type TerminEntwurf } from './woche'
@@ -133,6 +133,12 @@ export function Jobsuche({ start }: { start: JobDaten }) {
   // Die Startansicht zeigt die Strecken der letzten sieben Tage, „Sport“ alle.
   const [vorWoche] = useState(() => seitTagen(6))
   const wochenStrecken = useStrecken(imTag, vorWoche)
+  const { sport: sportStand } = useSport(true)
+  const gym = useMemo(() => {
+    const q = sportStand?.wochenquests.find((x) => x.titel === 'Krafttraining')
+    if (!sportStand || !q) return null
+    return { stand: q.stand, ziel: q.ziel, zuletzt: sportStand.letzte.find((a) => a.typ === 'strength_training')?.tag ?? null }
+  }, [sportStand])
   const [geo, wochenGeo] = [strecken.geo, wochenStrecken.geo]
   const sportKarte = useMemo<SportKarte>(() => {
     if (imTag) return !aus.has('sport') && wochenGeo && { linien: wochenGeo.linien, gebiet: LEER, ab: '', wahl: strecke } || null
@@ -421,6 +427,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
         onWahl={(id) => (id === ortId && ort?.typ !== 'praxis' ? (setOrtId(null), setRoute(null)) : waehle(id))}
         onSetzen={(p) => { setEntwurf((e) => e && { ...e, ...p }); setSetzen(false) }}
         onLeer={tippKarte}
+        gym={gym}
       />
 
       <Kopf />

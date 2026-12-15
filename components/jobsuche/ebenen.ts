@@ -10,7 +10,7 @@ export const EBENEN: { id: Ebene; titel: string; icon: IconName; farbe: string }
   { id: 'freunde', titel: 'Freunde', icon: 'person', farbe: '#f27ba5' },
   { id: 'orte', titel: 'Orte', icon: 'nadel', farbe: '#f7a56b' },
 ]
-const VON_TYP: Record<JobOrt['typ'], Ebene | null> = { zuhause: null, fitx: 'sport', praxis: 'jobs', freund: 'freunde', ort: 'orte', markt: 'orte' }
+const VON_TYP: Record<JobOrt['typ'], Ebene | null> = { zuhause: null, fitx: 'sport', praxis: 'jobs', freund: 'freunde', ort: 'orte', markt: 'orte', see: 'orte' }
 export const ebeneVon = (o: JobOrt) => VON_TYP[o.typ]
 
 const SPORT = /\b(gym|fitx|fitness|kraft|krafttraining|training|workout|lauf|laufen|lauftraining|joggen|rad|radfahren|radtour|rennrad|schwimmen|schwimmtraining|triathlon|yoga|bouldern|klettern|tennis)\b/i

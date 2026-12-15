@@ -80,3 +80,5 @@ Die Kopfzeile mit den Tabs liegt für Karte und alle Bereiche in `components/gta
 1. Gmail verbinden, im Projektordner: `node scripts/gmail-login.mjs`. Im Browser das private Konto wählen, über das die Bewerbungen laufen. Solange die Google-App im Status „Test“ ist, muss das alle 7 Tage wiederholt werden.
 2. Praxen importieren: Takeout-Export aus dem Konto mit den markierten Praxen, siehe Anleitung im Import-Fenster. Aus einem großen Export reichen die Ordner `Gespeichert` und `Maps (Meine Orte)`.
 3. Zuhause eintragen: Menüpunkt „Persönlich“.
+
+**See:** Typ `see`, hellblaues Feld mit Wellen, in der Ebene „Orte“. **Infokarten:** FitX mit Wochenzähler, Freunde mit Notiz-Beschreibung.
