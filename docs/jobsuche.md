@@ -82,3 +82,7 @@ Die Kopfzeile mit den Tabs liegt für Karte und alle Bereiche in `components/gta
 3. Zuhause eintragen: Menüpunkt „Persönlich“.
 
 **See:** Typ `see`, hellblaues Feld mit Wellen, in der Ebene „Orte“. **Infokarten:** FitX mit Wochenzähler, Freunde mit Notiz-Beschreibung.
+
+## Minijob-Ebene
+
+Typ `minijob` in `jobsuche_orte` (Migration 0032). Pins: grüne Blase, „MJ“, $-Plakette (`.g-pin.mj`, `.g-ic.mj`). Eigene Ebene „Minijob“ (`ebenen.ts`). Verhalten wie Praxis (Infokarte, Status, Mailfenster, Gmail-Zuordnung), aber `MailHandy` startet leer (kein Vorlagentext, keine Anhänge). Nicht im Bewerbungsfenster (`praxen` filtert nur `praxis`). Quelle der Einträge: eigene Praxis-Website, E-Mails nur, wenn sie dort stehen.

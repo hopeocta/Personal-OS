@@ -38,6 +38,7 @@ const KATEGORIEN: { id: KatId; titel: string; icon: IconName; farbe: string }[] 
 ]
 const LEER: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] }
 const ABRUF_MS = 10 * 60 * 1000
+const mitMail = (o: JobOrt | null | undefined) => o?.typ === 'praxis' || o?.typ === 'minijob'
 const istJob = (o: JobOrt) => o.typ === 'praxis' && (o.status === 'Pending' || o.status === 'Angebot')
 
 export function Jobsuche({ start }: { start: JobDaten }) {
@@ -175,7 +176,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
   }, [imHobby, hobbys.projekte, termine, orte, tage, heute, jetzt, aus])
   // Im Sport würden die Praxis-Pins die Strecken verdecken. Ein Ort mit sichtbarem Termin bleibt auch stehen, wenn seine Ebene aus ist.
   const kartenOrte = useMemo(
-    () => orte.filter((o) => o.id === ortId || (imSport ? o.typ !== 'praxis' : jeOrt.has(o.id) || !aus.has(ebeneVon(o)))),
+    () => orte.filter((o) => o.id === ortId || (imSport ? o.typ !== 'praxis' && o.typ !== 'minijob' : jeOrt.has(o.id) || !aus.has(ebeneVon(o)))),
     [imSport, orte, ortId, jeOrt, aus],
   )
   // Orte mit Terminen und Praxen, die sich gemeldet haben (dann auch Zuhause), damit die Karte sie alle im Bild zeigt. Text, damit gleiche Orte nicht neu zoomen.
@@ -185,7 +186,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
   const ab = zuhause && zuhause.lat !== null && zuhause.lng !== null ? `${zuhause.lng},${zuhause.lat}` : ''
   const zielVon = (o: JobOrt | null) => (o && o.typ !== 'zuhause' && o.lat !== null && o.lng !== null ? `${o.lng},${o.lat}` : '')
   const ziele = [...new Set(amTag(termine, heute).filter((t) => t.von).map((t) => zielVon(ortVon(t, orte))).filter(Boolean))]
-  const praxisZiel = ort?.typ === 'praxis' ? [zielVon(ort)].filter(Boolean) : []
+  const praxisZiel = mitMail(ort) ? [zielVon(ort)].filter(Boolean) : []
   const wege = useWege(wegOk, ab, [...new Set([...(imTag ? ziele : []), ...praxisZiel])], praxisZiel, setMeldung)
   const wegeErlauben = () => { if (frageWeg()) setWegOk(true) }
 
@@ -251,7 +252,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
     setOrtId(id)
     setThread(null)
     setRoute(null)
-    setHandy((h) => h && orte.find((o) => o.id === id)?.typ === 'praxis')
+    setHandy((h) => h && mitMail(orte.find((o) => o.id === id)))
   }, [orte])
 
   // Erster Tipp räumt auf, der nächste holt alles zurück. Ein offener Infokasten geht zuerst zu.
@@ -341,8 +342,8 @@ export function Jobsuche({ start }: { start: JobDaten }) {
   }
 
   const fensterOffen = !!entwurf || importOffen || !!termin || bewerbung
-  const infoOffen = ort?.typ === 'praxis' && !handy && !fensterOffen && !setzen
-  const kannMail = ort?.typ === 'praxis' || !!thread
+  const infoOffen = mitMail(ort) && !handy && !fensterOffen && !setzen
+  const kannMail = mitMail(ort) || !!thread
   const tasten: { k: string; text: string; aus?: boolean; tun: () => void }[] = [
     { k: 'E', text: 'Nachrichten', aus: !kannMail, tun: () => setHandy(true) },
     { k: 'B', text: 'Infos bearbeiten', aus: !ort, tun: () => ort && bearbeite(ort) },
@@ -424,7 +425,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
         randLinks={!handyBreit && menue ? 350 : 0}
         randUnten={!handyBreit ? 0 : menue ? 400 : 150}
         randRechts={breite > 1000 && (handy || fensterOffen || infoOffen) ? 470 : 0}
-        onWahl={(id) => (id === ortId && ort?.typ !== 'praxis' ? (setOrtId(null), setRoute(null)) : waehle(id))}
+        onWahl={(id) => (id === ortId && !mitMail(ort) ? (setOrtId(null), setRoute(null)) : waehle(id))}
         onSetzen={(p) => { setEntwurf((e) => e && { ...e, ...p }); setSetzen(false) }}
         onLeer={tippKarte}
         gym={gym}

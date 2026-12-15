@@ -32,13 +32,15 @@ export function MailHandy({ praxis, mails, praxen, gmail, vorlage, unterlagen, o
 }) {
   const eingang = mails.filter((m) => m.richtung === 'ein').at(-1)
   const letzte = mails.at(-1)
+  // Minijob-Anfragen schreibt Christoph selbst, deshalb ohne Vorlage und ohne vorgewählte Anhänge.
+  const leer = praxis?.typ === 'minijob'
   const an = praxis?.email ?? eingang?.von_email ?? letzte?.an_email?.split(', ')[0] ?? ''
   const [betreff, setBetreff] = useState(
-    letzte?.betreff ? `Re: ${letzte.betreff.replace(/^(re|aw):\s*/i, '')}` : vorlage.betreff,
+    letzte?.betreff ? `Re: ${letzte.betreff.replace(/^(re|aw):\s*/i, '')}` : leer ? '' : vorlage.betreff,
   )
-  const [text, setText] = useState(letzte ? '' : vorlage.text)
+  const [text, setText] = useState(letzte || leer ? '' : vorlage.text)
   // Beim ersten Kontakt sind alle Unterlagen angehakt, bei Antworten keine.
-  const [hinterlegt, setHinterlegt] = useState(() => (letzte ? [] : (unterlagen ?? []).map((u) => u.name)))
+  const [hinterlegt, setHinterlegt] = useState(() => (letzte || leer ? [] : (unterlagen ?? []).map((u) => u.name)))
   const [dateien, setDateien] = useState<File[]>([])
   const [laedt, setLaedt] = useState(false)
   const [fehler, setFehler] = useState('')

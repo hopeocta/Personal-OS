@@ -323,3 +323,5 @@ Unique-Constraint + Deduplizierung (`front` + `deck_id`), bidirektional IT↔DE,
 - **5** `analysis/health/correlations.py` — scipy Korrelationen (HRV↔ACWR etc.) → Supabase.
 - **6** Korrelations-Block auf `/analyse` (numerische r-Werte ergänzen Claude-Text).
 - **7** Enable Banking OAuth — automatischer Revolut-Sync (Production/Restricted). Re-Auth alle ~90 Tage manuell (ngrok + `setup_oauth.py`).
+
+- [ ] Minijob-Karte: 7 Spezialpraxen ohne eigene Website nachtragen (Websites/E-Mails von Hand oder über Google Maps finden), Umkreis München Nord und Olching/Gröbenzell gezielter absuchen.

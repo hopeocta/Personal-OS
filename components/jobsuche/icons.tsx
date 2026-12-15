@@ -27,7 +27,7 @@ export type IconName = keyof typeof ICON
 
 export const svg = (name: IconName) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[name]}</svg>`
 
-export type Aussehen = { f: string; i: string; icon: IconName; buchstaben?: string }
+export type Aussehen = { f: string; i: string; icon: IconName; buchstaben?: string; mj?: boolean }
 
 /** Symbol oder Anfangsbuchstaben. Durch den Filter kommen nur Buchstaben und Ziffern ins Markup. */
 export function zeichen(a: Aussehen): string {
@@ -53,6 +53,10 @@ export function aussehen(o: Pick<JobOrt, 'typ' | 'status' | 'name'>): Aussehen {
   if (o.typ === 'ort') return { f: '#f7a56b', i: TINTE, icon: 'nadel' }
   if (o.typ === 'see') return { f: '#8fd8f5', i: TINTE, icon: 'welle' }
   if (o.typ === 'markt') return { f: '#e8e8f8', i: TINTE, icon: 'korb' }
+  if (o.typ === 'minijob') {
+    const look = { Offen: { f: '#8be3a0', i: TINTE }, Beworben: { f: TINTE, i: '#8be3a0' }, Pending: { f: '#f3c14b', i: TINTE }, Angebot: { f: '#8be3a0', i: TINTE }, Absage: { f: '#8f8ca6', i: TINTE } }[o.status]
+    return { ...look, icon: 'dollar', buchstaben: 'MJ', mj: true }
+  }
   if (o.typ === 'freund') return { f: '#f27ba5', i: TINTE, icon: 'nadel', buchstaben: initialen(o.name) }
   return STATUS_LOOK[o.status]
 }
@@ -63,6 +67,6 @@ export function Icon({ name }: { name: IconName }) {
 
 export function Kachel({ a }: { a: Aussehen }) {
   return (
-    <span className="g-ic" style={{ '--f': a.f, '--i': a.i } as React.CSSProperties} dangerouslySetInnerHTML={{ __html: zeichen(a) }} />
+    <span className={`g-ic${a.mj ? ' mj' : ''}`} style={{ '--f': a.f, '--i': a.i } as React.CSSProperties} dangerouslySetInnerHTML={{ __html: zeichen(a) }} />
   )
 }

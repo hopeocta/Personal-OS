@@ -323,7 +323,7 @@ export type MarktSignal = {
   review_date: string | null;
 };
 
-export type JobOrtTyp = 'praxis' | 'fitx' | 'zuhause' | 'ort' | 'freund' | 'markt' | 'see';
+export type JobOrtTyp = 'praxis' | 'fitx' | 'zuhause' | 'ort' | 'freund' | 'markt' | 'see' | 'minijob';
 export type JobStatus = 'Offen' | 'Beworben' | 'Pending' | 'Angebot' | 'Absage';
 
 export type JobOrt = {

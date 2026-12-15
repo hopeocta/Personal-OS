@@ -26,7 +26,7 @@ export function OrtFenster({ start, versteckt, onAendern, onSetzen, onFertig, on
   const [fehler, setFehler] = useState('')
   const [sicher, setSicher] = useState(false)
   const [fund, setFund] = useState<{ text: string; quelle: string | null } | null>(null)
-  const praxis = e.typ === 'praxis'
+  const praxis = e.typ === 'praxis' || e.typ === 'minijob'
   const hatPunkt = typeof e.lat === 'number'
 
   const feld = (key: 'name' | 'adresse' | 'website' | 'email' | 'telefon' | 'ansprechpartner' | 'fahrtweg', label: string, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) => (

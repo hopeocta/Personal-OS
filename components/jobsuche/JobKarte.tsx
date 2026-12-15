@@ -189,11 +189,11 @@ export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dre
       const an = o.id === wahlId
       const tt = termine.get(o.id)
       // Zuhause, Freunde, Supermärkte und Praxen, die sich gemeldet haben, bleiben immer farbig.
-      const wach = o.typ === 'zuhause' || o.typ === 'freund' || (o.typ === 'praxis' && (o.status === 'Pending' || o.status === 'Angebot'))
+      const wach = o.typ === 'zuhause' || o.typ === 'freund' || ((o.typ === 'praxis' || o.typ === 'minijob') && (o.status === 'Pending' || o.status === 'Angebot'))
       const blass = nurTermine && termine.size > 0 && !tt && !an && !wach && o.typ !== 'markt' && o.typ !== 'see'
       const b = document.createElement('button')
-      b.className = `g-pin${o.typ === 'praxis' ? ' rund' : o.typ === 'fitx' || o.typ === 'markt' || o.typ === 'see' ? ' klein' : ''}${an ? ' an' : ''}${tt?.wichtig ? ' gross' : ''}${blass ? ' blass' : ''}`
-      b.style.cssText = `--f:${a.f};--i:${a.i};z-index:${an ? 5 : tt?.bald ? 4 : tt ? 3 : blass ? 0 : wach || o.typ === 'praxis' ? 2 : 1}`
+      b.className = `g-pin${o.typ === 'minijob' ? ' mj' : ''}${o.typ === 'praxis' ? ' rund' : o.typ === 'fitx' || o.typ === 'markt' || o.typ === 'see' ? ' klein' : ''}${an ? ' an' : ''}${tt?.wichtig ? ' gross' : ''}${blass ? ' blass' : ''}`
+      b.style.cssText = `--f:${a.f};--i:${a.i};z-index:${an ? 5 : tt?.bald ? 4 : tt ? 3 : blass ? 0 : wach || o.typ === 'praxis' || o.typ === 'minijob' ? 2 : 1}`
       b.innerHTML = zeichen(a)
       b.title = o.name
       if (neuIds.has(o.id)) b.insertAdjacentHTML('beforeend', '<span class="g-marke"></span>')
@@ -225,7 +225,7 @@ export function JobKarte({ orte, wahlId, neuIds, sport, termine, nurTermine, dre
       b.setAttribute('aria-label', [o.name, ...(tt?.bald ? ['bald'] : []), ...(tt?.zeilen ?? [])].join(', '))
       entfernen.push(marker)
       // Praxen haben ihr eigenes Fenster (PraxisInfo).
-      if (an && !setzen && o.typ !== 'praxis') {
+      if (an && !setzen && o.typ !== 'praxis' && o.typ !== 'minijob') {
         entfernen.push(
           new maplibregl.Popup({ closeButton: false, closeOnClick: false, anchor: daneben ? 'left' : 'bottom', offset: daneben ? [34, 0] : [0, -34], className: 'g-popup', focusAfterOpen: false })
             .setLngLat([o.lng, o.lat])

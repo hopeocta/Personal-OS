@@ -93,7 +93,7 @@ async function ladeKontakte(): Promise<Kontakt[]> {
     .from('jobsuche_orte')
     .select('id, email, status')
     .eq('user_id', 'me')
-    .eq('typ', 'praxis')
+    .in('typ', ['praxis', 'minijob'])
     .not('email', 'is', null)
   if (error) throw new Error(error.message)
   return (data ?? []).map((k) => ({ id: k.id, status: k.status, email: String(k.email).toLowerCase() }))

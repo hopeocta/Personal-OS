@@ -67,6 +67,9 @@
 .g-ic{flex:none;width:26px;height:26px;border-radius:7px;background:var(--f);color:var(--i);border:2px solid #1b1a2b;display:grid;place-items:center;padding:3px}
 .gta .g-pin{width:34px;height:34px;border-radius:9px;background:var(--f);color:var(--i);border:3px solid #1b1a2b;padding:4px}
 .gta .g-pin.rund{border-radius:50%}
+.gta .g-pin.mj{border-radius:50% 50% 50% 6px}
+.g-ic.mj{position:relative;border-radius:50% 50% 50% 4px}
+.g-pin.mj::after,.g-ic.mj::after{content:'$';position:absolute;top:-9px;right:-9px;width:16px;height:16px;border-radius:50%;background:#8be3a0;color:#1b1a2b;border:2px solid #1b1a2b;font:400 11px/12px var(--kopf);text-align:center}
 .gta .g-pin.klein{width:28px;height:28px;border-width:2px;border-radius:7px;padding:3px}
 .g-pin.an::before{content:'';position:absolute;inset:-11px;border-radius:50%;border:3px solid #fff;mask:conic-gradient(#000 0 60deg,#0000 0 90deg,#000 0 150deg,#0000 0 180deg,#000 0 240deg,#0000 0 270deg,#000 0 330deg,#0000 0)}
 .g-marke{position:absolute;right:-7px;top:-7px;width:13px;height:13px;border-radius:50%;background:var(--gelb);border:2px solid #1b1a2b}
