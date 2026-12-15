@@ -35,15 +35,18 @@ export function MailHandy({ praxis, mails, praxen, gmail, vorlage, unterlagen, o
   // Minijob-Anfragen schreibt Christoph selbst, deshalb ohne Vorlage und ohne vorgewählte Anhänge.
   const leer = praxis?.typ === 'minijob'
   const an = praxis?.email ?? eingang?.von_email ?? letzte?.an_email?.split(', ')[0] ?? ''
+  // Kam die letzte Nachricht nicht von der Praxis selbst (z. B. Weiterleitung einer BLZK-Anzeige), ist die Bewerbung an die Praxis-Adresse vorbereitet statt einer Antwort.
+  const domain = (a?: string | null) => a?.split('@')[1]?.toLowerCase() ?? ''
+  const vonDritten = letzte?.richtung === 'ein' && !!praxis?.email && domain(letzte.von_email) !== domain(praxis.email)
+  const [neu, setNeu] = useState(vonDritten)
+  const antwort = !!letzte && !neu
   const [betreff, setBetreff] = useState(
-    letzte?.betreff ? `Re: ${letzte.betreff.replace(/^(re|aw):\s*/i, '')}` : leer ? '' : vorlage.betreff,
+    antwort ? `Re: ${(letzte?.betreff ?? '').replace(/^(re|aw):\s*/i, '')}` : leer ? '' : vorlage.betreff,
   )
-  const [text, setText] = useState(letzte || leer ? '' : vorlage.text)
+  const [text, setText] = useState(antwort || leer ? '' : vorlage.text)
   // Beim ersten Kontakt sind alle Unterlagen angehakt, bei Antworten keine.
-  const [hinterlegt, setHinterlegt] = useState(() => (letzte || leer ? [] : (unterlagen ?? []).map((u) => u.name)))
+  const [hinterlegt, setHinterlegt] = useState(() => (antwort || leer ? [] : (unterlagen ?? []).map((u) => u.name)))
   const [dateien, setDateien] = useState<File[]>([])
-  // Auch wenn die Praxis schon geschrieben hat, lässt sich eine neue Bewerbung an ihre eigene Adresse schreiben statt einer Antwort.
-  const [neu, setNeu] = useState(false)
   const [laedt, setLaedt] = useState(false)
   const [fehler, setFehler] = useState('')
   const ende = useRef<HTMLDivElement>(null)
