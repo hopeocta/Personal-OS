@@ -32,8 +32,8 @@ export function MailHandy({ praxis, mails, praxen, gmail, vorlage, unterlagen, o
 }) {
   const eingang = mails.filter((m) => m.richtung === 'ein').at(-1)
   const letzte = mails.at(-1)
-  // Minijob-Anfragen schreibt Christoph selbst, deshalb ohne Vorlage und ohne vorgewählte Anhänge.
-  const leer = praxis?.typ === 'minijob'
+  // Beim ersten Kontakt sind alle Unterlagen angehakt, bei Minijobs nur die Approbation, bei Antworten keine.
+  const standard = () => (unterlagen ?? []).map((u) => u.name).filter((n) => praxis?.typ !== 'minijob' || /approbation/i.test(n))
   const an = praxis?.email ?? eingang?.von_email ?? letzte?.an_email?.split(', ')[0] ?? ''
   // Kam die letzte Nachricht nicht von der Praxis selbst (z. B. Weiterleitung einer BLZK-Anzeige), ist die Bewerbung an die Praxis-Adresse vorbereitet statt einer Antwort.
   const domain = (a?: string | null) => a?.split('@')[1]?.toLowerCase() ?? ''
@@ -41,11 +41,10 @@ export function MailHandy({ praxis, mails, praxen, gmail, vorlage, unterlagen, o
   const [neu, setNeu] = useState(vonDritten)
   const antwort = !!letzte && !neu
   const [betreff, setBetreff] = useState(
-    antwort ? `Re: ${(letzte?.betreff ?? '').replace(/^(re|aw):\s*/i, '')}` : leer ? '' : vorlage.betreff,
+    antwort ? `Re: ${(letzte?.betreff ?? '').replace(/^(re|aw):\s*/i, '')}` : vorlage.betreff,
   )
-  const [text, setText] = useState(antwort || leer ? '' : vorlage.text)
-  // Beim ersten Kontakt sind alle Unterlagen angehakt, bei Antworten keine.
-  const [hinterlegt, setHinterlegt] = useState(() => (antwort || leer ? [] : (unterlagen ?? []).map((u) => u.name)))
+  const [text, setText] = useState(antwort ? '' : vorlage.text)
+  const [hinterlegt, setHinterlegt] = useState(() => (antwort ? [] : standard()))
   const [dateien, setDateien] = useState<File[]>([])
   const [laedt, setLaedt] = useState(false)
   const [fehler, setFehler] = useState('')
@@ -133,9 +132,9 @@ export function MailHandy({ praxis, mails, praxen, gmail, vorlage, unterlagen, o
             <button type="button" className="g-anhang" onClick={() => {
               const wird = !neu
               setNeu(wird)
-              setBetreff(wird ? (leer ? '' : vorlage.betreff) : `Re: ${(letzte.betreff ?? '').replace(/^(re|aw):\s*/i, '')}`)
-              setText(wird && !leer ? vorlage.text : '')
-              setHinterlegt(wird && !leer ? (unterlagen ?? []).map((u) => u.name) : [])
+              setBetreff(wird ? vorlage.betreff : `Re: ${(letzte.betreff ?? '').replace(/^(re|aw):\s*/i, '')}`)
+              setText(wird ? vorlage.text : '')
+              setHinterlegt(wird ? standard() : [])
             }}>
               {neu ? 'Stattdessen als Antwort schreiben' : `Neue Bewerbung an ${praxis.email} schreiben`}
             </button>

@@ -51,7 +51,7 @@ export function pruefeOrt(body: unknown): { felder: Record<string, unknown>; feh
 }
 
 export async function ladeJobDaten(): Promise<JobDaten> {
-  const [orte, mails, gmail, vorlage, unterlagen] = await Promise.all([
+  const [orte, mails, gmail, vorlage, minijob, unterlagen] = await Promise.all([
     supabaseAdmin.from('jobsuche_orte').select(ORT_SPALTEN).eq('user_id', 'me').order('name'),
     supabaseAdmin
       .from('jobsuche_mails')
@@ -63,15 +63,18 @@ export async function ladeJobDaten(): Promise<JobDaten> {
     // Nie Token oder Secret auswählen: das Ergebnis geht an den Browser.
     supabaseAdmin.from('gmail_auth').select('email, letzter_sync, fehler').eq('user_id', 'me').maybeSingle(),
     supabaseAdmin.from('jobsuche_vorlage').select('betreff, text').eq('user_id', 'me').maybeSingle(),
+    // Eigene Zeile für die Minijob-Anfrage, der Schlüssel der Tabelle ist user_id.
+    supabaseAdmin.from('jobsuche_vorlage').select('betreff, text').eq('user_id', 'me:minijob').maybeSingle(),
     listeUnterlagen().catch((err) => { console.error('[jobs] Unterlagen:', err); return null }),
   ])
-  const fehler = orte.error ?? mails.error ?? gmail.error ?? vorlage.error
+  const fehler = orte.error ?? mails.error ?? gmail.error ?? vorlage.error ?? minijob.error
   if (fehler) throw new Error(fehler.message)
   return {
     orte: (orte.data ?? []) as JobOrt[],
     mails: ((mails.data ?? []) as JobMail[]).reverse(),
     gmail: gmail.data as GmailStatus,
     vorlage: (vorlage.data as JobVorlage | null) ?? { betreff: 'Bewerbung als Assistenzzahnarzt', text: '' },
+    vorlageMinijob: (minijob.data as JobVorlage | null) ?? { betreff: '', text: '' },
     unterlagen,
   }
 }

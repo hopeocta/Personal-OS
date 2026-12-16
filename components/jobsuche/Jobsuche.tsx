@@ -554,7 +554,7 @@ export function Jobsuche({ start }: { start: JobDaten }) {
       {handy && kannMail && (
         <MailHandy
           key={thread ?? ortId}
-          praxis={thread ? null : ort} mails={verlauf} praxen={praxen} gmail={gmail} vorlage={vorlage} unterlagen={unterlagen}
+          praxis={thread ? null : ort} mails={verlauf} praxen={praxen} gmail={gmail} vorlage={!thread && ort?.typ === 'minijob' ? daten.vorlageMinijob : vorlage} unterlagen={unterlagen}
           onStatus={status} onBearbeiten={() => ort && bearbeite(ort)} onNeuLaden={laden} onZu={() => setHandy(false)}
           onAnlegen={(m) => {
             const a = leseAnfrage(m)

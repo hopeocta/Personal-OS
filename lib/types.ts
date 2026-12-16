@@ -380,6 +380,7 @@ export type JobDaten = {
   mails: JobMail[];
   gmail: GmailStatus;
   vorlage: JobVorlage;
+  vorlageMinijob: JobVorlage;
   unterlagen: Unterlage[] | null; // null = Speicher gerade nicht erreichbar
 };
 
