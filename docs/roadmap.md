@@ -9,6 +9,13 @@ Stand: 14.12.2026
 
 ## 🔜 Offen
 
+### 🎹 Beats mit Claude für FL Studio (16.12.2026)
+
+Beat 02 „Melodic“ liegt als Hörprobe, MIDI und Einzelspuren vor (Ordner siehe STATUS).
+
+- [ ] Rückmeldung zum Klang, danach Melodie, Drums oder Sounds anpassen
+- [ ] Danach Mixing und Mastering
+
 ### 🚴 Rad-App „München in 3D“ für den Rollentrainer — Plan steht (16.12.2026)
 
 Eigene virtuelle Radwelt mit KICKR CORE, erste Strecke Karlsfeld–Ismaning. Plan, Stufen und offene Fragen: [konzept-rad-app.md](konzept-rad-app.md).
