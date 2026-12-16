@@ -9,6 +9,11 @@ Stand: 14.12.2026
 
 ## 🔜 Offen
 
+### 🚴 Rad-App „München in 3D“ für den Rollentrainer — Plan steht (16.12.2026)
+
+Eigene virtuelle Radwelt mit KICKR CORE, erste Strecke Karlsfeld–Ismaning. Plan, Stufen und offene Fragen: [konzept-rad-app.md](konzept-rad-app.md).
+- [ ] OK für Stufe 1 (Trainer per Bluetooth verbinden) in einem eigenen Projektordner
+
 ### 🗺️ Karte als Startseite, alles im GTA-Stil (Stand 14.12.2026)
 
 Plan in [konzept-karte.md](konzept-karte.md).
